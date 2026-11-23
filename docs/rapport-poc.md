@@ -42,3 +42,35 @@ Ouvrir http://localhost:4321. Pull request : https://github.com/clementthirot/mi
 - Formulaire de contact non relié (aucun envoi réel).
 - Image de partage `/og/default.jpg` à produire, domaine à renseigner dans `astro.config.mjs`.
 - Prochaines étapes proposées : brancher Keystatic, intégrer le kit SEO `drop-in`, vraies photos/vidéos macro, header en vidéo au scroll à comparer avec la 3D temps réel.
+
+## Plan des prochaines itérations
+
+Effort : S = moins d'une demi-journée, M = 1 à 2 jours, L = 3 jours ou plus.
+
+### Itération 1 : rendre la démo crédible (avant les premiers rendez-vous)
+| Priorité | Chantier | Effort |
+|---|---|---|
+| 1 | Vraies photos et vidéos macro (cuir, soudure, tranche) à la place des textures CSS, portraits du duo | M (shooting) + S (intégration) |
+| 2 | Modèles 3D du sac et des autres pièces, placement précis des points d'intérêt sur la chaise | M |
+| 3 | Nom de marque, domaine, image de partage, mentions légales (dépend du statut juridique) | S côté site |
+| 4 | Formulaire de contact relié (Formspree ou fonction serverless + email à l'atelier) | S |
+| 5 | Validation des textes et promesses (réparation à vie, certificat, délais) avec Michel et Brunette Paris | S |
+
+### Itération 2 : autonomie de l'atelier
+| Priorité | Chantier | Effort |
+|---|---|---|
+| 6 | Brancher Keystatic : modèle « pièce » complet (statut, édition, matières par composant, points 3D, lieu de fabrication) | M |
+| 7 | Pipeline d'ajout de GLB : compression Draco/WebP automatique au build | S |
+| 8 | Kit SEO `seo/drop-in` : JSON-LD Product complet, BreadcrumbList, sitemap, llms.txt généré, robots piloté par variable d'environnement | S |
+| 9 | Polices auto-hébergées, poster image avant la 3D (LCP), fallback sans WebGL | S |
+
+### Itération 3 : vente et effet « waouh »
+| Priorité | Chantier | Effort |
+|---|---|---|
+| 10 | Header en séquence vidéo pilotée au scroll (rendu photoréaliste), à comparer avec la 3D temps réel actuelle | L |
+| 11 | Paiement des pièces disponibles (Stripe Checkout ou Shopify Buy Button), réservation avec acompte | M |
+| 12 | Mode démo tablette en événement (PWA plein écran, préchargement de la sélection, retour auto à l'accueil) | S |
+| 13 | Page Entreprises enrichie : références, photos d'événements, FAQ | S |
+| 14 | Liens « collaboration » depuis les sites Metal Nature et Brunette Paris, cartes de visite avec QR par pièce | S |
+
+**Décisions à prendre côté marque** : nom, statut juridique, choix vidéo au scroll ou 3D pour le header, capacité de production et délais annoncés.
