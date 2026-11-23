@@ -25,7 +25,7 @@ function leatherTexture(hex: string) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-const leatherMat = (hex: string) => new THREE.MeshPhysicalMaterial({ map: leatherTexture(hex), roughness: 0.62, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffffff'), clearcoat: 0.15, clearcoatRoughness: 0.6 });
+const leatherMat = (hex: string) => new THREE.MeshPhysicalMaterial({ map: leatherTexture(hex), roughness: 0.6, sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(hex).multiplyScalar(1.6), clearcoat: 0.08, clearcoatRoughness: 0.7, envMapIntensity: 0.5 });
 const metalMat = (hex: string) => new THREE.MeshStandardMaterial({ color: hex, metalness: 1, roughness: 0.22 });
 
 function tube(points: THREE.Vector3[], r: number, mat: THREE.Material) {
@@ -48,7 +48,7 @@ function buildChair(p: PieceSpec) {
   seat.geometry.computeVertexNormals(); seat.position.set(0, 0.48, 0.02); g.add(seat);
   const back = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.36, 48, 1, true, -0.55, 1.1), l);
   back.material = l.clone(); (back.material as THREE.MeshPhysicalMaterial).side = THREE.DoubleSide;
-  back.rotation.y = Math.PI; back.position.set(0, 0.86, 0.3); back.scale.set(0.53, 1, 1); g.add(back);
+  back.rotation.y = Math.PI / 2 * 0; back.position.set(0, 0.86, -1.22); back.scale.set(0.53, 1, 1); g.add(back);
   g.position.y = -0.55; return g;
 }
 
@@ -75,18 +75,21 @@ function buildBag(p: PieceSpec) {
 export class Viewer {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera: THREE.PerspectiveCamera; controls?: OrbitControls;
   current?: THREE.Object3D; spin = 0.25; autoRotate = true; private raf = 0; private loader: GLTFLoader;
-  constructor(public el: HTMLElement, opts: { interactive?: boolean } = {}) {
+  offsetX = 0;
+  constructor(public el: HTMLElement, opts: { interactive?: boolean; offsetX?: number } = {}) {
+    this.offsetX = opts.offsetX ?? 0;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.9;
     this.renderer.shadowMap.enabled = true;
     el.appendChild(this.renderer.domElement);
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50); this.camera.position.set(0, 0.35, 3.6);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    const key = new THREE.SpotLight('#fff2e2', 40, 12, 0.5, 0.8); key.position.set(2.5, 4, 2.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); this.scene.add(key);
-    const rim = new THREE.DirectionalLight('#b9c6ff', 1.2); rim.position.set(-3, 2, -3); this.scene.add(rim);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.ShadowMaterial({ opacity: 0.45 }));
+    this.scene.environmentIntensity = 0.55;
+    const key = new THREE.SpotLight('#FFD8B0', 30, 12, 0.6, 0.9); key.position.set(2.5, 4, 2.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0004; this.scene.add(key);
+    const rim = new THREE.DirectionalLight('#DDE8FF', 1.4); rim.position.set(-3, 2, -3); this.scene.add(rim);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.ShadowMaterial({ opacity: 0.35 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -0.56; floor.receiveShadow = true; this.scene.add(floor);
     const draco = new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
     this.loader = new GLTFLoader(); this.loader.setDRACOLoader(draco);
@@ -120,6 +123,7 @@ export class Viewer {
     const obj = await this.build(p);
     obj.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     if (this.current) this.scene.remove(this.current);
+    obj.position.x += this.offsetX;
     this.current = obj; this.scene.add(obj); return obj;
   }
 }
