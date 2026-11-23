@@ -1,4 +1,6 @@
+# Domaine provisoire : indexation fermée tant que le site n'est pas lancé.
+# Au lancement : remplacer par « Allow: / » et déclarer le sitemap.
 User-agent: *
-Allow: /
+Disallow: /
 
 # Sitemap: https://[domaine-a-definir]/sitemap-index.xml
