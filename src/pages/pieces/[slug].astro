@@ -14,7 +14,7 @@ const jsonld = {
   material: piece.materials.join(', '),
   brand: { '@type': 'Brand', name: 'Metal Nature × Brunette Paris' },
   countryOfOrigin: 'FR',
-  ...(piece.price ? { offers: { '@type': 'Offer', price: piece.price, priceCurrency: 'EUR', availability: piece.status === 'disponible' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder' } } : {}),
+  ...(piece.price ? { offers: { '@type': 'Offer', price: piece.price, priceCurrency: 'EUR', availability: { disponible: 'https://schema.org/InStock', commande: 'https://schema.org/MadeToOrder', achevee: 'https://schema.org/SoldOut' }[piece.status] } } : {}),
 };
 const primary = piece.status === 'disponible'
   ? { label: 'Réserver cette pièce', href: `/contact?motif=rendez-vous&piece=${piece.slug}`, alt: { label: 'Prendre rendez-vous à l’atelier', href: '/contact?motif=rendez-vous' } }
@@ -61,6 +61,8 @@ const primary = piece.status === 'disponible'
         <tbody>
           {piece.materials.map((m, i) => <tr><th class="mono">{i === 0 ? 'Matières' : ''}</th><td>{m}</td></tr>)}
           {piece.dimensions && <tr><th class="mono">Dimensions</th><td>{piece.dimensions}</td></tr>}
+          {piece.weight && <tr><th class="mono">Poids</th><td>{piece.weight}</td></tr>}
+          {piece.extra?.map(([k, v]) => <tr><th class="mono">{k}</th><td>{v}</td></tr>)}
           <tr><th class="mono">Édition</th><td>{piece.serie.total} exemplaires numérotés</td></tr>
           <tr><th class="mono">Fabrication</th><td>{piece.madeIn}</td></tr>
           <tr><th class="mono">Dessin</th><td>{piece.designedIn}</td></tr>
@@ -70,7 +72,7 @@ const primary = piece.status === 'disponible'
 
       <div class="acc">
         <details><summary>Entretien</summary><p class="muted">Le cuir se nourrit deux fois par an d’une crème neutre. Le métal s’essuie d’un chiffon sec.</p></details>
-        <details><summary>Livraison</summary><p class="muted">Remise en main propre à l’atelier ou livraison soignée, en France et en Europe.</p></details>
+        <details><summary>Livraison</summary><p class="muted">Remise en main propre à l’atelier ou livraison soignée, en France et en Europe, {piece.kind === 'chaise' ? 'en caisse bois' : 'dans sa housse en toile de coton'}.</p></details>
         <details><summary>Réparation</summary><p class="muted">Nous réparons nos pièces, à vie. Une couture, une patine, un cintrage.</p></details>
         <details><summary>Certificat</summary><p class="muted">Chaque pièce est livrée avec un certificat signé de nos deux mains, portant son numéro.</p></details>
       </div>

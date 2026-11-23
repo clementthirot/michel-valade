@@ -16,6 +16,8 @@ export type Piece = {
   description: string;
   status: 'disponible' | 'commande' | 'achevee';
   dimensions?: string;
+  weight?: string;
+  extra?: [string, string][];
   delay?: string;
 };
 
@@ -27,7 +29,7 @@ export const pieces: Piece[] = [
     line: 'Une assise qui ne cherche pas à plaire. Elle reste.',
     materials: ['Acier brossé', 'Cuir pleine fleur tannage végétal'],
     serie: { number: 3, total: 12 },
-    status: 'commande', delay: '6 à 8 semaines', dimensions: 'H 82 × L 52 × P 56 cm',
+    status: 'commande', delay: '6 à 8 semaines', dimensions: 'H 82 × L 52 × P 56 cm', weight: '6,5 kg', extra: [['Hauteur d’assise', '45 cm']],
     madeIn: 'Fabriqué à l’atelier, France',
     designedIn: 'Conçu et dessiné en France',
     note: { author: 'Michel', text: 'Le cintrage se fait à la main, une courbe après l’autre. Aucune n’est tout à fait la même.' },
@@ -44,9 +46,9 @@ export const pieces: Piece[] = [
     name: 'Fermoir',
     kind: 'sac',
     line: 'On le porte. On le garde.',
-    materials: ['Acier bruni', 'Cuir de veau'],
+    materials: ['Acier bruni', 'Veau pleine fleur'],
     serie: { number: 1, total: 8 },
-    status: 'disponible', dimensions: 'H 24 × L 32 × P 11 cm',
+    status: 'disponible', dimensions: 'H 24 × L 32 × P 11 cm', weight: '0,9 kg', extra: [['Contenance', 'Un carnet A5, un téléphone, des clés']],
     price: 2400,
     madeIn: 'Fabriqué à l’atelier, France',
     designedIn: 'Conçu et dessiné en France',
@@ -64,7 +66,7 @@ export const pieces: Piece[] = [
     name: 'Halte',
     kind: 'chaise',
     line: 'Pour s’arrêter un instant.',
-    materials: ['Acier noirci', 'Cuir naturel'],
+    materials: ['Acier noirci', 'Veau pleine fleur naturel, tannage végétal'],
     serie: { number: 6, total: 6 },
     status: 'achevee',
     madeIn: 'Fabriqué à l’atelier, France',
@@ -83,7 +85,7 @@ export const pieces: Piece[] = [
     name: 'Lame',
     kind: 'sac',
     line: 'Le geste exact.',
-    materials: ['Acier poli', 'Cuir box noir'],
+    materials: ['Acier poli', 'Veau box noir'],
     serie: { number: 2, total: 10 },
     status: 'disponible',
     price: 1900,
@@ -92,7 +94,7 @@ export const pieces: Piece[] = [
     note: { author: 'Brunette', text: 'Le box se travaille comme un papier précieux : sans repentir.' },
     palette: { leather: '#121010', metal: '#e4e2de' },
     hotspots: [
-      { label: 'Anse', text: 'Un arc de métal cintré à froid, poli à la main.', position: [0, 0.56, 0] },
+      { label: 'Couture', text: 'Point sellier, fil de lin ciré, ton sur ton.', position: [0, 0.56, 0] },
       { label: 'Fermoir', text: 'Usiné dans la masse, il se ferme d’un geste sec.', position: [0, 0.16, 0.11] },
       { label: 'Tranche', text: 'Teintée, poncée, lissée à l’os, en sept passes.', position: [0.45, -0.05, 0] },
     ],
