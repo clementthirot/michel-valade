@@ -1,0 +1,16 @@
+<footer class="ftr wrap">
+  <div>
+    <p class="serif big">Venez nous voir à l’atelier.</p>
+    <a class="link-line" href="/contact">Prendre rendez-vous</a>
+  </div>
+  <div class="cols">
+    <a href="/galerie">Galerie</a><a href="/atelier">L’atelier</a><a href="/entreprises">Entreprises</a><a href="/mentions-legales">Mentions légales</a>
+  </div>
+  <p class="eyebrow">Conçu et fabriqué en France · © {new Date().getFullYear()}</p>
+</footer>
+<style>
+  .ftr { border-top: 1px solid var(--line); padding-block: 96px 40px; display: grid; gap: 64px; }
+  .big { font-size: clamp(32px, 5vw, 64px); margin: 0 0 24px; line-height: 1.05; }
+  .cols { display: flex; flex-wrap: wrap; gap: 32px; font-size: 13px; color: var(--bone-dim); }
+  .cols a:hover { color: var(--bone); }
+</style>

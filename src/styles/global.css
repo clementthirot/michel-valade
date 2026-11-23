@@ -1,0 +1,55 @@
+:root {
+  /* Tokens issus de la direction artistique v1 (« Le froid tient le chaud ») */
+  --ink: #121212;          /* graphite */
+  --ink-2: #1C1C1D;
+  --bone: #EDE9E2;         /* texte sur graphite */
+  --bone-dim: rgba(237, 233, 226, 0.56);
+  --line: #2C2C2E;
+  --ivoire: #F1EDE6;
+  --encre: #16140F;
+  --pierre: #6E6A63;
+  --filet: #D6CFC3;
+  --cognac: #8B5A36;
+  --laiton: #B59A6A;
+  --steel: #9BA1A6;
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --sans: 'Geist', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --gutter: clamp(20px, 4vw, 72px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); color: var(--bone); -webkit-font-smoothing: antialiased; }
+body { margin: 0; font-family: var(--sans); font-weight: 300; font-size: 15px; line-height: 1.6; letter-spacing: 0.01em; background: var(--ink); overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+::selection { background: var(--cognac); color: var(--ink); }
+
+.serif { font-family: var(--serif); font-weight: 300; }
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone-dim); }
+.display { font-family: var(--serif); font-weight: 400; font-size: clamp(3.5rem, 9vw, 9.5rem); line-height: 0.98; letter-spacing: -0.02em; margin: 0; }
+.h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(32px, 4.6vw, 64px); line-height: 1.05; margin: 0; }
+.lead { font-family: var(--serif); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.35; font-weight: 300; }
+.muted { color: var(--bone-dim); }
+.wrap { padding-inline: var(--gutter); }
+.section { padding-block: clamp(96px, 16vh, 200px); }
+
+.link-line { position: relative; display: inline-block; padding-bottom: 4px; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; }
+.link-line::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: currentColor; transform-origin: right; transition: transform 0.6s var(--ease); }
+.link-line:hover::after { transform: scaleX(0); }
+
+.btn { display: inline-flex; align-items: center; gap: 14px; border: 1px solid var(--line); padding: 18px 28px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; transition: background 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s; background: transparent; color: var(--bone); cursor: pointer; font-family: var(--sans); }
+.btn:hover { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+
+.reveal { opacity: 0; transform: translateY(28px); }
+.grain { pointer-events: none; position: fixed; inset: 0; z-index: 100; opacity: 0.07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
+.mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.signed { font-family: var(--serif); font-style: italic; }
+/* sections chaudes (ivoire) alternées avec les moments objet (graphite) */
+.warm { background: var(--ivoire); color: var(--encre); --bone: var(--encre); --bone-dim: var(--pierre); --line: var(--filet); }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 200; background: var(--bone); color: var(--ink); padding: 8px 12px; }
+.skip:focus { left: 8px; }
