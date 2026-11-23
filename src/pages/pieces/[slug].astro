@@ -5,7 +5,7 @@ export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p
 const { piece } = Astro.props as { piece: Piece };
 const pad = (n: number) => String(n).padStart(2, '0');
 const others = pieces.filter((p) => p.slug !== piece.slug).slice(0, 3);
-const spec = { kind: piece.kind, model: piece.model, palette: piece.palette };
+const spec = { kind: piece.kind, model: piece.model, palette: piece.palette, hotspots: piece.hotspots ?? [] };
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -26,6 +26,14 @@ const primary = piece.status === 'disponible'
       <div class="viewer" id="viewer" data-spec={JSON.stringify(spec)}>
         <span class="mono loading" id="loading">Chargement</span>
       </div>
+      {piece.hotspots?.length ? (
+        <nav class="details" aria-label="Détails de la pièce">
+          <span class="mono muted">Détails</span>
+          <ul>
+            {piece.hotspots.map((h, i) => <li><button type="button" class="mono hs-btn" data-hs={i}>{pad(i + 1)} {h.label}</button></li>)}
+          </ul>
+        </nav>
+      ) : null}
       <p class="mono hint muted">Faites tourner la pièce</p>
     </div>
     <div class="info wrap">
@@ -92,6 +100,12 @@ const primary = piece.status === 'disponible'
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.spin = 0;
     await v.show(spec);
     document.getElementById('loading')?.remove();
+    if (spec.hotspots?.length) {
+      const hs = v.addHotspots(spec.hotspots, el);
+      const btns = [...document.querySelectorAll<HTMLButtonElement>('.hs-btn')];
+      btns.forEach((b) => b.addEventListener('click', () => hs.focus(Number(b.dataset.hs))));
+      el.addEventListener('hotspot', (e) => { const i = (e as CustomEvent).detail.index; btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); });
+    }
   });
   io.observe(el);
 </script>
@@ -104,6 +118,10 @@ const primary = piece.status === 'disponible'
   .viewer :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
   .loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--bone-dim); }
   .hint { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; }
+  .details { position: absolute; left: 0; right: 0; bottom: 60px; display: flex; justify-content: center; align-items: center; gap: 20px; z-index: 2; }
+  .details ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; justify-content: center; }
+  .hs-btn { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--bone); background: transparent; border: 1px solid var(--line); border-radius: 0; padding: 8px 12px; cursor: pointer; transition: border-color .4s cubic-bezier(0.22,1,0.36,1), color .4s cubic-bezier(0.22,1,0.36,1); }
+  .hs-btn:hover, .hs-btn:focus-visible, .hs-btn[aria-pressed="true"] { border-color: var(--laiton); color: var(--laiton); outline: none; }
   .info { padding-block: 140px 80px; display: grid; gap: 24px; align-content: start; }
   .name { font-size: clamp(3.5rem, 7vw, 7rem); margin: 0; }
   .serie { color: var(--laiton); }

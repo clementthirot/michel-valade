@@ -12,6 +12,7 @@ export type Piece = {
   note: { author: 'Michel' | 'Brunette'; text: string };
   model?: string;        // GLB dans /public/models ; sinon rendu procédural
   palette: { leather: string; metal: string };
+  hotspots?: { label: string; text: string; position: [number, number, number] }[]; // coordonnées locales de la pièce
   description: string;
   status: 'disponible' | 'commande' | 'achevee';
   dimensions?: string;
@@ -31,6 +32,11 @@ export const pieces: Piece[] = [
     designedIn: 'Conçu et dessiné en France',
     note: { author: 'Michel', text: 'Le cintrage se fait à la main, une courbe après l’autre. Aucune n’est tout à fait la même.' },
     palette: { leather: '#6b3a22', metal: '#c9c6c0' },
+    hotspots: [
+      { label: 'Soudure', text: 'Une seule jonction, reprise à la lime jusqu’à disparaître.', position: [0.42, 0.46, -0.38] },
+      { label: 'Point sellier', text: 'Cousu main, deux aiguilles, un fil de lin ciré.', position: [0, 0.51, 0.44] },
+      { label: 'Numéro gravé', text: 'Le numéro de série, gravé sous la traverse du dossier.', position: [0.22, 1.04, -0.51] },
+    ],
     description: 'Chaise à structure en acier cintré à la main, assise en cuir pleine fleur cousue sellier. Édition numérotée de douze pièces.',
   },
   {
@@ -46,6 +52,11 @@ export const pieces: Piece[] = [
     designedIn: 'Conçu et dessiné en France',
     note: { author: 'Brunette', text: 'Un veau souple, qui prendra la forme de vos gestes avec les années.' },
     palette: { leather: '#2a1a14', metal: '#5b5752' },
+    hotspots: [
+      { label: 'Anse', text: 'Un arc de métal cintré à froid, poli à la main.', position: [0, 0.56, 0] },
+      { label: 'Fermoir', text: 'Usiné dans la masse, il se ferme d’un geste sec.', position: [0, 0.16, 0.11] },
+      { label: 'Tranche', text: 'Teintée, poncée, lissée à l’os, en sept passes.', position: [0.45, -0.05, 0] },
+    ],
     description: 'Sac à main en cuir de veau, anse en acier bruni. Couture sellier, tranches teintes à la main.',
   },
   {
@@ -60,6 +71,11 @@ export const pieces: Piece[] = [
     designedIn: 'Conçu et dessiné en France',
     note: { author: 'Michel', text: 'Une pièce pensée pour les halls : elle attend, elle accueille.' },
     palette: { leather: '#a8794f', metal: '#3a3836' },
+    hotspots: [
+      { label: 'Soudure', text: 'Une seule jonction, reprise à la lime jusqu’à disparaître.', position: [0.42, 0.46, -0.38] },
+      { label: 'Point sellier', text: 'Cousu main, deux aiguilles, un fil de lin ciré.', position: [0, 0.51, 0.44] },
+      { label: 'Numéro gravé', text: 'Le numéro de série, gravé sous la traverse du dossier.', position: [0.22, 1.04, -0.51] },
+    ],
     description: 'Assise basse en acier noirci et cuir naturel, pensée pour les halls et espaces d’accueil.',
   },
   {
@@ -75,6 +91,11 @@ export const pieces: Piece[] = [
     designedIn: 'Conçu et dessiné en France',
     note: { author: 'Brunette', text: 'Le box se travaille comme un papier précieux : sans repentir.' },
     palette: { leather: '#121010', metal: '#e4e2de' },
+    hotspots: [
+      { label: 'Anse', text: 'Un arc de métal cintré à froid, poli à la main.', position: [0, 0.56, 0] },
+      { label: 'Fermoir', text: 'Usiné dans la masse, il se ferme d’un geste sec.', position: [0, 0.16, 0.11] },
+      { label: 'Tranche', text: 'Teintée, poncée, lissée à l’os, en sept passes.', position: [0.45, -0.05, 0] },
+    ],
     description: 'Pochette structurée en cuir box, fermoir en acier poli. Petite série numérotée.',
   },
 ];

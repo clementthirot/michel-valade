@@ -112,7 +112,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   let pct = 0; const pctEl = document.getElementById('pct')!;
   const tick = setInterval(() => { pct = Math.min(pct + 7, 92); pctEl.textContent = String(pct); }, 80);
   import('../scripts/viewer').then(async ({ Viewer }) => {
-    const v = new Viewer(stage, { offsetX: innerWidth > 900 ? 0.6 : 0, scale: 1.25 } as any);
+    const v = new Viewer(stage, { offsetX: innerWidth > 900 ? 0.6 : 0, scale: 1.25 });
     v.spin = reduce ? 0 : 0.35;
     let i = 0;
     await v.show(pieces[0]);
