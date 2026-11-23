@@ -10,7 +10,7 @@ const links = [
   <a href="/" class="mark" aria-label="Accueil">
     <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
   </a>
-  <button class="menu-btn" aria-expanded="false" aria-controls="menu"><span></span><span></span><em>Menu</em></button>
+  <div class="right"><a class="caps" href="/contact?motif=rendez-vous">Atelier</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
 </header>
 <nav id="menu" class="menu" aria-hidden="true">
   <ul>
@@ -22,12 +22,9 @@ const links = [
   .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; }
   .mark { font-size: 17px; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: baseline; }
   .x { font-size: 11px; opacity: .6; }
-  .menu-btn { background: none; border: 0; color: var(--bone); cursor: pointer; display: grid; gap: 6px; justify-items: end; padding: 8px; }
-  .menu-btn span { display: block; width: 28px; height: 1px; background: currentColor; transition: transform .6s var(--ease); }
-  .menu-btn span:nth-child(2) { width: 18px; }
-  .menu-btn em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  :global(body.menu-open) .menu-btn span:first-child { transform: translateY(3.5px) rotate(45deg); }
-  :global(body.menu-open) .menu-btn span:nth-child(2) { width: 28px; transform: translateY(-3.5px) rotate(-45deg); }
+  .right { display: flex; gap: 32px; align-items: center; }
+  .caps { font-family: var(--sans); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 400; }
+  .menu-btn { background: none; border: 0; color: var(--bone); cursor: pointer; padding: 8px 0; }
   .menu { position: fixed; inset: 0; z-index: 40; background: var(--ink-2); display: flex; flex-direction: column; justify-content: center; padding: var(--gutter); clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease); }
   :global(body.menu-open) .menu { clip-path: inset(0 0 0 0); }
   .menu ul { list-style: none; margin: 0 0 48px; padding: 0; }
@@ -39,10 +36,12 @@ const links = [
 </style>
 <script>
   const btn = document.querySelector('.menu-btn')!;
+  const lbl = btn.querySelector('.lbl')!;
   const menu = document.getElementById('menu')!;
   btn.addEventListener('click', () => {
     const open = document.body.classList.toggle('menu-open');
     btn.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-hidden', String(!open));
+    lbl.textContent = open ? 'Fermer' : 'Menu';
   });
 </script>

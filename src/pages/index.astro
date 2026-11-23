@@ -112,7 +112,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   let pct = 0; const pctEl = document.getElementById('pct')!;
   const tick = setInterval(() => { pct = Math.min(pct + 7, 92); pctEl.textContent = String(pct); }, 80);
   import('../scripts/viewer').then(async ({ Viewer }) => {
-    const v = new Viewer(stage, { offsetX: innerWidth > 900 ? 0.55 : 0 });
+    const v = new Viewer(stage, { offsetX: innerWidth > 900 ? 0.35 : 0, scale: 1.35 } as any);
     v.spin = reduce ? 0 : 0.35;
     let i = 0;
     await v.show(pieces[0]);
@@ -200,6 +200,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .macro-grid { grid-template-columns: 1fr; grid-template-rows: 50vh 30vh 30vh; }
     .m1 { grid-row: auto; }
     .duo-grid { grid-template-columns: 1fr; }
-    .hero-bottom { flex-direction: column; align-items: flex-start; }
+    .hero-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .stage { top: 40%; bottom: 12%; }
+    .hero-top { top: 14vh; }
+    .sub { display: none; }
   }
 </style>
