@@ -26,7 +26,7 @@ Ouvrir http://localhost:4321. Pull request : https://github.com/clementthirot/mi
 
 **3D** : pièces générées en procédural (chaise en tube d'acier cintré + assise cuir, sac en cuir avec anse métal), matières physiques (cuir avec grain, métal réfléchissant), éclairage chaud/froid de la DA, ombre de contact douce, chargement à la demande. Le viewer charge un GLB (avec Draco) dès qu'on renseigne `model` sur une pièce.
 
-**SEO / IA** : JSON-LD Organization/WebSite (accueil) et Product (fiches, sans offre si prix sur demande), `llms.txt`, `robots.txt` et `noindex` tant que le domaine est provisoire, un seul h1 par page, lien d'évitement.
+**SEO / IA** : canonical, Open Graph et Twitter card, titres de fiches descriptifs, JSON-LD Organization/WebSite (accueil) et Product (fiches, sans offre si prix sur demande), `llms.txt`, `robots.txt` et `noindex` tant que le domaine est provisoire, un seul h1 par page, lien d'évitement.
 
 **PWA** : manifest + service worker avec préchargement partiel (accueil, galerie, contact, deux pièces), cache renouvelé à chaque déploiement.
 
@@ -37,7 +37,8 @@ Ouvrir http://localhost:4321. Pull request : https://github.com/clementthirot/mi
 - Luxe objet et cuir : `direction/luxe-objet-cuir.md`
 
 ## Ce qui reste fictif ou à faire
-- **Le modèle GLB n'est pas arrivé** dans le dossier du projet pendant la session : les pièces 3D sont procédurales. Il suffit de déposer le fichier dans `public/models/` et de renseigner `model` sur la pièce.
+- **Modèle GLB de la chaise branché** sur la pièce Aplomb (accueil et fiche) : compressé en Draco + WebP (2 Mo → 324 Ko), décodeur servi localement. Les autres pièces restent procédurales en attendant leurs modèles. Positions des points d'intérêt sur la chaise à affiner.
 - Noms des pièces, prix, citations (marquées provisoires), portraits et photos macro, nom de marque, mentions légales.
 - Formulaire de contact non relié (aucun envoi réel).
+- Image de partage `/og/default.jpg` à produire, domaine à renseigner dans `astro.config.mjs`.
 - Prochaines étapes proposées : brancher Keystatic, intégrer le kit SEO `drop-in`, vraies photos/vidéos macro, header en vidéo au scroll à comparer avec la 3D temps réel.

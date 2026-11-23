@@ -20,7 +20,7 @@ const primary = piece.status === 'disponible'
   ? { label: 'Réserver cette pièce', href: `/contact?motif=rendez-vous&piece=${piece.slug}`, alt: { label: 'Prendre rendez-vous à l’atelier', href: '/contact?motif=rendez-vous' } }
   : { label: 'Prendre rendez-vous', href: `/contact?motif=rendez-vous&piece=${piece.slug}`, alt: { label: 'Poser une question', href: `/contact?motif=question&piece=${piece.slug}` } };
 ---
-<Base title={piece.name} description={piece.description} jsonld={jsonld}>
+<Base title={`${piece.name} — ${piece.kind === 'sac' ? 'Sac' : 'Chaise'} ${piece.materials.map((m) => m.split(' ')[0].toLowerCase()).join(' et ')}`} description={piece.description} jsonld={jsonld}>
   <article class="fiche">
     <div class="viewer-col">
       <div class="viewer" id="viewer" data-spec={JSON.stringify(spec)}>
