@@ -24,10 +24,11 @@ export type Piece = {
 export const pieces: Piece[] = [
   {
     slug: 'aplomb',
+    model: '/models/chair.glb', // modèle fourni (Draco + WebP, 324 Ko)
     name: 'Aplomb',
     kind: 'chaise',
     line: 'Une assise qui ne cherche pas à plaire. Elle reste.',
-    materials: ['Acier brossé', 'Cuir pleine fleur tannage végétal'],
+    materials: ['Acier laqué', 'Sangles de veau pleine fleur tressées'],
     serie: { number: 3, total: 12 },
     status: 'commande', delay: '6 à 8 semaines', dimensions: 'H 82 × L 52 × P 56 cm', weight: '6,5 kg', extra: [['Hauteur d’assise', '45 cm']],
     madeIn: 'Fabriqué à l’atelier, France',
@@ -35,11 +36,11 @@ export const pieces: Piece[] = [
     note: { author: 'Michel', text: 'Le cintrage se fait à la main, une courbe après l’autre. Aucune n’est tout à fait la même.' },
     palette: { leather: '#6b3a22', metal: '#c9c6c0' },
     hotspots: [
-      { label: 'Soudure', text: 'Une seule jonction, reprise à la lime jusqu’à disparaître.', position: [0.42, 0.46, -0.38] },
-      { label: 'Point sellier', text: 'Cousu main, deux aiguilles, un fil de lin ciré.', position: [0, 0.51, 0.44] },
-      { label: 'Numéro gravé', text: 'Le numéro de série, gravé sous la traverse du dossier.', position: [0.22, 1.04, -0.51] },
+      { label: 'Soudure', text: 'Chaque jonction est soudée puis reprise à la lime, jusqu’à disparaître.', position: [0.12, -0.04, 0.15] },
+      { label: 'Tressage', text: 'Les sangles de cuir se croisent à la main, tendues une à une.', position: [0, -0.02, 0.02] },
+      { label: 'Numéro gravé', text: 'Le numéro de la pièce est gravé sous l’assise, sur la traverse.', position: [0.12, -0.38, 0] },
     ],
-    description: 'Chaise à structure en acier cintré à la main, assise en cuir pleine fleur cousue sellier. Édition numérotée de douze pièces.',
+    description: 'Chaise à structure en acier laqué, assise et dossier en sangles de cuir pleine fleur tressées à la main. Édition numérotée de douze pièces.',
   },
   {
     slug: 'fermoir',

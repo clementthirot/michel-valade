@@ -101,7 +101,7 @@ export class Viewer {
     sg.fillStyle = grad; sg.fillRect(0, 0, 256, 256);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, opacity: 0.35, depthWrite: false, toneMapped: false }));
     floor.rotation.x = -Math.PI / 2; floor.position.set(this.offsetX, -0.555, 0); floor.renderOrder = -1; this.scene.add(floor);
-    const draco = new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+    const draco = new DRACOLoader(); draco.setDecoderPath('/draco/'); // décodeur servi localement (fonctionne hors ligne, PWA)
     this.loader = new GLTFLoader(); this.loader.setDRACOLoader(draco);
     if (opts.interactive) {
       this.controls = new OrbitControls(this.camera, this.renderer.domElement);
