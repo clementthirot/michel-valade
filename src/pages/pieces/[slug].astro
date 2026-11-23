@@ -36,7 +36,7 @@ const primary = piece.status === 'disponible'
       ) : null}
       <p class="mono hint muted">Faites tourner la pièce</p>
     </div>
-    <div class="info wrap">
+    <div class="info wrap warm">
       <p class="mono muted">{piece.kind === 'sac' ? 'Sac' : piece.kind === 'chaise' ? 'Assise' : 'Objet'} · {statusLabel[piece.status]}</p>
       <h1 class="display name">{piece.name}</h1>
       <p class="mono serie">Nº {pad(piece.serie.number)} / {pad(piece.serie.total)}</p>
@@ -124,11 +124,11 @@ const primary = piece.status === 'disponible'
   .hs-btn:hover, .hs-btn:focus-visible, .hs-btn[aria-pressed="true"] { border-color: var(--laiton); color: var(--laiton); outline: none; }
   .info { padding-block: 140px 80px; display: grid; gap: 24px; align-content: start; }
   .name { font-size: clamp(3.5rem, 7vw, 7rem); margin: 0; }
-  .serie { color: var(--laiton); }
+  .serie { color: var(--cognac); }
   .buy { display: grid; gap: 18px; justify-items: start; padding-block: 32px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .price { font-size: 32px; }
-  .btn.solid { background: var(--bone); color: var(--ink); border-color: var(--bone); }
-  .btn.solid:hover { background: transparent; color: var(--bone); }
+  .btn.solid { background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
+  .btn.solid:hover { background: transparent; color: var(--encre); }
   .note { margin: 16px 0; }
   .note .signed { font-size: 26px; line-height: 1.3; margin: 0 0 12px; }
   .prov { opacity: .6; text-transform: none; }
