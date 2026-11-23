@@ -43,6 +43,9 @@ import Base from '../layouts/Base.astro';
     var dateField = form.querySelector('.date-field');
     var motif = new URLSearchParams(location.search).get('motif');
     if (motif === 'rdv') motif = 'rendez-vous';
+    // arrivée depuis une fiche pièce : on pré-remplit le message avec son nom
+    var piece = new URLSearchParams(location.search).get('piece');
+    if (piece) { var ta = form.querySelector('textarea[name="message"]'); var nom = piece.charAt(0).toUpperCase() + piece.slice(1); if (ta && !ta.value) ta.value = 'À propos de la pièce ' + nom + '. '; }
     var radio = motif && form.querySelector('input[name="motif"][value="' + motif + '"]');
     if (radio) radio.checked = true;
     function sync() {
