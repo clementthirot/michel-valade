@@ -1,0 +1,15 @@
+{
+  "name": "metal-nature-brunette",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host",
+    "build": "astro build",
+    "preview": "astro preview --host"
+  },
+  "dependencies": {
+    "astro": "^7.4.13",
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
+  }
+}
