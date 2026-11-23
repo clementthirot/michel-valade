@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Metal Nature × Brunette Paris',
+  description: 'Collaboration de deux artisans français : Michel (Metal Nature), le métal, et Brunette Paris, le cuir.',
+  member: [
+    { '@type': 'Person', name: 'Michel', affiliation: 'Metal Nature' },
+    { '@type': 'Organization', name: 'Brunette Paris' },
+  ],
+  address: { '@type': 'PostalAddress', addressCountry: 'FR' },
+};
+---
+<Base title="L’atelier" description="Deux artisans, deux savoir-faire : Michel (Metal Nature) plie, soude, polit ; Brunette Paris coupe, coud, teinte. Dessiné et fait à la main en France." jsonld={jsonld}>
+  <section class="wrap section intro">
+    <p class="eyebrow reveal">L’atelier</p>
+    <h1 class="display reveal">Nous</h1>
+    <div class="manifeste reveal">
+      <p class="lead">Il y a le métal, qui tient. Il y a le cuir, qui cède, se patine, se souvient.</p>
+      <p class="lead muted">Nous sommes deux artisans. L’un plie, soude, polit. L’autre coupe, coud, teinte. Chaque pièce naît de cette rencontre, en très peu d’exemplaires, et porte nos deux noms.</p>
+    </div>
+  </section>
+
+  <section class="wrap duo">
+    <article class="person reveal">
+      <div class="swatch metal" aria-hidden="true"></div>
+      <p class="eyebrow">Metal Nature</p>
+      <h2 class="h2">Michel</h2>
+      <p class="muted">Il plie, soude et polit l’acier et le laiton. Chaque structure est cintrée à la main, une courbe après l’autre ; le trait de la brosse reste visible, comme une signature.</p>
+      <blockquote>
+        <p>« Le métal ne pardonne rien. C’est pour ça que je l’aime : il oblige à être juste. »</p>
+        <cite>— Michel</cite>
+      </blockquote>
+    </article>
+    <article class="person reveal">
+      <div class="swatch cuir" aria-hidden="true"></div>
+      <p class="eyebrow">Brunette Paris</p>
+      <h2 class="h2">Brunette</h2>
+      <p class="muted">Elle choisit les peaux, coupe, coud au point sellier et teinte les tranches à la main. Des cuirs pleine fleur, tannés en France, choisis pour leur façon de vieillir.</p>
+      <blockquote>
+        <p>« Un cuir, on le choisit comme on choisit une voix. Puis on l’écoute. »</p>
+        <cite>— Brunette</cite>
+      </blockquote>
+    </article>
+  </section>
+
+  <section class="wrap section gestes">
+    <p class="eyebrow reveal">Le savoir-faire</p>
+    <ol>
+      <li class="reveal"><span class="n">i</span><p>Acier brossé à la main. Chaque trait reste visible.</p></li>
+      <li class="reveal"><span class="n">ii</span><p>Cuir pleine fleur, tanné en France. Il change avec vous.</p></li>
+      <li class="reveal"><span class="n">iii</span><p>Une couture sellier : deux aiguilles, un seul fil.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap section france">
+    <p class="eyebrow reveal">Fait en France</p>
+    <p class="h2 reveal">Dessiné et fait à la main en France.<br /><span class="muted">Lentement, à deux.</span></p>
+    <p class="muted reveal small">Chaque pièce est numérotée à l’intérieur, à côté de nos deux signatures.</p>
+    <a class="btn reveal" href="/contact?motif=rendez-vous">Venir à l’atelier</a>
+  </section>
+</Base>
+
+<style>
+  .intro { padding-top: clamp(160px, 26vh, 280px); }
+  .manifeste { max-width: 36ch; margin-top: clamp(48px, 8vh, 96px); margin-left: auto; }
+  .manifeste .lead { margin: 0 0 24px; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 10vw, 180px); padding-block: clamp(48px, 8vh, 120px); }
+  .person:nth-child(2) { margin-top: clamp(80px, 16vh, 220px); }
+  .swatch { aspect-ratio: 3 / 4; margin-bottom: 36px; position: relative; }
+  .swatch.metal { background: linear-gradient(115deg, #2a2927 0%, #8d8a85 45%, #c9c6c0 50%, #5d5b57 56%, #1a1918 100%); opacity: 0.85; }
+  .swatch.cuir { background: radial-gradient(ellipse at 40% 30%, #8a5634, #4a2a18 55%, #1a110c); }
+  .swatch.cuir::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 14%; border-top: 1px dashed rgba(236,230,220,0.35); }
+  .person .eyebrow { margin: 0 0 12px; }
+  .person .h2 { margin-bottom: 24px; }
+  .person > p.muted { max-width: 42ch; }
+  blockquote { margin: 40px 0 0; padding-left: 24px; border-left: 1px solid var(--cognac); }
+  blockquote p { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2vw, 28px); line-height: 1.35; margin: 0 0 12px; }
+  cite { font-style: normal; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--bone-dim); }
+  .gestes ol { list-style: none; padding: 0; margin: 56px 0 0; border-top: 1px solid var(--line); }
+  .gestes li { display: grid; grid-template-columns: 80px 1fr; align-items: baseline; padding: 36px 0; border-bottom: 1px solid var(--line); }
+  .gestes .n { font-family: var(--serif); font-style: italic; color: var(--cognac); font-size: 20px; }
+  .gestes li p { font-family: var(--serif); font-size: clamp(24px, 3vw, 40px); line-height: 1.2; margin: 0; }
+  .france { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
+  .france .h2 { max-width: 18ch; }
+  .small { max-width: 40ch; margin: 0; }
+  @media (max-width: 720px) {
+    .duo { grid-template-columns: 1fr; }
+    .person:nth-child(2) { margin-top: 0; }
+    .gestes li { grid-template-columns: 48px 1fr; }
+    .manifeste { margin-left: 0; }
+  }
+</style>

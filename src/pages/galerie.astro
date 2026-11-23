@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { pieces, priceLabel } from '../data/pieces';
+const kindLabel = { chaise: 'Chaise', sac: 'Sac', objet: 'Objet' } as const;
+---
+<Base title="Les pièces" description="Toutes nos pièces : chaises et sacs en petites séries numérotées, dessinés et faits à la main en France.">
+  <section class="wrap section intro">
+    <p class="eyebrow reveal">Les pièces</p>
+    <h1 class="display reveal">Peu de pièces.<br /><em>Chacune entière.</em></h1>
+    <p class="lead muted reveal">Chaque pièce porte un numéro, et nos deux noms.</p>
+  </section>
+
+  <section class="wrap grid" aria-label="Toutes les pièces">
+    {pieces.map((p, i) => (
+      <a class={`card reveal ${i % 2 ? 'offset' : ''}`} href={`/pieces/${p.slug}`}>
+        <div class="visual" style={`--leather:${p.palette.leather};--metal:${p.palette.metal}`} aria-hidden="true">
+          <span class="accent"></span>
+          <span class="num">{String(p.serie.number).padStart(2, '0')}</span>
+        </div>
+        <div class="meta">
+          <p class="eyebrow">{kindLabel[p.kind]} · Pièce nº {p.serie.number} sur {p.serie.total}</p>
+          <h2 class="name">{p.name}</h2>
+          <p class="line muted">{p.line}</p>
+          <p class="price">{priceLabel(p)}</p>
+        </div>
+      </a>
+    ))}
+  </section>
+
+  <section class="wrap section outro">
+    <p class="lead reveal">Une pièce vous attend peut-être à l’atelier.</p>
+    <a class="link-line reveal" href="/contact?motif=rendez-vous">Venir à l’atelier</a>
+  </section>
+</Base>
+
+<style>
+  .intro { padding-top: clamp(160px, 26vh, 280px); }
+  .intro em { font-style: italic; color: var(--bone-dim); }
+  .intro .lead { max-width: 28ch; margin-top: 40px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 8vw, 160px); row-gap: clamp(80px, 14vh, 180px); padding-bottom: clamp(80px, 12vh, 160px); }
+  .card { display: block; }
+  .card.offset { margin-top: clamp(80px, 18vh, 240px); }
+  .visual { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: linear-gradient(160deg, var(--leather) 0%, color-mix(in srgb, var(--leather) 40%, var(--ink)) 55%, var(--ink) 100%); transition: transform 1.2s var(--ease); }
+  .visual::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.08), transparent 60%); }
+  .accent { position: absolute; left: 18%; top: 12%; bottom: 12%; width: 1px; background: linear-gradient(to bottom, transparent, var(--metal), transparent); opacity: 0.8; transition: left 1.2s var(--ease); }
+  .num { position: absolute; right: 20px; bottom: 14px; font-family: var(--serif); font-weight: 300; font-size: 64px; color: var(--metal); opacity: 0.35; line-height: 1; }
+  .card:hover .visual { transform: scale(0.985); }
+  .card:hover .accent { left: 26%; }
+  .meta { padding-top: 28px; }
+  .meta .eyebrow { margin: 0 0 14px; }
+  .name { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.4vw, 48px); line-height: 1; margin: 0; }
+  .line { font-family: var(--serif); font-style: italic; font-size: 19px; margin: 10px 0 18px; }
+  .price { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; margin: 0; }
+  .outro { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; border-top: 1px solid var(--line); }
+  .outro .lead { margin: 0; }
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+    .card.offset { margin-top: 0; }
+  }
+</style>
