@@ -136,7 +136,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     };
     cycle();
     // la pièce s'éloigne doucement au scroll
-    gsap.to(v.camera.position, { z: 5, y: 0.8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to(v.camera.position, { y: 0.9, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   });
 
   // la matière bouge légèrement au scroll

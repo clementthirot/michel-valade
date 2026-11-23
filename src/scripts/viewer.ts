@@ -46,9 +46,11 @@ function buildChair(p: PieceSpec) {
   const pos = seat.geometry.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); if (pos.getY(i) > 0) pos.setY(i, pos.getY(i) + 0.03 * Math.cos(x * 3.4) * Math.cos(z * 3.4)); }
   seat.geometry.computeVertexNormals(); seat.position.set(0, 0.48, 0.02); g.add(seat);
-  const back = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.36, 48, 1, true, -0.55, 1.1), l);
-  back.material = l.clone(); (back.material as THREE.MeshPhysicalMaterial).side = THREE.DoubleSide;
-  back.rotation.y = Math.PI / 2 * 0; back.position.set(0, 0.86, -1.22); back.scale.set(0.53, 1, 1); g.add(back);
+  const bgeo = new THREE.BoxGeometry(0.8, 0.3, 0.03, 32, 4, 1);
+  const bp = bgeo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < bp.count; i++) { const x = bp.getX(i); bp.setZ(i, bp.getZ(i) + 0.22 * x * x); }
+  bgeo.computeVertexNormals();
+  const back = new THREE.Mesh(bgeo, l); back.position.set(0, 0.86, -0.5); back.rotation.x = -0.18; g.add(back);
   g.position.y = -0.55; return g;
 }
 
@@ -83,11 +85,11 @@ export class Viewer {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.9;
     this.renderer.shadowMap.enabled = true;
     el.appendChild(this.renderer.domElement);
-    this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50); this.camera.position.set(0, 0.35, 3.6);
+    this.camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50); this.camera.position.set(0, 0.3, 4.4);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.55;
-    const key = new THREE.SpotLight('#FFD8B0', 30, 12, 0.6, 0.9); key.position.set(2.5, 4, 2.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0004; this.scene.add(key);
+    const key = new THREE.SpotLight('#FFD8B0', 30, 14, 0.95, 1); key.position.set(2.5, 4, 2.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0004; this.scene.add(key);
     const rim = new THREE.DirectionalLight('#DDE8FF', 1.4); rim.position.set(-3, 2, -3); this.scene.add(rim);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.ShadowMaterial({ opacity: 0.35 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -0.56; floor.receiveShadow = true; this.scene.add(floor);
@@ -96,6 +98,7 @@ export class Viewer {
     if (opts.interactive) {
       this.controls = new OrbitControls(this.camera, this.renderer.domElement);
       Object.assign(this.controls, { enableDamping: true, enablePan: false, minDistance: 2, maxDistance: 6, minPolarAngle: 0.5, maxPolarAngle: 1.7 });
+      this.controls.target.set(0, -0.05, 0);
       this.controls.addEventListener('start', () => (this.autoRotate = false));
     }
     new ResizeObserver(() => this.resize()).observe(el); this.resize();
@@ -107,7 +110,10 @@ export class Viewer {
     };
     loop();
   }
-  resize() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+  resize() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.renderer.setSize(w, h, false); this.camera.aspect = w / h;
+    // garder la pièce entière dans le cadre, même en portrait
+    if (!this.controls) this.camera.position.z = w / h < 1 ? 4.4 / Math.max(w / h, 0.55) * 0.85 : 4.4;
+    this.camera.lookAt(0, -0.05, 0); this.camera.updateProjectionMatrix(); }
   async build(p: PieceSpec): Promise<THREE.Object3D> {
     if (p.model) {
       try {
