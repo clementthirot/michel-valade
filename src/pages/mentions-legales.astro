@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Mentions légales" description="Mentions légales du site Metal Nature × Brunette Paris.">
+  <section class="wrap section legal">
+    <p class="eyebrow">Informations</p>
+    <h1 class="h2">Mentions légales</h1>
+    <p class="muted note">Document provisoire — la structure juridique de la collaboration est en cours de définition. Les éléments entre crochets seront complétés.</p>
+
+    <h2>Éditeur</h2>
+    <p>[Raison sociale à définir] — [forme juridique à définir]<br />Siège : [adresse de l’atelier], France<br />SIRET : [à compléter] · TVA : [à compléter]<br />Directeur de la publication : [à compléter]<br />Contact : <a class="link" href="/contact">formulaire de contact</a></p>
+
+    <h2>Hébergement</h2>
+    <p>[Nom de l’hébergeur] — [adresse] — [téléphone]</p>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>Les dessins, modèles, photographies et textes présentés sur ce site sont la propriété de leurs auteurs, Michel (Metal Nature) et Brunette Paris. Toute reproduction sans autorisation est interdite.</p>
+
+    <h2>Données personnelles</h2>
+    <p>Les informations transmises via le formulaire de contact servent uniquement à vous répondre. Elles ne sont ni cédées ni utilisées à des fins commerciales. Conformément au RGPD, vous pouvez demander leur consultation, rectification ou suppression via la page contact.</p>
+
+    <h2>Cookies</h2>
+    <p>Ce site n’utilise pas de cookies publicitaires. [Mesure d’audience éventuelle à préciser.]</p>
+  </section>
+</Base>
+
+<style>
+  .legal { padding-top: clamp(160px, 26vh, 280px); max-width: 760px; }
+  .legal .h2 { margin: 16px 0 24px; }
+  .note { font-size: 13px; margin-bottom: 64px; }
+  h2 { font-family: var(--serif); font-weight: 300; font-size: 26px; margin: 48px 0 12px; }
+  p { color: var(--bone-dim); }
+  .link { border-bottom: 1px solid var(--line); color: var(--bone); }
+</style>

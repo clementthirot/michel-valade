@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page introuvable" description="Cette page n’existe pas.">
+  <section class="wrap nf">
+    <p class="eyebrow">404</p>
+    <h1 class="display">Cette page n’existe pas.<br /><em>Nos pièces, si.</em></h1>
+    <div class="links">
+      <a class="link-line" href="/galerie">Voir les pièces</a>
+      <a class="link-line" href="/">Retour à l’accueil</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding-block: 160px 96px; }
+  .nf em { color: var(--bone-dim); }
+  .links { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 24px; }
+</style>

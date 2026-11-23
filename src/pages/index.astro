@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import { pieces, priceLabel } from '../data/pieces';
+const hero = pieces.map(({ slug, name, kind, line, model, palette, serie }) => ({ slug, name, kind, line, model, palette, serie }));
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', name: 'Metal Nature × Brunette Paris', description: 'Pièces en métal et cuir, faites à la main en France, en petites séries.' },
+    { '@type': 'WebSite', name: 'Metal Nature × Brunette Paris', inLanguage: 'fr-FR' },
+  ],
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base description="Pièces en métal et cuir, faites à la main en France. Chaises et sacs en petites séries numérotées, signés par deux artisans." jsonld={jsonld}>
+  <!-- 1. Header : une pièce à la fois -->
+  <section class="hero">
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="poster" id="poster" aria-hidden="true"><span class="mono">Chargement <b id="pct">0</b>%</span></div>
+    <div class="hero-top wrap">
+      <h1 class="display reveal" data-delay="0.2">Ce qui tient.<br /><em class="signed">Ce qui cède.</em></h1>
+      <p class="sub reveal muted" data-delay="0.5">Deux artisans, deux matières, des pièces en petites séries.</p>
+    </div>
+    <div class="hero-bottom wrap">
+      <a class="piece-name" id="hero-link" href={`/pieces/${hero[0].slug}`}>
+        <span class="serif" id="hero-name">{hero[0].name}</span>
+        <span class="muted" id="hero-line">{hero[0].line}</span>
+      </a>
+      <span class="mono" id="hero-serie">Nº {pad(hero[0].serie.number)} / {pad(hero[0].serie.total)}</span>
+    </div>
+    <div class="progress"><span id="progress"></span></div>
+  </section>
+
+  <!-- 2. Manifeste court -->
+  <section class="section wrap manifeste warm" data-bg="warm">
+    <p class="eyebrow reveal">Manifeste</p>
+    <p class="lead reveal big">Il y a le métal, qui tient. Il y a le cuir, qui cède, se patine, se souvient. <span class="muted">Nous sommes deux artisans. L’un plie, soude, polit. L’autre coupe, coud, teinte.</span></p>
+    <p class="reveal small">Chaque pièce naît de cette rencontre, en très peu d’exemplaires, et porte nos deux noms.</p>
+  </section>
+
+  <!-- 3. La matière en macro -->
+  <section class="macro">
+    <div class="macro-grid">
+      <figure class="m m1 reveal"><div class="tex leather"></div><figcaption class="mono">Point sellier · fil de lin ciré</figcaption></figure>
+      <figure class="m m2 reveal" data-delay="0.15"><div class="tex steel"></div><figcaption class="mono">Acier brossé à la main</figcaption></figure>
+      <figure class="m m3 reveal" data-delay="0.3"><div class="tex edge"></div><figcaption class="mono">Tranche teinte, lissée à la cire</figcaption></figure>
+    </div>
+    <p class="wrap mono muted note">Photos et vidéos macro à venir · textures de travail</p>
+  </section>
+
+  <!-- 4. Le duo -->
+  <section class="section wrap duo warm" data-bg="warm">
+    <p class="eyebrow reveal">Le duo</p>
+    <div class="duo-grid">
+      <article class="reveal">
+        <div class="portrait p-michel"><span class="mono">Portrait · Michel</span></div>
+        <h2 class="h2">Michel</h2>
+        <p class="muted mono">Metal Nature · le métal</p>
+        <p class="signed quote">« Je plie l’acier jusqu’à ce qu’il accepte de porter quelqu’un. »</p>
+      </article>
+      <article class="reveal" data-delay="0.2">
+        <div class="portrait p-brunette"><span class="mono">Portrait · Brunette Paris</span></div>
+        <h2 class="h2">Brunette Paris</h2>
+        <p class="muted mono">Le cuir</p>
+        <p class="signed quote">« Un cuir se choisit à la main, les yeux fermés. »</p>
+      </article>
+    </div>
+    <p class="mono made reveal">Fait en France, à l’atelier</p>
+  </section>
+
+  <!-- 5. Sélection -->
+  <section class="section wrap selection">
+    <div class="sel-head"><h2 class="h2 reveal">Pièces</h2><a class="link-line reveal" href="/galerie">Toutes les pièces</a></div>
+    <div class="sel-grid">
+      {pieces.map((p, i) => (
+        <a class="card reveal" data-delay={String(i * 0.1)} href={`/pieces/${p.slug}`} style={`--leather:${p.palette.leather};--metal:${p.palette.metal}`}>
+          <div class="card-img"><span class="rule"></span></div>
+          <div class="card-meta"><span class="serif">{p.name}</span><span class="mono muted">Nº {pad(p.serie.number)} / {pad(p.serie.total)}</span></div>
+          <span class="mono muted">{priceLabel(p)}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 6. Entreprises -->
+  <section class="wrap pro">
+    <div class="pro-inner reveal">
+      <p class="eyebrow">Entreprises</p>
+      <p class="lead">Halls, bureaux, cadeaux d’affaires : nous dessinons des pièces pour les lieux qui reçoivent.</p>
+      <a class="link-line" href="/entreprises">Notre manière de travailler</a>
+    </div>
+  </section>
+
+  <!-- 7. Contact -->
+  <section class="section wrap invite">
+    <p class="eyebrow reveal">Rencontrons-nous</p>
+    <p class="display reveal small-display">Venez voir les pièces<br /><em class="signed">à l’atelier.</em></p>
+    <a class="btn reveal" href="/contact?motif=rendez-vous">Réserver un rendez-vous →</a>
+  </section>
+</Base>
+
+<script define:vars={{ hero }}>window.__HERO__ = hero;</script>
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const pieces = (window as any).__HERO__ as any[];
+  const stage = document.getElementById('stage')!;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 3D chargée à la demande (import dynamique) : le poster reste en place en attendant
+  let pct = 0; const pctEl = document.getElementById('pct')!;
+  const tick = setInterval(() => { pct = Math.min(pct + 7, 92); pctEl.textContent = String(pct); }, 80);
+  import('../scripts/viewer').then(async ({ Viewer }) => {
+    const v = new Viewer(stage, { offsetX: innerWidth > 900 ? 0.6 : 0, scale: 1.25 });
+    v.spin = reduce ? 0 : 0.35;
+    let i = 0;
+    await v.show(pieces[0]);
+    clearInterval(tick); pctEl.textContent = '100';
+    gsap.to('#poster', { opacity: 0, duration: 1.2, ease: 'power2.out' });
+    gsap.fromTo(stage, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 2, ease: 'expo.out' });
+    const progress = document.getElementById('progress')!;
+    const cycle = () => {
+      gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: 6, ease: 'none', onComplete: next });
+    };
+    const next = async () => {
+      i = (i + 1) % pieces.length; const p = pieces[i];
+      await gsap.to([stage, '#hero-link', '#hero-serie'], { opacity: 0, duration: 0.8, ease: 'power2.in' });
+      await v.show(p);
+      (document.getElementById('hero-link') as HTMLAnchorElement).href = `/pieces/${p.slug}`;
+      document.getElementById('hero-name')!.textContent = p.name;
+      document.getElementById('hero-line')!.textContent = p.line;
+      document.getElementById('hero-serie')!.textContent = `Nº ${pad(p.serie.number)} / ${pad(p.serie.total)}`;
+      gsap.to([stage, '#hero-link', '#hero-serie'], { opacity: 1, duration: 1.2, ease: 'power2.out' });
+      cycle();
+    };
+    cycle();
+    // la pièce s'éloigne doucement au scroll
+    gsap.to(v.camera.position, { y: 0.9, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  });
+
+  // la matière bouge légèrement au scroll
+  if (!reduce) document.querySelectorAll('.tex').forEach((el) => {
+    gsap.fromTo(el, { scale: 1.25, yPercent: -6 }, { scale: 1.05, yPercent: 6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+</script>
+
+<style>
+  .hero { position: relative; height: 100svh; min-height: 620px; background: radial-gradient(ellipse at 50% 60%, #1f1d1b 0%, var(--ink) 65%); overflow: hidden; }
+  .stage { position: absolute; inset: 0; opacity: 0; }
+  .stage :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  .poster { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 18vh; color: var(--bone-dim); }
+  .hero-top { position: absolute; top: 18vh; left: 0; right: 0; pointer-events: none; }
+  .hero-top h1 { font-size: clamp(3rem, 7.5vw, 8rem); max-width: 10ch; }
+  .sub { margin-top: 24px; max-width: 32ch; }
+  .hero-bottom { position: absolute; bottom: 48px; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .piece-name { display: grid; gap: 4px; }
+  .piece-name .serif { font-size: clamp(32px, 4vw, 56px); line-height: 1; }
+  .progress { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 28px; height: 1px; background: var(--line); }
+  .progress span { display: block; height: 100%; background: var(--bone); transform-origin: left; transform: scaleX(0); }
+
+  .manifeste .big { max-width: 24ch; font-size: clamp(30px, 4.2vw, 60px); line-height: 1.1; margin: 32px 0; font-family: var(--serif); }
+  .manifeste .small { max-width: 44ch; color: var(--pierre); }
+
+  .macro { padding-block: 0 80px; }
+  .macro-grid { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 46vh 38vh; gap: 12px; padding: 12px; }
+  .m { margin: 0; position: relative; overflow: hidden; }
+  .m1 { grid-row: span 2; }
+  .m figcaption { position: absolute; left: 20px; bottom: 18px; color: var(--bone); mix-blend-mode: difference; }
+  .tex { position: absolute; inset: 0; }
+  .leather { background:
+      repeating-linear-gradient(90deg, transparent 0 46%, rgba(240,220,190,.55) 46% 48%, transparent 48% 100%) 50% 50% / 22px 100% no-repeat,
+      radial-gradient(circle at 30% 40%, #7a4426, #3d1f10 70%); }
+  .leather::after { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
+  .steel { background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px), linear-gradient(110deg, #5c6166 0%, #cfd3d6 38%, #7d8287 55%, #e9ebec 70%, #6a6f74 100%); }
+  .edge { background: linear-gradient(180deg, #1a0f0a 0 44%, #8B5A36 44% 47%, #2a1810 47% 100%); }
+  .note { margin-top: 16px; }
+
+  .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 6vw, 120px); margin-top: 48px; }
+  .portrait { aspect-ratio: 4/5; background: linear-gradient(160deg, #d9d2c6, #bfb5a6); display: grid; place-items: end start; padding: 16px; margin-bottom: 28px; color: var(--pierre); }
+  .p-brunette { background: linear-gradient(160deg, #cdb9a3, #a8876a); }
+  .quote { font-size: clamp(22px, 2vw, 30px); line-height: 1.3; max-width: 26ch; }
+  .made { margin-top: 64px; color: var(--cognac); }
+
+  .sel-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 48px; }
+  .sel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .card { display: grid; gap: 8px; }
+  .card-img { aspect-ratio: 3/4; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 70%, var(--leather), #0b0a09 75%); transition: transform 1.2s var(--ease); }
+  .card-img .rule { position: absolute; left: 20%; right: 20%; top: 30%; height: 1px; background: var(--metal); opacity: .7; transition: transform 1.2s var(--ease); }
+  .card:hover .card-img .rule { transform: scaleX(1.4); }
+  .card-meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+  .card-meta .serif { font-size: 26px; }
+
+  .pro-inner { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 72px; display: grid; gap: 20px; max-width: 900px; }
+  .invite { text-align: center; display: grid; justify-items: center; gap: 40px; }
+  .small-display { font-size: clamp(2.6rem, 6vw, 6rem); }
+
+  @media (max-width: 900px) {
+    .sel-grid { grid-template-columns: repeat(2, 1fr); }
+    .macro-grid { grid-template-columns: 1fr; grid-template-rows: 50vh 30vh 30vh; }
+    .m1 { grid-row: auto; }
+    .duo-grid { grid-template-columns: 1fr; }
+    .hero-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .stage { top: 40%; bottom: 12%; }
+    .hero-top { top: 14vh; }
+    .sub { display: none; }
+  }
+</style>

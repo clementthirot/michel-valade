@@ -1,0 +1,13 @@
+{
+  "name": "Metal Nature × Brunette Paris",
+  "short_name": "MN × BP",
+  "description": "Chaises et sacs en petites séries numérotées, nés de la rencontre du métal et du cuir. Dessinés et faits à la main en France.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#0e0d0c",
+  "theme_color": "#0e0d0c",
+  "icons": []
+}

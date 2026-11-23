@@ -1,0 +1,154 @@
+---
+import Base from '../../layouts/Base.astro';
+import { pieces, priceLabel, statusLabel, signature, type Piece } from '../../data/pieces';
+export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } })); }
+const { piece } = Astro.props as { piece: Piece };
+const pad = (n: number) => String(n).padStart(2, '0');
+const others = pieces.filter((p) => p.slug !== piece.slug).slice(0, 3);
+const spec = { kind: piece.kind, model: piece.model, palette: piece.palette, hotspots: piece.hotspots ?? [] };
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: piece.name,
+  description: piece.description,
+  material: piece.materials.join(', '),
+  brand: { '@type': 'Brand', name: 'Metal Nature × Brunette Paris' },
+  countryOfOrigin: 'FR',
+  ...(piece.price ? { offers: { '@type': 'Offer', price: piece.price, priceCurrency: 'EUR', availability: { disponible: 'https://schema.org/InStock', commande: 'https://schema.org/MadeToOrder', achevee: 'https://schema.org/SoldOut' }[piece.status] } } : {}),
+};
+const primary = piece.status === 'disponible'
+  ? { label: 'Réserver cette pièce', href: `/contact?motif=rendez-vous&piece=${piece.slug}`, alt: { label: 'Prendre rendez-vous à l’atelier', href: '/contact?motif=rendez-vous' } }
+  : { label: 'Prendre rendez-vous', href: `/contact?motif=rendez-vous&piece=${piece.slug}`, alt: { label: 'Poser une question', href: `/contact?motif=question&piece=${piece.slug}` } };
+---
+<Base title={`${piece.name} — ${piece.kind === 'sac' ? 'Sac' : 'Chaise'} ${piece.materials.map((m) => m.split(' ')[0].toLowerCase()).join(' et ')}`} description={piece.description} jsonld={jsonld}>
+  <article class="fiche">
+    <div class="viewer-col">
+      <div class="viewer" id="viewer" data-spec={JSON.stringify(spec)}>
+        <span class="mono loading" id="loading">Chargement</span>
+      </div>
+      {piece.hotspots?.length ? (
+        <nav class="details" aria-label="Détails de la pièce">
+          <span class="mono muted">Détails</span>
+          <ul>
+            {piece.hotspots.map((h, i) => <li><button type="button" class="mono hs-btn" data-hs={i}>{pad(i + 1)} {h.label}</button></li>)}
+          </ul>
+        </nav>
+      ) : null}
+      <p class="mono hint muted">Faites tourner la pièce</p>
+    </div>
+    <div class="info wrap warm">
+      <p class="mono muted">{piece.kind === 'sac' ? 'Sac' : piece.kind === 'chaise' ? 'Assise' : 'Objet'} · {statusLabel[piece.status]}</p>
+      <h1 class="display name">{piece.name}</h1>
+      <p class="mono serie">Nº {pad(piece.serie.number)} / {pad(piece.serie.total)}</p>
+      <p class="lead">{piece.line}</p>
+
+      <div class="buy">
+        <span class="price serif">{priceLabel(piece)}</span>
+        {piece.status !== 'achevee' ? (
+          <>
+            <a class="btn solid" href={primary.href}>{primary.label}</a>
+            <a class="link-line" href={primary.alt.href}>{primary.alt.label}</a>
+          </>
+        ) : <p class="muted">Cette édition est achevée. Nous pouvons vous parler des prochaines.</p>}
+      </div>
+
+      <blockquote class="note">
+        <p class="signed">« {piece.note.text} »</p>
+        <footer class="mono muted">— {signature(piece)} <span class="prov">(citation provisoire)</span></footer>
+      </blockquote>
+
+      <table class="spec">
+        <tbody>
+          {piece.materials.map((m, i) => <tr><th class="mono">{i === 0 ? 'Matières' : ''}</th><td>{m}</td></tr>)}
+          {piece.dimensions && <tr><th class="mono">Dimensions</th><td>{piece.dimensions}</td></tr>}
+          {piece.weight && <tr><th class="mono">Poids</th><td>{piece.weight}</td></tr>}
+          {piece.extra?.map(([k, v]) => <tr><th class="mono">{k}</th><td>{v}</td></tr>)}
+          <tr><th class="mono">Édition</th><td>{piece.serie.total} exemplaires numérotés</td></tr>
+          <tr><th class="mono">Fabrication</th><td>{piece.madeIn}</td></tr>
+          <tr><th class="mono">Dessin</th><td>{piece.designedIn}</td></tr>
+          {piece.delay && <tr><th class="mono">Délai</th><td>{piece.delay}</td></tr>}
+        </tbody>
+      </table>
+
+      <div class="acc">
+        <details><summary>Entretien</summary><p class="muted">Le cuir se nourrit deux fois par an d’une crème neutre. Le métal s’essuie d’un chiffon sec.</p></details>
+        <details><summary>Livraison</summary><p class="muted">Remise en main propre à l’atelier ou livraison soignée, en France et en Europe, {piece.kind === 'chaise' ? 'en caisse bois' : 'dans sa housse en toile de coton'}.</p></details>
+        <details><summary>Réparation</summary><p class="muted">Nous réparons nos pièces, à vie. Une couture, une patine, un cintrage.</p></details>
+        <details><summary>Certificat</summary><p class="muted">Chaque pièce est livrée avec un certificat signé de nos deux mains, portant son numéro.</p></details>
+      </div>
+    </div>
+  </article>
+
+  <section class="section wrap autres">
+    <h2 class="h2">Autres pièces</h2>
+    <div class="o-grid">
+      {others.map((p) => (
+        <a href={`/pieces/${p.slug}`} class="o" style={`--leather:${p.palette.leather}`}>
+          <div class="o-img"></div>
+          <span class="serif">{p.name}</span><span class="mono muted">{priceLabel(p)}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const el = document.getElementById('viewer')!;
+  const spec = JSON.parse(el.dataset.spec!);
+  const io = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return; io.disconnect();
+    const { Viewer } = await import('../../scripts/viewer');
+    const v = new Viewer(el, { interactive: true });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.spin = 0;
+    await v.show(spec);
+    document.getElementById('loading')?.remove();
+    if (spec.hotspots?.length) {
+      const hs = v.addHotspots(spec.hotspots, el);
+      const btns = [...document.querySelectorAll<HTMLButtonElement>('.hs-btn')];
+      btns.forEach((b) => b.addEventListener('click', () => hs.focus(Number(b.dataset.hs))));
+      el.addEventListener('hotspot', (e) => { const i = (e as CustomEvent).detail.index; btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); });
+    }
+  });
+  io.observe(el);
+</script>
+
+<style>
+  .fiche { display: grid; grid-template-columns: 7fr 5fr; min-height: 100svh; }
+  .viewer-col { position: sticky; top: 0; height: 100svh; background: radial-gradient(ellipse at 50% 60%, #222 0%, var(--ink) 70%); }
+  .viewer { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
+  .viewer:active { cursor: grabbing; }
+  .viewer :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  .loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--bone-dim); }
+  .hint { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; }
+  .details { position: absolute; left: 0; right: 0; bottom: 60px; display: flex; justify-content: center; align-items: center; gap: 20px; z-index: 2; }
+  .details ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; justify-content: center; }
+  .hs-btn { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--bone); background: transparent; border: 1px solid var(--line); border-radius: 0; padding: 8px 12px; cursor: pointer; transition: border-color .4s cubic-bezier(0.22,1,0.36,1), color .4s cubic-bezier(0.22,1,0.36,1); }
+  .hs-btn:hover, .hs-btn:focus-visible, .hs-btn[aria-pressed="true"] { border-color: var(--laiton); color: var(--laiton); outline: none; }
+  .info { padding-block: 140px 80px; display: grid; gap: 24px; align-content: start; }
+  .name { font-size: clamp(3.5rem, 7vw, 7rem); margin: 0; }
+  .serie { color: var(--cognac); }
+  .buy { display: grid; gap: 18px; justify-items: start; padding-block: 32px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .price { font-size: 32px; }
+  .btn.solid { background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
+  .btn.solid:hover { background: transparent; color: var(--encre); }
+  .note { margin: 16px 0; }
+  .note .signed { font-size: 26px; line-height: 1.3; margin: 0 0 12px; }
+  .prov { opacity: .6; text-transform: none; }
+  .spec { width: 100%; border-collapse: collapse; }
+  .spec th, .spec td { text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 300; }
+  .spec th { width: 34%; color: var(--bone-dim); font-weight: 400; }
+  .acc details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  .acc summary { cursor: pointer; list-style: none; font-family: var(--serif); font-size: 22px; display: flex; justify-content: space-between; }
+  .acc summary::after { content: '+'; font-family: var(--sans); font-weight: 300; }
+  .acc details[open] summary::after { content: '−'; }
+  .o-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .o { display: grid; gap: 6px; }
+  .o-img { aspect-ratio: 4/5; background: radial-gradient(ellipse at 50% 70%, var(--leather), #0b0a09 75%); margin-bottom: 10px; }
+  .o .serif { font-size: 24px; }
+  @media (max-width: 900px) {
+    .fiche { grid-template-columns: 1fr; }
+    .viewer-col { position: relative; height: 70svh; }
+    .info { padding-top: 48px; }
+    .o-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>

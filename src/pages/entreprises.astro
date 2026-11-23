@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+const steps = [
+  { t: 'Échanger', d: 'On écoute le lieu, l’usage, les contraintes.' },
+  { t: 'Esquisser', d: 'Michel dessine, Brunette propose les cuirs.' },
+  { t: 'Prototyper', d: 'Une première pièce, à toucher.' },
+  { t: 'Fabriquer', d: 'À l’atelier, en France.' },
+  { t: 'Livrer', d: 'Et installer si besoin.' },
+];
+const usages = [
+  { t: 'Cadeaux d’affaires', d: 'Une pièce numérotée, gravée ou non, pour ceux qu’on veut remercier vraiment.' },
+  { t: 'Bureaux', d: 'Des assises pour les salles où l’on prend le temps de décider.' },
+  { t: 'Halls', d: 'Des pièces qui attendent et accueillent.' },
+  { t: 'Boutiques', d: 'Mobilier et présentoirs dessinés pour votre lieu.' },
+];
+---
+<Base title="Entreprises" description="Halls, bureaux, boutiques, cadeaux d’affaires : pièces et petites séries sur mesure en métal et cuir, conçues et fabriquées à la main en France.">
+  <section class="wrap section intro">
+    <p class="eyebrow reveal">Entreprises</p>
+    <h1 class="display reveal">Pour les lieux<br />qui reçoivent</h1>
+    <p class="lead muted reveal">Halls, bureaux, boutiques, cadeaux d’affaires : nous concevons des pièces ou des séries pour votre lieu.</p>
+  </section>
+
+  <section class="wrap usages" aria-label="Usages">
+    {usages.map((u) => (
+      <div class="usage reveal">
+        <h2 class="name">{u.t}</h2>
+        <p class="muted">{u.d}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap section process">
+    <p class="eyebrow reveal">Le processus</p>
+    <ol>
+      {steps.map((s, i) => (
+        <li class="reveal">
+          <span class="n">0{i + 1}</span>
+          <h3>{s.t}</h3>
+          <p class="muted">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="delais muted reveal">Délais indicatifs communiqués après le premier échange — comptez en général quelques semaines pour une pièce, davantage pour une série.</p>
+  </section>
+
+  <section class="wrap section refs">
+    <p class="eyebrow reveal">Ils nous ont fait confiance</p>
+    <ul class="logos reveal" aria-label="Références (à venir)">
+      <li>Référence à venir</li><li>Référence à venir</li><li>Référence à venir</li>
+    </ul>
+    <blockquote class="reveal">
+      <p>« Une pièce pour un lieu, c’est d’abord une conversation. Le dessin vient après. »</p>
+      <cite>— Michel</cite>
+    </blockquote>
+  </section>
+
+  <section class="wrap section cta">
+    <p class="h2 reveal">Imaginer une pièce ensemble</p>
+    <a class="btn reveal" href="/contact?motif=devis">Demander un devis</a>
+  </section>
+</Base>
+
+<style>
+  .intro { padding-top: clamp(160px, 26vh, 280px); }
+  .intro .lead { max-width: 30ch; margin-top: 40px; }
+  .usages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 4vw, 64px); border-top: 1px solid var(--line); padding-top: 48px; }
+  .name { font-family: var(--serif); font-weight: 300; font-size: clamp(24px, 2.4vw, 34px); margin: 0 0 12px; }
+  .usage p { margin: 0; max-width: 28ch; }
+  .process ol { list-style: none; margin: 56px 0 0; padding: 0; }
+  .process li { display: grid; grid-template-columns: 80px minmax(140px, 260px) 1fr; align-items: baseline; gap: 24px; padding: 32px 0; border-top: 1px solid var(--line); }
+  .process li:last-child { border-bottom: 1px solid var(--line); }
+  .n { font-size: 11px; letter-spacing: 0.3em; color: var(--cognac); }
+  .process h3 { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3vw, 44px); margin: 0; }
+  .process li p { margin: 0; font-family: var(--serif); font-style: italic; font-size: 20px; }
+  .delais { margin-top: 40px; max-width: 48ch; font-size: 13px; }
+  .logos { list-style: none; padding: 0; margin: 40px 0 72px; display: flex; flex-wrap: wrap; gap: 16px; }
+  .logos li { flex: 1 1 180px; border: 1px solid var(--line); padding: 36px 20px; text-align: center; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--bone-dim); }
+  blockquote { margin: 0; max-width: 34ch; }
+  blockquote p { font-family: var(--serif); font-style: italic; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.3; margin: 0 0 16px; }
+  cite { font-style: normal; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--bone-dim); }
+  .cta { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; border-top: 1px solid var(--line); }
+  @media (max-width: 900px) { .usages { grid-template-columns: 1fr 1fr; row-gap: 48px; } }
+  @media (max-width: 640px) {
+    .usages { grid-template-columns: 1fr; }
+    .process li { grid-template-columns: 48px 1fr; }
+    .process li p { grid-column: 2; }
+  }
+</style>

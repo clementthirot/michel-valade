@@ -1,0 +1,52 @@
+---
+const links = [
+  { href: '/galerie', label: 'Galerie' },
+  { href: '/atelier', label: 'L’atelier' },
+  { href: '/entreprises', label: 'Entreprises' },
+  { href: '/contact', label: 'Prendre rendez-vous' },
+];
+---
+<header class="hdr wrap">
+  <a href="/" class="mark" aria-label="Accueil">
+    <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
+  </a>
+  <div class="right"><a class="caps" href="/contact?motif=rendez-vous">Atelier</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
+</header>
+<nav id="menu" class="menu" aria-hidden="true">
+  <ul>
+    {links.map((l, i) => <li style={`--i:${i}`}><a href={l.href} class="serif">{l.label}</a></li>)}
+  </ul>
+  <p class="eyebrow">Pièces d’artisans · séries courtes · fait en France</p>
+</nav>
+<style>
+  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; }
+  .hdr { transition: transform .8s var(--ease); }
+  .hdr.hide { transform: translateY(-100%); }
+  .mark { font-size: 17px; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: baseline; }
+  .x { font-size: 11px; opacity: .6; }
+  .right { display: flex; gap: 32px; align-items: center; }
+  .caps { font-family: var(--sans); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 400; }
+  .menu-btn { background: none; border: 0; color: var(--bone); cursor: pointer; padding: 8px 0; }
+  .menu { position: fixed; inset: 0; z-index: 40; background: var(--ink-2); display: flex; flex-direction: column; justify-content: center; padding: var(--gutter); clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease); }
+  :global(body.menu-open) .menu { clip-path: inset(0 0 0 0); }
+  .menu ul { list-style: none; margin: 0 0 48px; padding: 0; }
+  .menu li { overflow: hidden; }
+  .menu a { display: inline-block; font-size: clamp(40px, 7vw, 96px); line-height: 1.1; transform: translateY(110%); transition: transform 1s var(--ease) calc(var(--i) * 70ms + 200ms), color .4s; }
+  .menu a:hover { color: var(--cognac); font-style: italic; }
+  :global(body.menu-open) .menu a { transform: none; }
+  @media (max-width: 640px) { .mark { font-size: 14px; } }
+</style>
+<script>
+  const btn = document.querySelector('.menu-btn')!;
+  const lbl = btn.querySelector('.lbl')!;
+  const menu = document.getElementById('menu')!;
+  // le header s'efface quand on descend, revient quand on remonte
+  const hdr = document.querySelector('.hdr')!; let last = 0;
+  addEventListener('scroll', () => { const y = scrollY; hdr.classList.toggle('hide', y > last && y > 200 && !document.body.classList.contains('menu-open')); last = y; }, { passive: true });
+  btn.addEventListener('click', () => {
+    const open = document.body.classList.toggle('menu-open');
+    btn.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-hidden', String(!open));
+    lbl.textContent = open ? 'Fermer' : 'Menu';
+  });
+</script>
