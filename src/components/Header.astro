@@ -20,6 +20,8 @@ const links = [
 </nav>
 <style>
   .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; }
+  .hdr { transition: transform .8s var(--ease); }
+  .hdr.hide { transform: translateY(-100%); }
   .mark { font-size: 17px; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: baseline; }
   .x { font-size: 11px; opacity: .6; }
   .right { display: flex; gap: 32px; align-items: center; }
@@ -38,6 +40,9 @@ const links = [
   const btn = document.querySelector('.menu-btn')!;
   const lbl = btn.querySelector('.lbl')!;
   const menu = document.getElementById('menu')!;
+  // le header s'efface quand on descend, revient quand on remonte
+  const hdr = document.querySelector('.hdr')!; let last = 0;
+  addEventListener('scroll', () => { const y = scrollY; hdr.classList.toggle('hide', y > last && y > 200 && !document.body.classList.contains('menu-open')); last = y; }, { passive: true });
   btn.addEventListener('click', () => {
     const open = document.body.classList.toggle('menu-open');
     btn.setAttribute('aria-expanded', String(open));
