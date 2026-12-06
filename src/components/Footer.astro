@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 interface Props { cta?: boolean }
 const { cta = true } = Astro.props;
 ---
@@ -6,13 +7,13 @@ const { cta = true } = Astro.props;
   {cta && (
     <div>
       <p class="serif big">Venez voir les pièces à l’atelier.</p>
-      <a class="link-line" href="/contact?motif=rendez-vous">Prendre rendez-vous</a>
+      <a class="link-line" href={u("/contact?motif=rendez-vous")}>Prendre rendez-vous</a>
     </div>
   )}
   <div class="cols">
-    <a href="/pieces/aplomb">Aplomb</a><a href="/pieces/fermoir">Fermoir</a><a href="/atelier">L’atelier</a><a href="/mentions-legales">Mentions légales</a>
+    <a href={u("/pieces/aplomb")}>Aplomb</a><a href={u("/pieces/fermoir")}>Fermoir</a><a href={u("/atelier")}>L’atelier</a><a href={u("/mentions-legales")}>Mentions légales</a>
   </div>
-  <a class="mono pro" href="/contact?motif=devis">Entreprises et séries sur mesure → demander un devis</a>
+  <a class="mono pro" href={u("/contact?motif=devis")}>Entreprises et séries sur mesure → demander un devis</a>
   <p class="eyebrow">Metal Nature × Brunette Paris · Fait en France · © 2026</p>
 </footer>
 <style>

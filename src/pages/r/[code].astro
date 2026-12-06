@@ -1,4 +1,5 @@
 ---
+import { u } from '../../lib/url';
 // Page d'accueil dédiée au QR code de la carte de visite : /r/{code}
 // Chaque code peut mener à une pièce précise ou à l'accueil.
 import Base from '../../layouts/Base.astro';
@@ -16,8 +17,8 @@ const piece = pieces.find((p) => p.slug === target);
     <h1 class="display reveal">On vous a parlé<br /><em class="signed">de nous.</em></h1>
     <p class="lead muted reveal">Michel travaille le métal, [Prénom] le cuir. Ensemble, nous faisons une chaise et un sac, à la main, en France.</p>
     <div class="ctas reveal">
-      {piece ? <a class="btn" href={`/pieces/${piece.slug}`}>Voir {piece.name} →</a> : <a class="btn" href="/#pieces">Voir les deux pièces →</a>}
-      <a class="link-line" href="/contact?motif=rendez-vous">Prendre rendez-vous</a>
+      {piece ? <a class="btn" href={u(`/pieces/${piece.slug}`)}>Voir {piece.name} →</a> : <a class="btn" href={u("/#pieces")}>Voir les deux pièces →</a>}
+      <a class="link-line" href={u("/contact?motif=rendez-vous")}>Prendre rendez-vous</a>
     </div>
   </section>
 </Base>

@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Mentions légales" description="Mentions légales du site Metal Nature × Brunette Paris.">
@@ -8,7 +9,7 @@ import Base from '../layouts/Base.astro';
     <p class="muted note">Document provisoire — la structure juridique de la collaboration est en cours de définition. Les éléments entre crochets seront complétés.</p>
 
     <h2>Éditeur</h2>
-    <p>[Raison sociale à définir] — [forme juridique à définir]<br />Siège : [adresse de l’atelier], France<br />SIRET : [à compléter] · TVA : [à compléter]<br />Directeur de la publication : [à compléter]<br />Contact : <a class="link" href="/contact">formulaire de contact</a></p>
+    <p>[Raison sociale à définir] — [forme juridique à définir]<br />Siège : [adresse de l’atelier], France<br />SIRET : [à compléter] · TVA : [à compléter]<br />Directeur de la publication : [à compléter]<br />Contact : <a class="link" href={u("/contact")}>formulaire de contact</a></p>
 
     <h2>Hébergement</h2>
     <p>[Nom de l’hébergeur] — [adresse] — [téléphone]</p>

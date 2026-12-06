@@ -157,7 +157,7 @@ export class Viewer {
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.447, 128), new THREE.MeshBasicMaterial({ color: '#B59A6A', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; this.scene.add(this.ring);
 
-    const draco = new DRACOLoader(); draco.setDecoderPath('/draco/');
+    const draco = new DRACOLoader(); draco.setDecoderPath(import.meta.env.BASE_URL.replace(/\/$/, '') + '/draco/');
     this.loader = new GLTFLoader(); this.loader.setDRACOLoader(draco);
     new ResizeObserver(() => this.resize()).observe(el); this.resize();
     new IntersectionObserver(([e]) => (this.visible = e.isIntersecting)).observe(el);

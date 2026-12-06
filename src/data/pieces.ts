@@ -1,3 +1,4 @@
+import { u } from '../lib/url';
 // Modèle « pièce » : calqué sur le futur schéma Keystatic. Le POC ne présente que deux pièces.
 // Textes : marketing/textes-v3-simples (aucune donnée nouvelle). Les points marqués « à valider »
 // dans le brief sont listés dans docs/rapport-poc.md.
@@ -34,7 +35,7 @@ export type Piece = {
 export const pieces: Piece[] = [
   {
     slug: 'aplomb',
-    model: '/models/chair.glb', // modèle fourni (Draco + WebP, 324 Ko)
+    model: u('/models/chair.glb'), // modèle fourni (Draco + WebP, 324 Ko)
     name: 'Aplomb',
     kind: 'chaise',
     kindLabel: 'Chaise',
