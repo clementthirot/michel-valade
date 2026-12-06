@@ -1,5 +1,15 @@
 # Rapport — POC du site Metal Nature × Brunette Paris
 
+## POC v3 · plus luxe, métal poli, vrai sac (6 décembre 2026)
+
+- **Chaise** : le GLB est un seul mesh à texture cuite. Un masque dans le shader isole le tube (clair, peu saturé) et lui donne un PBR chromé (metalness 1, rugosité 0,07). Les reflets viennent d'un studio généré en code (softboxes, strips chaude et froide, filet laiton), passé en PMREM.
+- **Sac** : modèle fourni intégré (`public/models/bag.glb`, source dans `assets/models-source/`), mis à l'échelle (65 cm bandoulière comprise, corps ≈ 24 × 32 cm), posé sur l'assise. Statut « À venir », 600 €.
+- **Coloris du sac** : sur sa fiche, 5 pastilles (Lavande d'origine, Rose poudré, Sauge, Bleu brume, Sable). Le shader garde la luminance de la texture et remplace la teinte ; transition de 0,8 s, la lumière de fond suit.
+- **Éclairage** : clé chaude et dure avec ombres portées, contre froid, ambiance très basse.
+- **Ouverture** : gros plan sur une jonction d'acier poli traversée par un reflet, recul, le sac se pose sur l'assise, puis le titre.
+- **Textes** : ton plus sobre (« L'acier poli. Le cuir pleine fleur. »), Harmonie nommée, promesses au présent, prix réels (chaise 250 € la pièce, sac 600 €).
+- **Visuels** : en attendant les photos, rendus 3D dans `public/snaps/` (macro acier, macro cuir, chaise, sac, image de partage `og.jpg`).
+
 ## POC v2 · deux pièces, une scène (6 décembre 2026)
 
 Branche `claude/project-thread-5evdus`. Briefs suivis : `poc-v2/brief-product-design.md` (structure, 3D, animations) et `poc-v2/textes-v3-simples.md` (tous les textes visibles).
@@ -26,15 +36,8 @@ Branche `claude/project-thread-5evdus`. Briefs suivis : `poc-v2/brief-product-de
 - Le sac est à l'échelle d'une moyenne hauteur/largeur de la chaise, car le GLB est plus étroit que la vraie chaise (52 cm). Sans cela, le sac paraissait trop gros.
 - Le point « Tressage » est placé au dos du dossier, l'assise étant occupée par le sac.
 
-### À valider (avec Michel et [Prénom])
-Les points marqués [à valider] dans le brief textes sont affichés sans crochets, au conditionnel neutre :
-- Livraison en France et en Europe (les deux fiches).
-- Réparation à l'atelier : durée et conditions (les deux fiches).
-- Certificat portant le numéro (les deux fiches).
-- Délai de réponse de 48 heures (confirmation du formulaire de contact).
-- Le prénom de l'artisan cuir reste « [Prénom] » partout.
-
----
+### Validé depuis (6 décembre 2026)
+Livraison France et Europe, réparation à l'atelier, certificat numéroté, réponse sous 48 heures : confirmés et affichés au présent. L'artisan cuir s'appelle Harmonie.
 
 ## POC v1 (historique)
 
