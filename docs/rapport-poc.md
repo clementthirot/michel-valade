@@ -1,5 +1,43 @@
 # Rapport — POC du site Metal Nature × Brunette Paris
 
+## POC v2 · deux pièces, une scène (6 décembre 2026)
+
+Branche `claude/project-thread-5evdus`. Briefs suivis : `poc-v2/brief-product-design.md` (structure, 3D, animations) et `poc-v2/textes-v3-simples.md` (tous les textes visibles).
+
+### Ce qui a changé
+- **Deux pièces seulement** : Aplomb (GLB réel) et Fermoir (procédural). Halte et Lame retirées de `pieces.ts`. Les citations d'artisans ne sont plus affichées (`note` devient optionnel et vide).
+- **Pages supprimées** : galerie et entreprises. Redirections dans `astro.config.mjs` : `/galerie` → `/#pieces`, `/entreprises` → `/contact?motif=devis`, `/pieces/halte|lame` → `/`, `/r/halte|lame` → `/r/carte`. En statique ce sont des pages meta refresh (le hash et la query sont bien conservés). Prévoir de vrais 301 chez l'hébergeur.
+- **Menu** : Aplomb, la chaise · Fermoir, le sac · L'atelier · Prendre rendez-vous. Bouton header « Rendez-vous ». **Footer** sans lien Entreprises, avec la ligne « Entreprises et séries sur mesure → demander un devis ».
+- **Home en 4 sections** :
+  1. Scène 3D unique, avec le sac posé sur l'assise de la chaise. Ouverture de 3,2 s : macro sur le fermoir avec un balayage de lumière, puis recul de la caméra. La chaise se révèle par un plan de coupe, suivi d'un anneau laiton. Le titre arrive ensuite en lignes masquées, avec les étiquettes et leur compteur N°. Puis le pin au scroll : rig caméra sphérique, 6 points d'intérêt (4 sur mobile), mot qui change « La chaise » → « Le sac », liens de fin.
+  2. Comparatif « Deux pièces » (`#pieces`).
+  3. Bande horizontale + « Qui fait quoi ».
+  4. Rendez-vous.
+- **Fiche produit** : titre géant derrière l'objet, révélation par plan de coupe. Le panneau ivoire glisse depuis la droite et l'objet se recentre (`setViewOffset`). Trois chapitres pilotent la caméra. On peut faire tourner la pièce à la main. Bande « L'autre pièce ». Barre CTA fixe sur mobile.
+- **Recettes de texte** (`src/scripts/text.ts`) : R1 lignes masquées (SplitText), R2 compteur mécanique, R3 bande au scroll, R4 mot qui change. **View Transitions** cross-document en CSS : rideau, et le nom de la pièce se transforme d'une page à l'autre.
+- **Atelier et contact** raccourcis selon les textes v3, citations retirées. Champ « Pièce concernée » ajouté au contact (pré-rempli par `?piece=`).
+- Nettoyage : `sw.js.ts`, `llms.txt`, 404, `/r/[code]`.
+- **Accessibilité** : en mouvement réduit, pas d'ouverture ni de pin. Les points d'intérêt deviennent des boutons, les compteurs sont affichés directement et la bande reste statique. Le contenu reste lisible sans JavaScript.
+- Outil de calage : `?debug=hs` affiche dans la console le point monde et local cliqué (raycast). Les points de la chaise ont été placés par raycast sur le GLB.
+
+### Simplifié ou non fait
+- Pas de posters WebP (F5, LCP, OG) : la bande « L'autre pièce » n'a pas d'image.
+- Le fond du body ne passe pas du graphite à l'ivoire en scrub : chaque section a son propre fond.
+- Le sac est à l'échelle d'une moyenne hauteur/largeur de la chaise, car le GLB est plus étroit que la vraie chaise (52 cm). Sans cela, le sac paraissait trop gros.
+- Le point « Tressage » est placé au dos du dossier, l'assise étant occupée par le sac.
+
+### À valider (avec Michel et [Prénom])
+Les points marqués [à valider] dans le brief textes sont affichés sans crochets, au conditionnel neutre :
+- Livraison en France et en Europe (les deux fiches).
+- Réparation à l'atelier : durée et conditions (les deux fiches).
+- Certificat portant le numéro (les deux fiches).
+- Délai de réponse de 48 heures (confirmation du formulaire de contact).
+- Le prénom de l'artisan cuir reste « [Prénom] » partout.
+
+---
+
+## POC v1 (historique)
+
 *23 novembre 2026, session de 17h27 à 18h55 (heure de Paris)*
 
 ## Lancer le POC
