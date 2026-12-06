@@ -53,3 +53,32 @@ img { max-width: 100%; display: block; }
 .warm { background: var(--ivoire); color: var(--encre); --bone: var(--encre); --bone-dim: var(--pierre); --line: var(--filet); }
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 200; background: var(--bone); color: var(--ink); padding: 8px 12px; }
 .skip:focus { left: 8px; }
+
+/* ---------- Recettes de texte ---------- */
+/* R2 compteur : chaque chiffre dans un masque d'une ligne */
+.ctr { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctr-d { display: inline-block; height: 1.2em; overflow: hidden; vertical-align: -0.24em; }
+.ctr-col { display: block; line-height: 1.2; }
+/* R3 bande horizontale */
+.band { overflow: hidden; white-space: nowrap; padding-block: clamp(24px, 5vh, 56px); }
+.band-track { display: inline-flex; will-change: transform; }
+.band-track span { font-family: var(--serif); font-size: clamp(4rem, 14vw, 14rem); line-height: 1; letter-spacing: -0.02em; padding-right: 0.3em; }
+.band-track em { font-style: italic; color: var(--cognac); }
+/* R4 mot qui change */
+.swap { display: inline-grid; overflow: hidden; vertical-align: bottom; }
+.swap-w { grid-area: 1 / 1; }
+.swap-w + .swap-w { transform: translateY(100%); }
+.swap-w.alt { font-style: italic; color: var(--cognac); }
+
+/* ---------- View Transitions cross-document (CSS seul) ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.5s var(--ease) both vt-fade-out; }
+::view-transition-new(root) { animation: 0.9s var(--ease) both vt-curtain; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-curtain { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+::view-transition-group(piece-aplomb), ::view-transition-group(piece-fermoir) { animation-duration: 0.9s; animation-timing-function: var(--ease); }
+.vt-name-aplomb { view-transition-name: piece-aplomb; }
+.vt-name-fermoir { view-transition-name: piece-fermoir; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
