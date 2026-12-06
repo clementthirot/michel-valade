@@ -1,24 +1,20 @@
 # Metal Nature × Brunette Paris
 
-> Collaboration de deux artisans français : Michel (Metal Nature), qui travaille le métal (plier, souder, polir), et Brunette Paris, maroquinière (couper, coudre, teindre). Ensemble, ils créent des chaises et des sacs en petites séries numérotées, dessinés et faits à la main en France. Vente sur rendez-vous, à l'atelier ou chez le client ; pièces et séries sur mesure pour les entreprises.
+> Deux artisans français : Michel (Metal Nature) travaille le métal, [Prénom] (Brunette Paris) travaille le cuir. Ils présentent deux pièces numérotées, faites à la main en France : la chaise Aplomb et le sac Fermoir. Sur rendez-vous, à l'atelier. Séries sur mesure pour les entreprises sur devis.
 
 ## Pages
 
-- [Accueil](/): présentation de la collaboration et sélection de pièces.
-- [Les pièces](/galerie): toutes les pièces, avec numéro de série et prix (ou « sur demande »).
-- [L'atelier](/atelier): le duo, les savoir-faire, la fabrication en France.
-- [Entreprises](/entreprises): halls, bureaux, boutiques, cadeaux d'affaires ; processus en 5 étapes (échanger, esquisser, prototyper, fabriquer, livrer).
-- [Venir à l'atelier](/contact): question, devis ou rendez-vous à l'atelier.
+- [Accueil](/): la chaise et le sac, vus ensemble en 3D, comparatif des deux pièces, qui fait quoi.
+- [L'atelier](/atelier): les deux artisans, les gestes, le nuancier des cuirs et finitions.
+- [Prendre rendez-vous](/contact): question, devis ou rendez-vous à l'atelier.
 
 ## Pièces
 
-- [Aplomb](/pieces/aplomb): chaise, acier brossé cintré à la main et cuir pleine fleur ; édition de 12 ; prix sur demande, réalisée à la commande (6 à 8 semaines).
-- [Fermoir](/pieces/fermoir): sac à main, cuir de veau et anse en acier bruni ; édition de 8 ; 2 400 €, disponible.
-- [Halte](/pieces/halte): assise basse, acier noirci et cuir naturel, pour halls ; série de 6 ; sur demande.
-- [Lame](/pieces/lame): pochette en cuir box, fermoir en acier poli ; série de 10 ; 1 900 €.
+- [Aplomb](/pieces/aplomb): chaise en acier laqué, assise et dossier en sangles de veau pleine fleur tressées à la main ; H 82 × L 52 × P 56 cm, 6,5 kg ; édition de 12 ; prix sur demande, réalisée à la commande (6 à 8 semaines).
+- [Fermoir](/pieces/fermoir): sac en veau pleine fleur, anse et fermoir en acier bruni, couture sellier ; H 24 × L 32 × P 11 cm, 0,9 kg ; édition de 8 ; 2 400 €, disponible.
 
 ## Faits
 
 - Fabrication : à la main, en France.
-- Séries : très courtes, chaque pièce numérotée et signée des deux artisans.
-- Contact : sur rendez-vous uniquement, via /contact.
+- Séries : chaque pièce est numérotée (N° 03 / 12, N° 01 / 08).
+- Contact : sur rendez-vous, via /contact.

@@ -6,8 +6,8 @@ export const prerender = true;
 
 export function GET() {
   const version = Date.now().toString(36);
-  // Préchargement partiel : accueil + une sélection, pas toutes les pièces 3D.
-  const precache = ['/', '/galerie/', '/contact/', ...pieces.slice(0, 2).map((p) => `/pieces/${p.slug}/`)];
+  // Préchargement : accueil, contact et les deux fiches (le GLB reste hors cache).
+  const precache = ['/', '/contact/', '/atelier/', ...pieces.map((p) => `/pieces/${p.slug}/`)];
   const body = `const CACHE = 'mnbp-${version}';
 const PRECACHE = ${JSON.stringify(precache)};
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });

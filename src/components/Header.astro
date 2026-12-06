@@ -1,22 +1,22 @@
 ---
 const links = [
-  { href: '/galerie', label: 'Galerie' },
+  { href: '/pieces/aplomb', label: 'Aplomb, la chaise' },
+  { href: '/pieces/fermoir', label: 'Fermoir, le sac' },
   { href: '/atelier', label: 'L’atelier' },
-  { href: '/entreprises', label: 'Entreprises' },
-  { href: '/contact', label: 'Prendre rendez-vous' },
+  { href: '/contact?motif=rendez-vous', label: 'Prendre rendez-vous' },
 ];
 ---
 <header class="hdr wrap">
-  <a href="/" class="mark" aria-label="Accueil">
+  <a href="/" class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
     <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
   </a>
-  <div class="right"><a class="caps" href="/contact?motif=rendez-vous">Atelier</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
+  <div class="right"><a class="caps" href="/contact?motif=rendez-vous">Rendez-vous</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
 </header>
 <nav id="menu" class="menu" aria-hidden="true">
   <ul>
     {links.map((l, i) => <li style={`--i:${i}`}><a href={l.href} class="serif">{l.label}</a></li>)}
   </ul>
-  <p class="eyebrow">Pièces d’artisans · séries courtes · fait en France</p>
+  <p class="eyebrow">Deux artisans · métal et cuir · fait en France</p>
 </nav>
 <style>
   .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; }
@@ -34,7 +34,8 @@ const links = [
   .menu a { display: inline-block; font-size: clamp(40px, 7vw, 96px); line-height: 1.1; transform: translateY(110%); transition: transform 1s var(--ease) calc(var(--i) * 70ms + 200ms), color .4s; }
   .menu a:hover { color: var(--cognac); font-style: italic; }
   :global(body.menu-open) .menu a { transform: none; }
-  @media (max-width: 640px) { .mark { font-size: 14px; } }
+  @media (max-width: 640px) { .mark { font-size: 13px; gap: 6px; } .right { gap: 18px; } .caps { font-size: 11px; } }
+  @media (max-width: 380px) { .right > a.caps { display: none; } }
 </style>
 <script>
   const btn = document.querySelector('.menu-btn')!;

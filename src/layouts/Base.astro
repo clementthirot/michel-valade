@@ -2,11 +2,11 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-interface Props { title?: string; description?: string; jsonld?: object; image?: string; }
-const { title, image = '/og/default.jpg', description = 'Pièces d’artisans en petites séries : chaises et sacs nés de la rencontre du métal et du cuir. Conçus et fabriqués en France.', jsonld } = Astro.props;
+interface Props { title?: string; fullTitle?: string; description?: string; jsonld?: object; image?: string; footerCta?: boolean; preloadChair?: boolean; }
+const { title, image = '/og/default.jpg', description = 'Une chaise et un sac en métal et cuir, faits à la main en France par Michel (Metal Nature) et Brunette Paris. Sur rendez-vous.', jsonld, footerCta = true, preloadChair = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(image, Astro.site).href;
-const fullTitle = title ? `${title} — Metal Nature × Brunette Paris` : 'Metal Nature × Brunette Paris';
+const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | Metal Nature × Brunette Paris` : 'Metal Nature × Brunette Paris');
 ---
 <!doctype html>
 <html lang="fr">
@@ -26,6 +26,9 @@ const fullTitle = title ? `${title} — Metal Nature × Brunette Paris` : 'Metal
   <meta property="og:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href={canonical} />
+  {preloadChair && <link rel="preload" as="fetch" crossorigin href="/models/chair.glb" />}
+  {preloadChair && <link rel="preload" as="fetch" crossorigin href="/draco/draco_wasm_wrapper.js" />}
+  {preloadChair && <link rel="preload" as="fetch" crossorigin href="/draco/draco_decoder.wasm" />}
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,7 +40,7 @@ const fullTitle = title ? `${title} — Metal Nature × Brunette Paris` : 'Metal
   <a class="skip" href="#contenu">Aller au contenu</a>
   <Header />
   <main id="contenu"><slot /></main>
-  <Footer />
+  <Footer cta={footerCta} />
   <script>
     import { initReveals } from '../scripts/reveal';
     initReveals();
