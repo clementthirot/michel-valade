@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -36,7 +35,7 @@ function leatherTexture(hex: string) {
   return t;
 }
 const leatherMat = (hex: string) => new THREE.MeshPhysicalMaterial({ map: leatherTexture(hex), roughness: 0.55, sheen: 0.3, sheenRoughness: 0.55, sheenColor: new THREE.Color(hex).multiplyScalar(1.8), clearcoat: 0.12, clearcoatRoughness: 0.6, envMapIntensity: 0.6 });
-const metalMat = (hex: string, roughness = 0.22) => new THREE.MeshStandardMaterial({ color: hex, metalness: 1, roughness });
+const metalMat = (hex: string, roughness = 0.12) => new THREE.MeshStandardMaterial({ color: hex, metalness: 1, roughness });
 
 function tube(points: THREE.Vector3[], r: number, mat: THREE.Material) {
   const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.08);
@@ -115,6 +114,48 @@ function buildBag(p: PieceSpec) {
   return g;
 }
 
+
+/* ---------- studio photo généré : softboxes sur fond sombre, pour des reflets chromés nets ---------- */
+function studioScene() {
+  const sc = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), new THREE.MeshBasicMaterial({ color: '#24211e', side: THREE.BackSide }));
+  room.position.y = 2; sc.add(room);
+  const box = (w: number, h: number, color: string, x: number, y: number, z: number, ry = 0, rx = 0, k = 1) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); sc.add(m);
+  };
+  box(8, 2.2, '#fff1e0', 0, 5.8, 0, 0, Math.PI / 2, 5);         // grand plafonnier, chaud
+  box(1.6, 5, '#ffe2c4', 5.9, 2.2, 1.5, -Math.PI / 2, 0, 5);    // strip latérale chaude (clé)
+  box(1.2, 5, '#d8e4ff', -5.9, 2.2, -1, Math.PI / 2, 0, 3.5);   // strip froide (contre)
+  box(4, 3, '#ffffff', -2, 2.5, 5.9, Math.PI, 0, 2.2);          // softbox face
+  box(2.5, 4, '#fff6ea', 3, 2.5, -5.9, 0, 0, 2);                // softbox arrière
+  box(12, 0.12, '#b59a6a', 0, 0.6, -5.9, 0, 0, 3);              // filet laiton à l'horizon
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: '#3a332c' }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.9; sc.add(floor);
+  return sc;
+}
+
+/* Le GLB de la chaise est un seul mesh à texture cuite (Tripo, métal mat).
+   On isole le tube métallique dans le shader (clair et peu saturé = métal, sombre/brun = cuir)
+   et on lui donne un vrai PBR chromé : metalness 1, rugosité faible, reflets du studio. */
+export function chromeFromBaked(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float mxc = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+        float mnc = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+        float lumc = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        float metalMask = smoothstep(0.18, 0.38, lumc) * (1.0 - smoothstep(0.10, 0.22, (mxc - mnc) / max(mxc, 1e-3)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.86, 0.87), metalMask);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 0.07, metalMask);`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        metalnessFactor = mix(metalnessFactor, 1.0, metalMask);`);
+  };
+  mat.customProgramCacheKey = () => 'chrome-baked';
+  mat.needsUpdate = true;
+}
+
 /* ---------- viewer ---------- */
 type HsItem = { obj: THREE.Object3D; h: Hotspot; dot: HTMLButtonElement; group: number };
 
@@ -141,8 +182,8 @@ export class Viewer {
     el.appendChild(this.renderer.domElement);
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.02, 50);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.6;
+    this.scene.environment = pmrem.fromScene(studioScene(), 0.02).texture;
+    this.scene.environmentIntensity = 0.75;
     this.key = new THREE.SpotLight('#FFD8B0', 34, 16, 0.9, 1); this.key.position.set(2.5, 4, 2.5); this.scene.add(this.key, this.key.target);
     this.rim = new THREE.DirectionalLight('#DDE8FF', 1.5); this.rim.position.set(-3, 2, -3); this.scene.add(this.rim);
     this.scene.add(new THREE.HemisphereLight('#fff4e6', '#1a1714', 0.5));
@@ -200,7 +241,7 @@ export class Viewer {
         const gltf = await Promise.race([this.loader.loadAsync(p.model), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), timeout))]);
         const obj = gltf.scene; const box = new THREE.Box3().setFromObject(obj); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
         const s = CHAIR_H / size.y; obj.scale.setScalar(s); obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
-        obj.traverse((o: any) => { if (o.isMesh) { o.material.clippingPlanes = [this.clip]; o.material.envMapIntensity = 0.7; } });
+        obj.traverse((o: any) => { if (o.isMesh) { o.material.clippingPlanes = [this.clip]; o.material.envMapIntensity = 1; chromeFromBaked(o.material); } });
         const wrap = new THREE.Group(); wrap.add(obj); wrap.position.y = FLOOR; wrap.name = 'chair'; return wrap;
       } catch (e) { console.warn('GLB indisponible, rendu procédural', e); }
     }
