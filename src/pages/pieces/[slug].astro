@@ -1,6 +1,7 @@
 ---
 import { u } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
+import Blueprint from '../../components/Blueprint.astro';
 import { pieces, pad, priceLabel, statusLabel, spec, type Piece } from '../../data/pieces';
 export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } })); }
 const { piece } = Astro.props as { piece: Piece };
@@ -16,11 +17,12 @@ const jsonld = {
   countryOfOrigin: 'FR',
   ...(piece.price ? { offers: { '@type': 'Offer', price: piece.price, priceCurrency: 'EUR', availability: { disponible: 'https://schema.org/InStock', commande: 'https://schema.org/MadeToOrder', achevee: 'https://schema.org/SoldOut', avenir: 'https://schema.org/PreOrder' }[piece.status] } } : {}),
 };
+// v4 : la commande passe par /commande/<slug> (parcours prêt pour Stripe Checkout, voir docs/stripe-checkout.md)
+const orderHref = u(`/commande/${piece.slug}`) + (piece.variants ? `?coloris=${encodeURIComponent(piece.variants[0].name)}` : '');
 const primary = piece.status === 'avenir'
-  ? { label: 'Être informé du lancement', href: u(`/contact?motif=question&piece=${piece.slug}`), alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } }
-  : piece.status === 'disponible'
-  ? { label: 'Réserver cette pièce', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`), alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } }
-  : { label: 'Prendre rendez-vous', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`), alt: { label: 'Poser une question', href: u(`/contact?motif=question&piece=${piece.slug}`) } };
+  ? { label: 'Rejoindre la précommande', href: orderHref, alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } }
+  : { label: 'Commander', href: orderHref, alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } };
+const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 ---
 <Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld} preloadChair={piece.kind === 'chaise'}>
   <article class="fiche" data-kind={piece.kind}>
@@ -56,7 +58,8 @@ const primary = piece.status === 'avenir'
         <p class="desc">{piece.intro}</p>
         <div class="buy">
           <span class="price serif">{priceLabel(piece)}</span>
-          <a class="btn solid" href={primary.href}>{primary.label}</a>
+          <a class="btn solid order-link" href={primary.href}>{primary.label}</a>
+          {piece.status === 'avenir' && <p class="mono muted pre-note">Précommande sans débit · vous êtes prévenu à l’ouverture</p>}
           <a class="link-line" href={primary.alt.href}>{primary.alt.label}</a>
         </div>
       </section>
@@ -90,6 +93,26 @@ const primary = piece.status === 'avenir'
     </div>
   </article>
 
+  <!-- F4b · Matière et structure -->
+  <section class="f-mat" data-curtain data-leather-host>
+    <canvas class="f-mat-canvas" data-leather={leatherHex} data-scale={piece.kind === 'sac' ? '5' : '7'} data-stitch={piece.kind === 'sac' ? '1' : undefined} aria-hidden="true"></canvas>
+    <div class={`wrap f-mat-body ${piece.variants ? 'is-light' : ''}`}>
+      <p class="eyebrow">Matière</p>
+      <h2 class="display f-mat-title" data-chars>{piece.kind === 'sac' ? 'Veau pleine fleur.' : 'Sangles tressées.'}</h2>
+      <p class="lead f-mat-text" data-words>{piece.kind === 'sac'
+        ? 'Un cuir souple au grain visible, cousu au point sellier. Chaque tranche est teinte, poncée puis lissée à l’os.'
+        : 'Des sangles de veau pleine fleur, croisées et tendues une à une sur l’acier. Le cuir se patine, l’acier garde son poli.'}</p>
+      <p class="mono f-mat-note">Rendu en temps réel{piece.variants ? ' · suit le coloris choisi' : ''}</p>
+    </div>
+  </section>
+  {piece.kind === 'chaise' && (
+    <section class="section wrap f-plan">
+      <p class="eyebrow">Plan</p>
+      <h2 class="h2" data-r1>Cotes et structure</h2>
+      <Blueprint />
+    </section>
+  )}
+
   <!-- F5 · L'autre pièce -->
   <section class="autre">
     <div class="band" aria-hidden="true">
@@ -100,7 +123,7 @@ const primary = piece.status === 'avenir'
     <div class="wrap autre-body">
       <p class="eyebrow">L’autre pièce</p>
       <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
-        <img class="autre-img" src={u(`/snaps/${other.slug}.webp`)} alt={`${other.name}, rendu 3D`} width="1000" height="1250" loading="lazy" />
+        <span class="autre-mask" data-mask><img class="autre-img" src={u(`/snaps/${other.slug}.webp`)} alt={`${other.name}, rendu 3D`} width="1000" height="1250" loading="lazy" /></span>
         <span class={`autre-name vt-name-${other.slug}`}>{other.name}</span>
         <span class="autre-line muted">{other.line}</span>
         <span class="link-line">{other.linkLabel} →</span>
@@ -110,7 +133,7 @@ const primary = piece.status === 'avenir'
 
   <div class="cta-bar" id="ctabar">
     <span class="serif">{piece.name}</span>
-    <a class="btn solid" href={primary.href}>{primary.label}</a>
+    <a class="btn solid order-link" href={primary.href}>{primary.label}</a>
   </div>
 </Base>
 
@@ -162,6 +185,10 @@ const primary = piece.status === 'avenir'
       v.setBagTint(b.dataset.hex || null);
       document.getElementById('var-name')!.textContent = b.dataset.name!;
       stageEl.style.setProperty('--tint', getComputedStyle(b).getPropertyValue('--sw'));
+      // la matière suit le coloris, et la commande le reprend
+      const mat = document.querySelector<HTMLCanvasElement>('.f-mat-canvas');
+      (window as any).__leather?.get(mat)?.setColor(getComputedStyle(b).getPropertyValue('--sw').trim());
+      document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => { const url = new URL(a.href); url.searchParams.set('coloris', b.dataset.name!); a.href = url.pathname + url.search; });
     }));
 
     // F3 : points d'intérêt, chapitres et boutons
@@ -200,6 +227,17 @@ const primary = piece.status === 'avenir'
 </script>
 
 <style>
+  .pre-note { margin: -6px 0 0; }
+  .f-mat { position: relative; min-height: 100svh; overflow: hidden; display: grid; align-items: center; background: #3a2416; }
+  .f-mat-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .f-mat-body { position: relative; z-index: 1; display: grid; gap: 24px; padding-block: 16vh; color: #f4ede4; --bone-dim: rgba(244,237,228,.7); }
+  .f-mat-body.is-light { color: #1d1a16; --bone-dim: rgba(29,26,22,.6); }
+  .f-mat-body .eyebrow, .f-mat-note { color: inherit; opacity: .7; margin: 0; }
+  .f-mat-title { font-size: clamp(3.2rem, 9vw, 9rem); }
+  .f-mat-text { margin: 0; max-width: 30ch; }
+  .f-plan { display: grid; gap: 28px; }
+  .autre-mask { display: block; overflow: hidden; width: min(420px, 70vw); margin-bottom: 12px; }
+  .autre-mask .autre-img { margin-bottom: 0; }
   .fiche { position: relative; }
   .f-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #24211e 0%, var(--ink) 66%); }
   .giant { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(6rem, 18vw, 18rem); line-height: 0.9; letter-spacing: -0.03em; color: #312d29; z-index: 0; pointer-events: none; white-space: nowrap; }

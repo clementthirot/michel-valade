@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u } from '../../lib/url';
+---
+<Base title="Merci" description="Confirmation de votre commande ou de votre inscription à la précommande." footerCta={false}>
+  <section class="warm thanks wrap">
+    <div class="inner">
+      <p class="eyebrow co-in" style="--i:0" data-eyebrow>Confirmation</p>
+      <h1 class="title co-in" style="--i:1" data-title>Merci.</h1>
+      <p class="lead co-in" style="--i:2" data-lead>Votre demande est bien enregistrée. Michel ou Harmonie vous répond personnellement sous 48 heures.</p>
+
+      <dl class="recap co-in" style="--i:3" data-recap hidden>
+        <div><dt>Référence</dt><dd data-f="ref"></dd></div>
+        <div><dt>Pièce</dt><dd data-f="piece"></dd></div>
+        <div data-row="variant"><dt>Coloris</dt><dd data-f="variant"></dd></div>
+        <div data-row="quantity"><dt>Quantité</dt><dd data-f="quantity"></dd></div>
+        <div><dt>Livraison</dt><dd data-f="delivery"></dd></div>
+        <div class="total"><dt data-f="totalLabel">Total</dt><dd data-f="total"></dd></div>
+      </dl>
+
+      <ul class="next co-in" style="--i:4" data-next hidden></ul>
+
+      <p class="demo mono co-in" style="--i:5" data-demo hidden>Mode démonstration · aucun paiement n’a été effectué</p>
+
+      <div class="links co-in" style="--i:5">
+        <a class="link-line" href={u('/')}>Retour à la collection</a>
+        <a class="link-line" href={u('/contact?motif=question')}>Une question ?</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { readDemoOrder } from '../../lib/checkout';
+  import { formatAmount } from '../../data/catalog';
+
+  const params = new URLSearchParams(location.search);
+  const order = params.get('demo') === '1' ? readDemoOrder(params.get('ref')) : null;
+  const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+
+  if (order) {
+    const preorder = order.mode === 'preorder';
+    const piece = order.piece.charAt(0).toLowerCase() + order.piece.slice(1); // « sac Fermoir »
+    const set = (k: string, v: string) => { q(`[data-f="${k}"]`).textContent = v; };
+    q('[data-eyebrow]').textContent = preorder ? 'Précommande · Confirmation' : 'Commande · Confirmation';
+    q('[data-title]').textContent = preorder ? 'Votre place est réservée.' : 'Votre commande est enregistrée.';
+    q('[data-lead]').textContent = preorder
+      ? `Votre inscription à la précommande du ${piece}${order.variant ? `, coloris ${order.variant},` : ''} est enregistrée. Aucun débit n’a été effectué.`
+      : `Merci. Votre ${piece} entre en réalisation à l’atelier. Nous vous répondons sous 48 heures.`;
+    set('ref', order.ref);
+    set('piece', order.piece);
+    if (order.variant) set('variant', order.variant); else q('[data-row="variant"]').hidden = true;
+    if (order.quantity > 1) set('quantity', String(order.quantity)); else q('[data-row="quantity"]').hidden = true;
+    set('delivery', order.delivery === 'pickup' ? 'Remise en main propre à l’atelier' : order.totals.shipping === 0 ? 'Offerte' : 'Calculée au paiement');
+    set('totalLabel', preorder ? 'Total à l’ouverture' : 'Total');
+    set('total', formatAmount(order.totals.total) + (order.totals.shipping === null ? ' + livraison' : ''));
+    const steps = preorder
+      ? ['Nous vous prévenons par e-mail dès l’ouverture de la précommande.', 'Le prix et la date d’expédition vous sont confirmés avant tout paiement.', 'Édition de huit, chaque sac livré avec son certificat numéroté.']
+      : ['Réalisation à l’atelier en 6 à 8 semaines.', 'Nous vous écrivons sous 48 heures pour confirmer les détails de livraison.', 'Votre chaise est livrée avec son certificat numéroté.'];
+    const ul = q<HTMLUListElement>('[data-next]');
+    steps.forEach((s, i) => { const li = document.createElement('li'); li.innerHTML = `<span class="n">0${i + 1}</span>`; li.append(s); ul.append(li); });
+    ul.hidden = false;
+    q('[data-recap]').hidden = false;
+    q('[data-demo]').hidden = false;
+  }
+</script>
+
+<style>
+  .thanks { min-height: 100vh; padding-top: clamp(140px, 22vh, 240px); padding-bottom: clamp(80px, 14vh, 160px); }
+  .inner { max-width: 760px; }
+  .title { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 7vw, 104px); line-height: 0.98; letter-spacing: -0.02em; margin: 16px 0 28px; }
+  .lead { max-width: 34ch; margin: 0 0 56px; }
+  .recap { margin: 0 0 48px; border-top: 1px solid var(--filet); }
+  .recap div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--filet); }
+  .recap div[hidden] { display: none; }
+  .recap dt { color: var(--pierre); font-size: 14px; }
+  .recap dd { margin: 0; font-family: var(--mono); font-size: 13px; text-align: right; }
+  .recap .total dt { color: var(--encre); font-family: var(--serif); font-size: 22px; }
+  .recap .total dd { font-family: var(--serif); font-size: 26px; }
+  .next { list-style: none; padding: 0; margin: 0 0 40px; display: grid; gap: 12px; }
+  .next :global(li) { display: flex; gap: 16px; font-size: 15px; }
+  .next :global(.n) { font-family: var(--mono); font-size: 11px; color: var(--cognac); padding-top: 4px; }
+  .demo { color: var(--pierre); margin: 0 0 40px; }
+  .links { display: flex; flex-wrap: wrap; gap: 32px; }
+  .links a:focus-visible { outline: 2px solid var(--cognac); outline-offset: 4px; }
+  .js .co-in { animation: co-in 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms + 100ms); }
+  @keyframes co-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .js .co-in { animation: none; } }
+</style>
