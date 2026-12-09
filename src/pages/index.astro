@@ -1,4 +1,5 @@
 ---
+import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
@@ -46,12 +47,12 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
         <h1 class="display" id="hero-title"><span class="hl">Une chaise, un sac.</span> <em class="signed hl">Faits à quatre mains.</em></h1>
         <p class="sub muted hero-anim">Michel travaille le métal, [Prénom] le cuir. Tout est fait en France.</p>
         <div class="ctas hero-anim">
-          <a class="btn" href="/contact?motif=rendez-vous">Prendre rendez-vous à l’atelier</a>
+          <a class="btn" href={u("/contact?motif=rendez-vous")}>Prendre rendez-vous à l’atelier</a>
           <a class="link-line" href="#pieces">Voir les deux pièces</a>
         </div>
       </div>
       {duo.map((p) => (
-        <a class={`tag tag-${p.slug} hero-anim`} href={`/pieces/${p.slug}`} data-anchor={p.slug}>
+        <a class={`tag tag-${p.slug} hero-anim`} href={u(`/pieces/${p.slug}`)} data-anchor={p.slug}>
           <span class="tag-txt"><span class="serif">{p.name}</span><span class="muted">{p.kind === 'chaise' ? 'Chaise en acier et cuir tressé' : 'Sac en veau et acier bruni'}</span><span class="mono">N° <span class="ctr">{pad(p.serie.number)}</span> / {pad(p.serie.total)}</span></span>
         </a>
       ))}
@@ -73,8 +74,8 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
         ))}
       </ol>
       <div class="tour-end">
-        <a class="link-line" href="/pieces/aplomb">{aplomb.linkLabel} →</a>
-        <a class="link-line" href="/pieces/fermoir">{fermoir.linkLabel} →</a>
+        <a class="link-line" href={u("/pieces/aplomb")}>{aplomb.linkLabel} →</a>
+        <a class="link-line" href={u("/pieces/fermoir")}>{fermoir.linkLabel} →</a>
       </div>
     </div>
   </section>
@@ -91,7 +92,7 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
             <h2 class={`cmp-name vt-name-${p.slug}`} data-r1>{p.name}</h2>
             <p class="cmp-teaser">{p.teaser}</p>
             {p.price && <p class="serif cmp-price">{priceLabel(p)}</p>}
-            <a class="link-line" href={`/pieces/${p.slug}`}>{p.linkLabel} →</a>
+            <a class="link-line" href={u(`/pieces/${p.slug}`)}>{p.linkLabel} →</a>
           </header>
         ))}
         {rows.map(([label, get]) => (
@@ -132,7 +133,7 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
       </div>
       <div class="duo-foot">
         <p class="mono made">Fait en France, à l’atelier</p>
-        <a class="link-line" href="/atelier">Voir l’atelier</a>
+        <a class="link-line" href={u("/atelier")}>Voir l’atelier</a>
       </div>
       <p class="mono muted note">Textures de travail · photos et vidéos macro à venir</p>
     </div>
@@ -143,7 +144,7 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
     <p class="eyebrow">Rendez-vous</p>
     <h2 class="display small-display" data-r1>Venez voir les pièces à l’atelier.</h2>
     <p class="muted invite-txt">On vous reçoit sur rendez-vous, pour toucher le cuir et poser vos questions.</p>
-    <a class="btn solid" href="/contact?motif=rendez-vous">Prendre rendez-vous</a>
+    <a class="btn solid" href={u("/contact?motif=rendez-vous")}>Prendre rendez-vous</a>
   </section>
 </Base>
 

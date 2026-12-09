@@ -1,16 +1,17 @@
 ---
+import { u } from '../lib/url';
 const links = [
-  { href: '/pieces/aplomb', label: 'Aplomb, la chaise' },
-  { href: '/pieces/fermoir', label: 'Fermoir, le sac' },
-  { href: '/atelier', label: 'L’atelier' },
-  { href: '/contact?motif=rendez-vous', label: 'Prendre rendez-vous' },
+  { href: u('/pieces/aplomb'), label: 'Aplomb, la chaise' },
+  { href: u('/pieces/fermoir'), label: 'Fermoir, le sac' },
+  { href: u('/atelier'), label: 'L’atelier' },
+  { href: u('/contact?motif=rendez-vous'), label: 'Prendre rendez-vous' },
 ];
 ---
 <header class="hdr wrap">
-  <a href="/" class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
+  <a href={u("/")} class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
     <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
   </a>
-  <div class="right"><a class="caps" href="/contact?motif=rendez-vous">Rendez-vous</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
+  <div class="right"><a class="caps" href={u("/contact?motif=rendez-vous")}>Rendez-vous</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
 </header>
 <nav id="menu" class="menu" aria-hidden="true">
   <ul>

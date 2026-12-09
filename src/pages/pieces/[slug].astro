@@ -1,4 +1,5 @@
 ---
+import { u } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import { pieces, pad, priceLabel, statusLabel, spec, type Piece } from '../../data/pieces';
 export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } })); }
@@ -16,8 +17,8 @@ const jsonld = {
   ...(piece.price ? { offers: { '@type': 'Offer', price: piece.price, priceCurrency: 'EUR', availability: { disponible: 'https://schema.org/InStock', commande: 'https://schema.org/MadeToOrder', achevee: 'https://schema.org/SoldOut' }[piece.status] } } : {}),
 };
 const primary = piece.status === 'disponible'
-  ? { label: 'Réserver cette pièce', href: `/contact?motif=rendez-vous&piece=${piece.slug}`, alt: { label: 'Prendre rendez-vous à l’atelier', href: `/contact?motif=rendez-vous&piece=${piece.slug}` } }
-  : { label: 'Prendre rendez-vous', href: `/contact?motif=rendez-vous&piece=${piece.slug}`, alt: { label: 'Poser une question', href: `/contact?motif=question&piece=${piece.slug}` } };
+  ? { label: 'Réserver cette pièce', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`), alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } }
+  : { label: 'Prendre rendez-vous', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`), alt: { label: 'Poser une question', href: u(`/contact?motif=question&piece=${piece.slug}`) } };
 ---
 <Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld} preloadChair={piece.kind === 'chaise'}>
   <article class="fiche" data-kind={piece.kind}>
@@ -86,7 +87,7 @@ const primary = piece.status === 'disponible'
     </div>
     <div class="wrap autre-body">
       <p class="eyebrow">L’autre pièce</p>
-      <a class="autre-link" href={`/pieces/${other.slug}`}>
+      <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
         <span class={`autre-name vt-name-${other.slug}`}>{other.name}</span>
         <span class="autre-line muted">{other.line}</span>
         <span class="link-line">{other.linkLabel} →</span>
