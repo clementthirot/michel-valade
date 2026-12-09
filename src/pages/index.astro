@@ -8,7 +8,7 @@ const duo = [aplomb, fermoir];
 const jsonld = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', name: 'Metal Nature × Brunette Paris', description: 'Une chaise et un sac en métal et cuir, faits à la main en France.' },
+    { '@type': 'Organization', name: 'Metal Nature × Brunette Paris', description: 'Première collection Metal Nature × Brunette Paris : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur.' },
     { '@type': 'WebSite', name: 'Metal Nature × Brunette Paris', inLanguage: 'fr-FR' },
   ],
 };
@@ -24,9 +24,9 @@ const rows: [string, (p: typeof aplomb) => string][] = [
   ['Délai', (p) => p.delay ?? '—'],
   ['Prix', (p) => priceLabel(p)],
 ];
-const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
+const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
 ---
-<Base description="Une chaise et un sac en métal et cuir, faits à la main en France par Michel (Metal Nature) et Brunette Paris. Sur rendez-vous." jsonld={jsonld} footerCta={false} preloadChair>
+<Base description="Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris." jsonld={jsonld} footerCta={false} preloadChair>
   <script is:inline>
     // l'ouverture ne joue qu'une fois par session, et jamais en mouvement réduit
     try {
@@ -43,17 +43,17 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
       <div class="stage" id="stage" aria-hidden="true"></div>
       <span class="floor-line" aria-hidden="true"></span>
       <div class="hero-top wrap">
-        <p class="eyebrow kicker hero-anim">Deux artisans · métal et cuir · fait en France</p>
-        <h1 class="display" id="hero-title"><span class="hl">Une chaise, un sac.</span> <em class="signed hl">Faits à quatre mains.</em></h1>
-        <p class="sub muted hero-anim">Michel travaille le métal, [Prénom] le cuir. Tout est fait en France.</p>
+        <p class="eyebrow kicker hero-anim">Metal Nature × Brunette Paris · Collection 01</p>
+        <h1 class="display" id="hero-title"><span class="hl">L’acier poli.</span> <em class="signed hl">Le cuir pleine fleur.</em></h1>
+        <p class="sub muted hero-anim">Une chaise et un sac en éditions numérotées. Le métal de Michel, le cuir d’Harmonie.</p>
         <div class="ctas hero-anim">
-          <a class="btn" href={u("/contact?motif=rendez-vous")}>Prendre rendez-vous à l’atelier</a>
-          <a class="link-line" href="#pieces">Voir les deux pièces</a>
+          <a class="btn" href={u("/contact?motif=rendez-vous")}>Rendez-vous à l’atelier</a>
+          <a class="link-line" href="#pieces">Découvrir la collection</a>
         </div>
       </div>
       {duo.map((p) => (
         <a class={`tag tag-${p.slug} hero-anim`} href={u(`/pieces/${p.slug}`)} data-anchor={p.slug}>
-          <span class="tag-txt"><span class="serif">{p.name}</span><span class="muted">{p.kind === 'chaise' ? 'Chaise en acier et cuir tressé' : 'Sac en veau et acier bruni'}</span><span class="mono">N° <span class="ctr">{pad(p.serie.number)}</span> / {pad(p.serie.total)}</span></span>
+          <span class="tag-txt"><span class="serif">{p.name}</span><span class="muted">{p.kind === 'chaise' ? 'Acier poli, cuir tressé' : 'Veau pleine fleur'}</span><span class="mono">N° <span class="ctr">{pad(p.serie.number)}</span> / {pad(p.serie.total)}</span></span>
         </a>
       ))}
       <p class="mono cue hero-anim" aria-hidden="true">Faire défiler<span></span></p>
@@ -85,7 +85,7 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
     <div class="wrap section">
       <div class="cmp-grid" id="cmp">
         <span class="cmp-rule" aria-hidden="true"></span>
-        <p class="eyebrow cmp-corner">Deux pièces</p>
+        <p class="eyebrow cmp-corner">La collection</p>
         {duo.map((p, c) => (
           <header class="cmp-head" data-col={c}>
             <p class="mono muted">{p.kindLabel} · {statusLabel[p.status]} · N° <span class="ctr" data-auto>{pad(p.serie.number)}</span> / {pad(p.serie.total)}</p>
@@ -118,32 +118,32 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
       </div>
     </div>
     <div class="wrap duo-body">
-      <h2 class="h2" data-r1>Qui fait quoi</h2>
+      <h2 class="h2" data-r1>Deux ateliers</h2>
       <div class="duo-grid">
         <article>
-          <div class="tile" data-clip><div class="tex steel"></div></div>
+          <div class="tile" data-clip><img class="tex shot" src={u("/snaps/chrome-soudure.webp")} alt="Aplomb, jonction de l’acier poli (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
           <h3 class="serif">Michel · Metal Nature</h3>
-          <p class="muted">Il dessine les pièces, cintre, soude et polit l’acier.</p>
+          <p class="muted">Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir.</p>
         </article>
         <article>
-          <div class="tile" data-clip><div class="tex leather"></div></div>
-          <h3 class="serif">[Prénom] · Brunette Paris</h3>
-          <p class="muted">[Prénom] choisit les peaux, coupe, coud et teint les tranches.</p>
+          <div class="tile" data-clip><img class="tex shot" src={u("/snaps/cuir-assise.webp")} alt="Aplomb, tressage de veau pleine fleur (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+          <h3 class="serif">Harmonie · Brunette Paris</h3>
+          <p class="muted">Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
         </article>
       </div>
       <div class="duo-foot">
-        <p class="mono made">Fait en France, à l’atelier</p>
+        <p class="mono made">Fait en France</p>
         <a class="link-line" href={u("/atelier")}>Voir l’atelier</a>
       </div>
-      <p class="mono muted note">Textures de travail · photos et vidéos macro à venir</p>
+      <p class="mono muted note">Rendus 3D · photographies à venir</p>
     </div>
   </section>
 
   <!-- S4 · Rendez-vous -->
   <section class="section wrap invite warm">
-    <p class="eyebrow">Rendez-vous</p>
-    <h2 class="display small-display" data-r1>Venez voir les pièces à l’atelier.</h2>
-    <p class="muted invite-txt">On vous reçoit sur rendez-vous, pour toucher le cuir et poser vos questions.</p>
+    <p class="eyebrow">Rendez-vous privé</p>
+    <h2 class="display small-display" data-r1>Les pièces se découvrent à l’atelier.</h2>
+    <p class="muted invite-txt">Sur rendez-vous, pour voir le poli de l’acier, toucher le cuir et choisir un coloris.</p>
     <a class="btn solid" href={u("/contact?motif=rendez-vous")}>Prendre rendez-vous</a>
   </section>
 </Base>
@@ -193,15 +193,15 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
     const THREE = await import('three');
     const v = new Viewer(stage);
     v.viewShift = mobile ? 0 : -0.17;
-    const { bag, ready } = v.stageDuo(data.aplomb.spec, data.fermoir.spec);
+    const { bagReady, ready } = v.stageDuo(data.aplomb.spec, data.fermoir.spec);
+    const bag = await bagReady;
     const W = { theta: 25, phi: 8, r: mobile ? 4.2 : 3.5, tx: 0, ty: mobile ? 0.32 : 0.08, tz: 0, fov: 32 };
-    let chairOk = false; ready.then(() => (chairOk = true));
 
     // étiquettes accrochées à la scène
     const tags = $$('.tag');
     const anchors: Record<string, () => THREE.Vector3> = {
       aplomb: () => v.chair ? v.chair.localToWorld(new THREE.Vector3(-0.24, 0.12, 0.32)) : new THREE.Vector3(-0.24, FLOOR + 0.12, 0.32),
-      fermoir: () => bag.localToWorld(new THREE.Vector3(-0.46, 0.4, 0)),
+      fermoir: () => bag.localToWorld(new THREE.Vector3(-0.22, 0.14, 0)),
     };
     v.onFrame = () => {
       if (cur > 0.1 || mobile) return;
@@ -219,37 +219,41 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
       if (!reduce) v.drift = 3;
     };
 
-    /* ---------- ouverture : « le métal vient porter le cuir » (3,2 s) ---------- */
+    /* ---------- ouverture : « l'acier, puis le cuir » (3,4 s) ----------
+       P1 gros plan sur une jonction d'acier poli, un reflet la traverse ; P2 la caméra recule,
+       le sac se pose sur l'assise ; P3 titre et numéros. Démarre quand les deux modèles sont prêts. */
     if (playIntro) {
-      const clasp = v.clasp!.getWorldPosition(new THREE.Vector3());
-      Object.assign(v.rig, { theta: -10, phi: 4, r: mobile ? 0.4 : 0.45, tx: clasp.x, ty: clasp.y, tz: clasp.z, fov: 20 });
-      v.keyFollow = false; v.key.position.set(-2.5, clasp.y + 0.8, clasp.z + 2); v.key.target.position.copy(clasp);
-      v.renderer.toneMappingExposure = 0.4; (v.shadow.material as any).opacity = 0; v.clip.constant = FLOOR - 0.01;
       gsap.set(heroBits, { opacity: 0, y: 16 }); gsap.set(tagEls, { opacity: 0 });
-      let revealTl: gsap.core.Timeline | undefined;
+      gsap.fromTo('.floor-line', { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.out' });
+      gsap.to('.kicker', { opacity: 1, y: 0, duration: 0.4 });
+      await ready;
+      const seatY = bag.position.y;
+      const joint = v.chair!.localToWorld(new THREE.Vector3(...(data.aplomb.hotspots[0].position as [number, number, number])));
+      Object.assign(v.rig, { theta: 62, phi: 6, r: mobile ? 0.42 : 0.36, tx: joint.x, ty: joint.y - 0.04, tz: joint.z, fov: 22 });
+      v.keyFollow = false; v.key.position.set(joint.x - 2.5, joint.y + 1.5, joint.z + 2.2); v.key.target.position.copy(joint);
+      v.renderer.toneMappingExposure = 0.35; (v.shadow.material as any).opacity = 0; v.clip.constant = 10;
+      bag.position.y = seatY + 0.9;
       const tl = gsap.timeline({ onComplete: () => { html.classList.remove('intro'); sessionStorage.setItem('mnbp-intro', '1'); v.keyFollow = true; v.drift = 3; introDone = true; } });
+      (window as any).__intro = tl; // inspection (captures)
       const kf = 65 * Math.PI / 180;
-      tl.fromTo('.floor-line', { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.out' }, 0)
-        .to('.kicker', { opacity: 1, y: 0, duration: 0.4 }, 0)
-        .to(stage, { opacity: 1, duration: 0.4 }, 0.3)
-        .to(v.rig, { theta: -3, duration: 1.1, ease: 'none' }, 0.3)
-        .to(v.key.position, { x: 2.5, duration: 1.1, ease: 'power2.inOut' }, 0.3)
-        .to(v.renderer, { toneMappingExposure: 1.05, duration: 1.1, ease: 'power1.out' }, 0.3)
-        .call(() => { if (!chairOk) { tl.pause(); ready.then(() => tl.play()); } }, [], 1.2)
-        .to(v.rig, { ...W, duration: 1.4, ease: 'expo.inOut' }, 1.2)
-        .to(v.key.position, { x: 3.6 * Math.sin(kf), y: 4, z: 3.6 * Math.cos(kf), duration: 1.4, ease: 'expo.inOut' }, 1.2)
-        .to(v.key.target.position, { x: W.tx, y: W.ty, z: W.tz, duration: 1.4, ease: 'expo.inOut' }, 1.2)
-        .call(() => { revealTl = v.reveal(v.chair!, 1.2); revealTl.timeScale(tl.timeScale()); }, [], 1.3)
-        .call(() => title.play(), [], 1.9)
-        .to('.floor-line', { opacity: 0, duration: 0.4 }, 2.0)
-        .to(v.shadow.material, { opacity: 0.4, duration: 0.6 }, 2.0)
-        .to(['.sub', '.ctas'], { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'expo.out' }, 2.2)
-        .to(tagEls, { opacity: 1, duration: 0.6, stagger: 0.1 }, 2.4)
-        .call(() => ctrs.forEach((c) => c.play()), [], 2.4)
-        .to('.cue', { opacity: 1, y: 0, duration: 0.6 }, 2.9)
-        .set({}, {}, 3.2);
+      tl.to(stage, { opacity: 1, duration: 0.5 }, 0)
+        .to(v.rig, { theta: 48, ty: joint.y, duration: 1.5, ease: 'none' }, 0)
+        .to(v.key.position, { x: joint.x + 2.5, duration: 1.3, ease: 'power2.inOut' }, 0.1)
+        .to(v.renderer, { toneMappingExposure: 1.05, duration: 1.2, ease: 'power1.out' }, 0)
+        .to(v.rig, { ...W, duration: 1.5, ease: 'expo.inOut' }, 1.3)
+        .to(v.key.position, { x: 3.6 * Math.sin(kf), y: 4, z: 3.6 * Math.cos(kf), duration: 1.5, ease: 'expo.inOut' }, 1.3)
+        .to(v.key.target.position, { x: W.tx, y: W.ty, z: W.tz, duration: 1.5, ease: 'expo.inOut' }, 1.3)
+        .to(bag.position, { y: seatY, duration: 1.1, ease: 'expo.out' }, 2.0)
+        .to('.floor-line', { opacity: 0, duration: 0.4 }, 1.9)
+        .to(v.shadow.material, { opacity: 0.4, duration: 0.6 }, 1.9)
+        .call(() => title.play(), [], 2.1)
+        .to(['.sub', '.ctas'], { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'expo.out' }, 2.4)
+        .to(tagEls, { opacity: 1, duration: 0.6, stagger: 0.1 }, 2.6)
+        .call(() => ctrs.forEach((c) => c.play()), [], 2.6)
+        .to('.cue', { opacity: 1, y: 0, duration: 0.6 }, 3.0)
+        .set({}, {}, 3.4);
       // si l'on fait défiler pendant l'ouverture, on accélère
-      const hurry = () => { tl.timeScale(4); revealTl?.timeScale(4); };
+      const hurry = () => { tl.timeScale(4); };
       ['wheel', 'touchmove', 'keydown'].forEach((e) => addEventListener(e, hurry, { once: true, passive: true }));
     } else {
       finalState();
@@ -260,15 +264,16 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
     v.addHotspots([{ obj: v.chair!, list: data.aplomb.hotspots }, { obj: bag, list: data.fermoir.hotspots }], stage);
     v.hsMode = 'active';
     const bagC = new THREE.Box3().setFromObject(bag).getCenter(new THREE.Vector3());
+    bagC.y -= bag.position.y - (v as any).seatY; // pendant l'ouverture, le sac n'est pas encore posé
     const B = { tx: bagC.x, ty: bagC.y, tz: bagC.z };
     // arrêts : index global du point (0–2 chaise, 3–5 sac), rig, début de l'arrêt (progression)
     const rigs: Record<number, any> = {
       0: { tx: 0, ty: 0.05, tz: 0, r: 2.6, theta: 50, phi: 8 },
       1: { tx: 0, ty: 0.3, tz: 0, r: 2.5, theta: 150, phi: 18 },
       2: { tx: 0, ty: -0.05, tz: 0.05, r: 2.2, theta: 300, phi: -5 },
-      3: { ...B, ty: B.ty + 0.08, r: 1.55, theta: 330, phi: 24 },
-      4: { ...B, r: 1.25, theta: 352, phi: 6 },
-      5: { ...B, r: 1.3, theta: 400, phi: 8 },
+      3: { ...B, ty: B.ty - 0.12, r: 1.5, theta: 320, phi: 30 },
+      4: { ...B, ty: B.ty + 0.05, r: 1.8, theta: 355, phi: 8 },
+      5: { ...B, ty: B.ty - 0.22, r: 1.25, theta: 290, phi: 4 },
     };
     const plan = mobile
       ? [{ k: 0, at: 0.08 }, { k: 2, at: 0.3 }, { k: -1, at: 0.5 }, { k: 4, at: 0.58 }, { k: 5, at: 0.76 }, { k: 9, at: 0.9 }]
@@ -434,6 +439,7 @@ const bandText = ['Aplomb', 'Fermoir', 'Fait à la main', 'en France'];
   .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); margin-top: 56px; }
   .tile { position: relative; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 28px; }
   .tex { position: absolute; inset: 0; }
+  .shot { width: 100%; height: 100%; object-fit: cover; }
   .leather { background:
       repeating-linear-gradient(90deg, transparent 0 46%, rgba(240,220,190,.55) 46% 48%, transparent 48% 100%) 50% 50% / 22px 100% no-repeat,
       radial-gradient(circle at 30% 40%, #7a4426, #3d1f10 70%); }

@@ -1,12 +1,11 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import gsap from 'gsap';
 
 export type Hotspot = { label: string; text: string; position: [number, number, number] };
-export type PieceSpec = { kind: string; model?: string; palette: { leather: string; metal: string } };
+export type PieceSpec = { kind: string; model?: string; palette: { leather: string; metal: string }; height?: number };
 /** Rig caméra sphérique : θ = azimut depuis +z vers +x, φ = élévation (degrés). */
 export type Rig = { theta: number; phi: number; r: number; tx: number; ty: number; tz: number; fov: number };
 
@@ -36,7 +35,7 @@ function leatherTexture(hex: string) {
   return t;
 }
 const leatherMat = (hex: string) => new THREE.MeshPhysicalMaterial({ map: leatherTexture(hex), roughness: 0.55, sheen: 0.3, sheenRoughness: 0.55, sheenColor: new THREE.Color(hex).multiplyScalar(1.8), clearcoat: 0.12, clearcoatRoughness: 0.6, envMapIntensity: 0.6 });
-const metalMat = (hex: string, roughness = 0.22) => new THREE.MeshStandardMaterial({ color: hex, metalness: 1, roughness });
+const metalMat = (hex: string, roughness = 0.12) => new THREE.MeshStandardMaterial({ color: hex, metalness: 1, roughness });
 
 function tube(points: THREE.Vector3[], r: number, mat: THREE.Material) {
   const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.08);
@@ -115,6 +114,68 @@ function buildBag(p: PieceSpec) {
   return g;
 }
 
+
+/* ---------- studio photo généré : softboxes sur fond sombre, pour des reflets chromés nets ---------- */
+function studioScene() {
+  const sc = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), new THREE.MeshBasicMaterial({ color: '#24211e', side: THREE.BackSide }));
+  room.position.y = 2; sc.add(room);
+  const box = (w: number, h: number, color: string, x: number, y: number, z: number, ry = 0, rx = 0, k = 1) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); sc.add(m);
+  };
+  box(8, 2.2, '#fff1e0', 0, 5.8, 0, 0, Math.PI / 2, 5);         // grand plafonnier, chaud
+  box(1.6, 5, '#ffe2c4', 5.9, 2.2, 1.5, -Math.PI / 2, 0, 5);    // strip latérale chaude (clé)
+  box(1.2, 5, '#d8e4ff', -5.9, 2.2, -1, Math.PI / 2, 0, 3.5);   // strip froide (contre)
+  box(4, 3, '#ffffff', -2, 2.5, 5.9, Math.PI, 0, 2.2);          // softbox face
+  box(2.5, 4, '#fff6ea', 3, 2.5, -5.9, 0, 0, 2);                // softbox arrière
+  box(12, 0.12, '#b59a6a', 0, 0.6, -5.9, 0, 0, 3);              // filet laiton à l'horizon
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: '#3a332c' }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.9; sc.add(floor);
+  return sc;
+}
+
+/* Le GLB de la chaise est un seul mesh à texture cuite (Tripo, métal mat).
+   On isole le tube métallique dans le shader (clair et peu saturé = métal, sombre/brun = cuir)
+   et on lui donne un vrai PBR chromé : metalness 1, rugosité faible, reflets du studio. */
+export function chromeFromBaked(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float mxc = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+        float mnc = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+        float lumc = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        float metalMask = smoothstep(0.18, 0.38, lumc) * (1.0 - smoothstep(0.10, 0.22, (mxc - mnc) / max(mxc, 1e-3)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.86, 0.87), metalMask);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 0.07, metalMask);`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        metalnessFactor = mix(metalnessFactor, 1.0, metalMask);`);
+  };
+  mat.customProgramCacheKey = () => 'chrome-baked';
+  mat.needsUpdate = true;
+}
+
+/* Le GLB du sac est aussi un seul mesh à texture cuite (cuir lavande). Pour montrer les coloris,
+   on garde le relief et les ombres de la texture (sa luminance) et on remplace la teinte.
+   uTintAmt = 0 : couleur d'origine. */
+export function tintFromBaked(mat: THREE.MeshStandardMaterial) {
+  const u = { uTint: { value: new THREE.Color('#ffffff') }, uTintAmt: { value: 0 } };
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.fragmentShader = 'uniform vec3 uTint; uniform float uTintAmt;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float lumt = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        vec3 tinted = uTint * clamp(pow(lumt / 0.36, 0.85), 0.0, 1.6);
+        diffuseColor.rgb = mix(diffuseColor.rgb, tinted, uTintAmt);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = 0.55;`);
+  };
+  mat.customProgramCacheKey = () => 'tint-baked';
+  mat.userData.tint = u; mat.needsUpdate = true;
+  return u;
+}
+
 /* ---------- viewer ---------- */
 type HsItem = { obj: THREE.Object3D; h: Hotspot; dot: HTMLButtonElement; group: number };
 
@@ -141,11 +202,19 @@ export class Viewer {
     el.appendChild(this.renderer.domElement);
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.02, 50);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.6;
-    this.key = new THREE.SpotLight('#FFD8B0', 34, 16, 0.9, 1); this.key.position.set(2.5, 4, 2.5); this.scene.add(this.key, this.key.target);
-    this.rim = new THREE.DirectionalLight('#DDE8FF', 1.5); this.rim.position.set(-3, 2, -3); this.scene.add(this.rim);
-    this.scene.add(new THREE.HemisphereLight('#fff4e6', '#1a1714', 0.5));
+    this.scene.environment = pmrem.fromScene(studioScene(), 0.02).texture;
+    this.scene.environmentIntensity = 0.55;
+    // éclairage de studio contrasté : une clé chaude et dure (ombres portées), un contre froid qui détache les volumes,
+    // très peu d'ambiance pour garder des noirs profonds
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.key = new THREE.SpotLight('#FFD8B0', 70, 16, 0.55, 0.45, 1.2); this.key.position.set(2.5, 4, 2.5);
+    this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.02; this.key.shadow.radius = 4;
+    this.scene.add(this.key, this.key.target);
+    this.rim = new THREE.DirectionalLight('#DDE8FF', 4); this.rim.position.set(-3, 2.5, -3); this.scene.add(this.rim);
+    const top = new THREE.DirectionalLight('#fff1e0', 1.2); top.position.set(0, 5, 0.5); this.scene.add(top);
+    this.scene.add(new THREE.HemisphereLight('#fff4e6', '#1a1714', 0.12));
+    const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.55 }));
+    floorShadow.rotation.x = -Math.PI / 2; floorShadow.position.y = FLOOR; floorShadow.receiveShadow = true; this.scene.add(floorShadow);
     // ombre de contact douce
     const sc = document.createElement('canvas'); sc.width = sc.height = 256;
     const sg = sc.getContext('2d')!; const grad = sg.createRadialGradient(128, 128, 0, 128, 128, 128);
@@ -200,11 +269,37 @@ export class Viewer {
         const gltf = await Promise.race([this.loader.loadAsync(p.model), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), timeout))]);
         const obj = gltf.scene; const box = new THREE.Box3().setFromObject(obj); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
         const s = CHAIR_H / size.y; obj.scale.setScalar(s); obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
-        obj.traverse((o: any) => { if (o.isMesh) { o.material.clippingPlanes = [this.clip]; o.material.envMapIntensity = 0.7; } });
+        obj.traverse((o: any) => { if (o.isMesh) { o.material.clippingPlanes = [this.clip]; o.material.envMapIntensity = 1.6; chromeFromBaked(o.material); o.castShadow = o.receiveShadow = true; } });
         const wrap = new THREE.Group(); wrap.add(obj); wrap.position.y = FLOOR; wrap.name = 'chair'; return wrap;
       } catch (e) { console.warn('GLB indisponible, rendu procédural', e); }
     }
     const g = buildChair(p); g.traverse((o: any) => { if (o.isMesh) o.material.clippingPlanes = [this.clip]; }); return g;
+  }
+  /** Sac : GLB fourni (Tripo), mis à l'échelle de la chaise. Repli : sac procédural. */
+  async loadBag(p: PieceSpec, timeout = 6000): Promise<THREE.Object3D> {
+    if (p.model) {
+      try {
+        const gltf = await Promise.race([this.loader.loadAsync(p.model), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), timeout))]);
+        const obj = gltf.scene; const box = new THREE.Box3().setFromObject(obj); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
+        const s = ((p.height ?? 40) * CM) / size.y; obj.scale.setScalar(s); obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
+        obj.traverse((o: any) => { if (o.isMesh) { o.material.clippingPlanes = [this.clip]; o.material.envMapIntensity = 0.8; this.bagTint = tintFromBaked(o.material); o.castShadow = o.receiveShadow = true; } });
+        const wrap = new THREE.Group(); wrap.add(obj); wrap.name = 'bag';
+        // repère du « fermoir » (gros plan d'ouverture) : face avant, aux deux tiers de la hauteur
+        const mark = new THREE.Object3D(); mark.position.set(0, size.y * s * 0.3, size.z * s * 0.5); wrap.add(mark); this.clasp = mark;
+        return wrap;
+      } catch (e) { console.warn('GLB du sac indisponible, rendu procédural', e); }
+    }
+    return this.makeBag(p, (32 * CM) / 0.9);
+  }
+  bagTint?: { uTint: { value: THREE.Color }; uTintAmt: { value: number } };
+  /** Coloris du sac : hex, ou null pour la couleur d'origine. */
+  setBagTint(hex: string | null, duration = 0.8) {
+    const t = this.bagTint; if (!t) return;
+    if (!hex) { gsap.to(t.uTintAmt, { value: 0, duration: reduce() ? 0 : duration, ease: 'power2.inOut' }); return; }
+    const to = new THREE.Color(hex);
+    if (t.uTintAmt.value < 0.01) t.uTint.value.copy(to);
+    gsap.to(t.uTint.value, { r: to.r, g: to.g, b: to.b, duration: reduce() ? 0 : duration, ease: 'power2.inOut' });
+    gsap.to(t.uTintAmt, { value: 1, duration: reduce() ? 0 : duration, ease: 'power2.inOut' });
   }
   makeBag(p: PieceSpec, scale: number) {
     const b = buildBag(p); b.scale.setScalar(scale); this.clasp = b.getObjectByName('clasp')!; return b;
@@ -225,21 +320,22 @@ export class Viewer {
 
   /** La scène de la home : le sac posé sur l'assise d'Aplomb. Le sac est prêt tout de suite, la chaise ensuite. */
   stageDuo(chairSpec: PieceSpec, bagSpec: PieceSpec) {
-    const bag = this.makeBag(bagSpec, (32 * CM) / 0.9);
-    bag.rotation.y = -0.3; bag.position.set(0.0, this.seatY, 0.035);
-    this.bag = bag; this.scene.add(bag);
     this.shadow.scale.setScalar(0.75);
-    const ready = this.loadChair(chairSpec).then((chair) => {
+    const bagReady = this.loadBag(bagSpec).then((bag) => {
+      bag.rotation.y = -1.05; bag.position.set(0.0, this.seatY, 0.08);
+      this.bag = bag; this.scene.add(bag); return bag;
+    });
+    const ready = Promise.all([this.loadChair(chairSpec), bagReady]).then(([chair, bag]) => {
       this.chair = chair; this.scene.add(chair);
       this.seatY = this.findSeat(chair); bag.position.y = this.seatY;
       return chair;
     });
-    return { bag, ready };
+    return { bagReady, ready };
   }
   /** Fiche produit : une pièce seule. */
   async showSingle(spec: PieceSpec) {
     let obj: THREE.Object3D;
-    if (spec.kind === 'sac') { obj = this.makeBag(spec, (32 * CM) / 0.9 * 1.0); obj.position.y = FLOOR; obj.rotation.y = -0.25; this.shadow.scale.setScalar(0.55); }
+    if (spec.kind === 'sac') { obj = await this.loadBag(spec); obj.position.y = FLOOR; obj.rotation.y = -0.35; this.shadow.scale.setScalar(0.5); }
     else { obj = await this.loadChair(spec); this.shadow.scale.setScalar(0.75); }
     obj.traverse((o: any) => { if (o.isMesh) o.material.clippingPlanes = [this.clip]; });
     this.current = obj; this.scene.add(obj); return obj;

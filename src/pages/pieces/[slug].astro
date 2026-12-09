@@ -14,9 +14,11 @@ const jsonld = {
   material: piece.materials.join(', '),
   brand: { '@type': 'Brand', name: 'Metal Nature × Brunette Paris' },
   countryOfOrigin: 'FR',
-  ...(piece.price ? { offers: { '@type': 'Offer', price: piece.price, priceCurrency: 'EUR', availability: { disponible: 'https://schema.org/InStock', commande: 'https://schema.org/MadeToOrder', achevee: 'https://schema.org/SoldOut' }[piece.status] } } : {}),
+  ...(piece.price ? { offers: { '@type': 'Offer', price: piece.price, priceCurrency: 'EUR', availability: { disponible: 'https://schema.org/InStock', commande: 'https://schema.org/MadeToOrder', achevee: 'https://schema.org/SoldOut', avenir: 'https://schema.org/PreOrder' }[piece.status] } } : {}),
 };
-const primary = piece.status === 'disponible'
+const primary = piece.status === 'avenir'
+  ? { label: 'Être informé du lancement', href: u(`/contact?motif=question&piece=${piece.slug}`), alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } }
+  : piece.status === 'disponible'
   ? { label: 'Réserver cette pièce', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`), alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } }
   : { label: 'Prendre rendez-vous', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`), alt: { label: 'Poser une question', href: u(`/contact?motif=question&piece=${piece.slug}`) } };
 ---
@@ -34,6 +36,16 @@ const primary = piece.status === 'disponible'
         </ul>
       </nav>
       <p class="mono hint">Faites tourner la pièce</p>
+      {piece.variants && (
+        <div class="variants" role="radiogroup" aria-label="Coloris">
+          <p class="mono var-label">Coloris · <span id="var-name">{piece.variants[0].name}</span></p>
+          <div class="var-row">
+            {piece.variants.map((c, i) => (
+              <button type="button" class="sw-btn" role="radio" aria-checked={String(i === 0)} aria-label={c.name} data-hex={c.hex ?? ''} data-name={c.name} style={`--sw:${c.swatch}`}><span class="sw-dot"></span></button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
 
     <!-- F2–F4 · Panneau d'information -->
@@ -88,6 +100,7 @@ const primary = piece.status === 'disponible'
     <div class="wrap autre-body">
       <p class="eyebrow">L’autre pièce</p>
       <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
+        <img class="autre-img" src={u(`/snaps/${other.slug}.webp`)} alt={`${other.name}, rendu 3D`} width="1000" height="1250" loading="lazy" />
         <span class={`autre-name vt-name-${other.slug}`}>{other.name}</span>
         <span class="autre-line muted">{other.line}</span>
         <span class="link-line">{other.linkLabel} →</span>
@@ -137,11 +150,19 @@ const primary = piece.status === 'disponible'
     const obj = await v.showSingle(data.spec);
     const c = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
     const home = isBag
-      ? { theta: 20, phi: 12, r: 1.55, tx: c.x, ty: c.y + 0.02, tz: c.z, fov: 30 }
+      ? { theta: 20, phi: 10, r: 2.35, tx: c.x, ty: c.y + 0.02, tz: c.z, fov: 30 }
       : { theta: 30, phi: 10, r: 3.5, tx: 0, ty: 0.05, tz: 0, fov: 30 };
     Object.assign(v.rig, home);
     if (!reduce) { v.drift = 4; v.reveal(obj, 1.2); }
     giantText.ready.then(() => setTimeout(() => giantText.play(), reduce ? 0 : 250));
+
+    // coloris du sac : la teinte du cuir change, la lumière de fond suit
+    document.querySelectorAll<HTMLButtonElement>('.sw-btn').forEach((b, _, all) => b.addEventListener('click', () => {
+      all.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      v.setBagTint(b.dataset.hex || null);
+      document.getElementById('var-name')!.textContent = b.dataset.name!;
+      stageEl.style.setProperty('--tint', getComputedStyle(b).getPropertyValue('--sw'));
+    }));
 
     // F3 : points d'intérêt, chapitres et boutons
     v.addHotspots([{ obj, list: data.hotspots }], el);
@@ -150,7 +171,7 @@ const primary = piece.status === 'disponible'
       v.setActive(i); v.drift = 0;
       btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
       if (i < 0) { v.to(home); if (!reduce) v.drift = 4; return; }
-      v.to(v.rigFor(i, isBag ? 1.6 : 2.7));
+      v.to(v.rigFor(i, isBag ? 1.7 : 2.7));
     };
     btns.forEach((b) => b.addEventListener('click', () => focus(Number(b.dataset.hs))));
     el.addEventListener('hotspot-click', (e) => focus((e as CustomEvent).detail.index));
@@ -222,12 +243,22 @@ const primary = piece.status === 'disponible'
   .autre { padding-block: clamp(64px, 10vh, 120px) clamp(96px, 14vh, 160px); overflow: hidden; }
   .autre-body { display: grid; gap: 24px; margin-top: 32px; }
   .autre-link { display: grid; gap: 14px; justify-items: start; }
+  .autre-img { width: min(420px, 70vw); height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 12px; transition: transform 1.2s var(--ease); }
+  .autre-link:hover .autre-img { transform: scale(1.02); }
+  .variants { position: absolute; z-index: 4; left: var(--gutter); top: 50%; transform: translateY(-50%); display: grid; gap: 14px; }
+  .var-row { display: grid; gap: 12px; }
+  .sw-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid transparent; background: none; padding: 3px; cursor: pointer; transition: border-color .4s var(--ease); }
+  .sw-btn .sw-dot { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--sw); }
+  .sw-btn[aria-checked='true'] { border-color: var(--bone); }
+  .sw-btn:focus-visible { outline: 1px solid var(--cognac); outline-offset: 3px; }
+  .f-stage::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 50% 45% at 50% 55%, var(--tint, transparent), transparent 70%); opacity: .14; transition: background .8s var(--ease); }
   .autre-name { font-family: var(--serif); font-size: clamp(56px, 8vw, 128px); line-height: 0.95; letter-spacing: -0.02em; }
   .autre-link:hover .autre-name { font-style: italic; color: var(--cognac); }
   .autre-line { font-size: 18px; }
 
   .cta-bar { display: none; }
   @media (max-width: 900px) {
+    .variants { top: 118px; transform: none; } .var-row { grid-auto-flow: column; justify-content: start; }
     .f-stage { position: relative; height: 75svh; min-height: 480px; }
     .giant { font-size: clamp(5rem, 26vw, 9rem); }
     .f-top { top: 92px; }
