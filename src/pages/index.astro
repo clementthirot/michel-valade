@@ -39,7 +39,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   </script>
 
   <!-- S1 · Scène : le sac posé sur la chaise -->
-  <section class="scene" id="scene">
+  <section class="scene light" id="scene">
     <div class="frame">
       <div class="stage" id="stage" aria-hidden="true"></div>
       <span class="floor-line" aria-hidden="true"></span>
@@ -128,7 +128,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   </section>
 
   <!-- S2b · Plan : la chaise dessinée comme une structure -->
-  <section class="plan section wrap" id="plan">
+  <section class="plan section wrap light" id="plan">
     <div class="plan-grid">
       <div class="plan-txt">
         <p class="eyebrow">Structure · acier poli</p>
@@ -141,7 +141,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   </section>
 
   <!-- S3 · Bande + Qui fait quoi -->
-  <section class="duo">
+  <section class="duo light">
     <div class="band" aria-hidden="true">
       <div class="band-track">
         {[0, 1].map(() => <span>{bandText.map((w, i) => i % 2 ? <><em>{w}</em> — </> : <>{w} — </>)}</span>)}
@@ -151,12 +151,12 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
       <h2 class="h2" data-r1>Deux ateliers</h2>
       <div class="duo-grid">
         <article>
-          <div class="tile" data-mask><img class="tex shot" src={u("/snaps/chrome-soudure.webp")} alt="Aplomb, jonction de l’acier poli (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+          <div class="tile" data-glass><img class="tex shot" src={u("/snaps/chrome-soudure.webp")} alt="Aplomb, jonction de l’acier poli (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
           <h3 class="serif">Michel · Metal Nature</h3>
           <p class="muted">Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir.</p>
         </article>
         <article>
-          <div class="tile" data-mask><img class="tex shot" src={u("/snaps/cuir-assise.webp")} alt="Aplomb, tressage de veau pleine fleur (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+          <div class="tile" data-glass><img class="tex shot" src={u("/snaps/cuir-assise.webp")} alt="Aplomb, tressage de veau pleine fleur (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
           <h3 class="serif">Harmonie · Brunette Paris</h3>
           <p class="muted">Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
         </article>
@@ -211,9 +211,10 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
 
   /* ---------- pin (créé tout de suite pour stabiliser la mise en page) ---------- */
   let target = 0, cur = 0, introDone = !playIntro;
+  const OPEN_END = 0.16; // part du pin consacrée à l'ouverture de l'arche
   if (!reduce) {
     scene.classList.add('is-pinned');
-    ScrollTrigger.create({ trigger: scene, pin: true, start: 'top top', end: mobile ? '+=220%' : '+=300%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
+    ScrollTrigger.create({ trigger: scene, pin: true, start: 'top top', end: mobile ? '+=280%' : '+=380%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
   } else {
     scene.classList.add('is-static');
   }
@@ -222,6 +223,14 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   import('../scripts/viewer').then(async ({ Viewer, FLOOR }) => {
     const THREE = await import('three');
     const v = new Viewer(stage);
+    // mur de verre cannelé : 2/3 de la largeur (desktop), le titre occupe le tiers restant
+    const { glassWall } = await import('../scripts/glass');
+    const glass = glassWall(v, () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      return mobile ? { x0: w * 0.05, x1: w * 0.95, top: h * 0.6, bottom: -20, colW: 30 }
+                    : { x0: w * 0.355, x1: w * 0.975, top: h - 104, bottom: -20, colW: 50 };
+    });
+    (window as any).__glass = glass;
     v.viewShift = mobile ? 0 : -0.17;
     const { bagReady, ready } = v.stageDuo(data.aplomb.spec, data.fermoir.spec);
     const bag = await bagReady;
@@ -234,7 +243,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
       fermoir: () => bag.localToWorld(new THREE.Vector3(-0.22, 0.14, 0)),
     };
     v.onFrame = () => {
-      if (cur > 0.1 || mobile) return;
+      if (cur > OPEN_END + 0.02 || mobile) return;
       for (const t of tags) {
         const p = v.project(anchors[t.dataset.anchor!]());
         t.style.transform = `translate3d(${p.x - t.offsetWidth - 10}px, ${p.y - t.offsetHeight / 2}px, 0)`;
@@ -245,43 +254,30 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
       Object.assign(v.rig, W); v.renderer.toneMappingExposure = 1.05; v.keyFollow = true;
       (v.shadow.material as any).opacity = 0.4; v.clip.constant = 10; stage.style.opacity = '1';
       title.show(); ctrs.forEach((c) => c.play());
-      gsap.set(heroBits, { opacity: 1, y: 0 }); gsap.set(tagEls, { opacity: 1 }); gsap.set('.floor-line', { opacity: 0 });
+      gsap.set(heroBits, { opacity: 1, y: 0 }); gsap.set('.floor-line', { opacity: 0 }); glass.uShow.value = 1;
+      if (reduce) { glass.uOpen.value = 0.62; gsap.set(tagEls, { opacity: 1 }); }
       if (!reduce) v.drift = 3;
     };
 
-    /* ---------- ouverture : « l'acier, puis le cuir » (3,4 s) ----------
-       P1 gros plan sur une jonction d'acier poli, un reflet la traverse ; P2 la caméra recule,
-       le sac se pose sur l'assise ; P3 titre et numéros. Démarre quand les deux modèles sont prêts. */
+    /* ---------- ouverture (3,4 s) : la chaise tournoie, puis le mur de verre monte colonne par colonne
+       et la masque ; le titre s'écrit dans le tiers gauche. Démarre quand les deux modèles sont prêts. */
     if (playIntro) {
-      gsap.set(heroBits, { opacity: 0, y: 16 }); gsap.set(tagEls, { opacity: 0 });
-      gsap.fromTo('.floor-line', { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'expo.out' });
+      gsap.set(heroBits, { opacity: 0, y: 16 }); gsap.set(tagEls, { opacity: 0 }); gsap.set('.floor-line', { opacity: 0 });
       gsap.to('.kicker', { opacity: 1, y: 0, duration: 0.4 });
       await ready;
-      const seatY = bag.position.y;
-      const joint = v.chair!.localToWorld(new THREE.Vector3(...(data.aplomb.hotspots[0].position as [number, number, number])));
-      Object.assign(v.rig, { theta: 62, phi: 6, r: mobile ? 0.42 : 0.36, tx: joint.x, ty: joint.y - 0.04, tz: joint.z, fov: 22 });
-      v.keyFollow = false; v.key.position.set(joint.x - 2.5, joint.y + 1.5, joint.z + 2.2); v.key.target.position.copy(joint);
-      v.renderer.toneMappingExposure = 0.35; (v.shadow.material as any).opacity = 0; v.clip.constant = 10;
-      bag.position.y = seatY + 0.9;
-      const tl = gsap.timeline({ onComplete: () => { html.classList.remove('intro'); sessionStorage.setItem('mnbp-intro', '1'); v.keyFollow = true; v.drift = 3; introDone = true; } });
+      Object.assign(v.rig, { ...W, theta: W.theta - 320, r: W.r * 1.12 });
+      v.renderer.toneMappingExposure = 1.05; (v.shadow.material as any).opacity = 0.4; v.clip.constant = 10;
+      const tl = gsap.timeline({ onComplete: () => { html.classList.remove('intro'); sessionStorage.setItem('mnbp-intro', '1'); v.drift = 3; introDone = true; } });
       (window as any).__intro = tl; // inspection (captures)
-      const kf = 65 * Math.PI / 180;
       tl.to(stage, { opacity: 1, duration: 0.5 }, 0)
-        .to(v.rig, { theta: 48, ty: joint.y, duration: 1.5, ease: 'none' }, 0)
-        .to(v.key.position, { x: joint.x + 2.5, duration: 1.3, ease: 'power2.inOut' }, 0.1)
-        .to(v.renderer, { toneMappingExposure: 1.05, duration: 1.2, ease: 'power1.out' }, 0)
-        .to(v.rig, { ...W, duration: 1.5, ease: 'expo.inOut' }, 1.3)
-        .to(v.key.position, { x: 3.6 * Math.sin(kf), y: 4, z: 3.6 * Math.cos(kf), duration: 1.5, ease: 'expo.inOut' }, 1.3)
-        .to(v.key.target.position, { x: W.tx, y: W.ty, z: W.tz, duration: 1.5, ease: 'expo.inOut' }, 1.3)
-        .to(bag.position, { y: seatY, duration: 1.1, ease: 'expo.out' }, 2.0)
-        .to('.floor-line', { opacity: 0, duration: 0.4 }, 1.9)
-        .to(v.shadow.material, { opacity: 0.4, duration: 0.6 }, 1.9)
-        .call(() => title.play(), [], 2.1)
-        .to(['.sub', '.ctas'], { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'expo.out' }, 2.4)
-        .to(tagEls, { opacity: 1, duration: 0.6, stagger: 0.1 }, 2.6)
+        .to(v.rig, { theta: W.theta, r: W.r, duration: 2.8, ease: 'power3.out' }, 0)
+        .to(glass.uShow, { value: 1, duration: 1.6, ease: 'power2.inOut' }, 1.1)
+        .call(() => title.play(), [], 1.9)
+        .to(['.sub', '.ctas'], { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'expo.out' }, 2.2)
         .call(() => ctrs.forEach((c) => c.play()), [], 2.6)
-        .to('.cue', { opacity: 1, y: 0, duration: 0.6 }, 3.0)
+        .to('.cue', { opacity: 1, y: 0, duration: 0.6 }, 2.8)
         .set({}, {}, 3.4);
+      const at = new URLSearchParams(location.search).get('introAt'); if (at) tl.pause(Number(at)); // captures : figer l'ouverture
       // si l'on fait défiler pendant l'ouverture, on accélère
       const hurry = () => { tl.timeScale(4); };
       ['wheel', 'touchmove', 'keydown'].forEach((e) => addEventListener(e, hurry, { once: true, passive: true }));
@@ -308,6 +304,8 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     const plan = mobile
       ? [{ k: 0, at: 0.08 }, { k: 2, at: 0.3 }, { k: -1, at: 0.5 }, { k: 4, at: 0.58 }, { k: 5, at: 0.76 }, { k: 9, at: 0.9 }]
       : [{ k: 0, at: 0.08 }, { k: 1, at: 0.22 }, { k: 2, at: 0.36 }, { k: -1, at: 0.48 }, { k: 3, at: 0.56 }, { k: 4, at: 0.68 }, { k: 5, at: 0.8 }, { k: 9, at: 0.9 }];
+    // le début du pin ouvre l'arche du mur de verre : les arrêts de la visite viennent après
+    plan.forEach((s) => (s.at = OPEN_END + s.at * (1 - OPEN_END)));
     // mobile : le facteur portrait du viewer ne suffit pas pour le sac, plus large que haut
     if (mobile) for (const k of [3, 4, 5]) rigs[k].r *= 1.45;
     const rigOf = (k: number) => k === -1 ? { ...B, r: 1.6, theta: 320, phi: 14 } : k === 9 ? { ...W, theta: 385 } : rigs[k];
@@ -327,9 +325,9 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
 
     // timeline de la visite, avancée à la main (lissage maison) une fois l'ouverture finie
     const pinTl = gsap.timeline({ paused: true });
-    pinTl.fromTo(heroBits.concat($$('#hero-title')), { yPercent: 0, opacity: 1 }, { yPercent: -60, opacity: 0, duration: 0.06, ease: 'power1.in', immediateRender: false }, 0)
-      .fromTo(tagEls, { opacity: 1 }, { opacity: 0, duration: 0.04, immediateRender: false }, 0);
-    let prevEnd = 0.02;
+    pinTl.fromTo(heroBits.concat($$('#hero-title')), { yPercent: 0, opacity: 1 }, { yPercent: -60, opacity: 0, duration: 0.05, ease: 'power1.in', immediateRender: false }, OPEN_END * 0.7)
+      .fromTo(v.rig, { r: W.r, phi: W.phi }, { r: W.r * 0.9, phi: W.phi + 4, duration: OPEN_END, ease: 'none', immediateRender: false }, 0);
+    let prevEnd = OPEN_END + 0.01;
     plan.forEach(({ k, at }) => {
       const start = Math.max(prevEnd, at - 0.08), end = at + 0.02;
       const r = rigOf(k);
@@ -368,7 +366,11 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
       if (!introDone) return;
       cur += (target - cur) * 0.09; if (Math.abs(target - cur) < 1e-4) cur = target;
       pinTl.progress(cur);
-      v.drift = cur < 0.04 || cur > 0.96 ? 3 : 0;
+      // l'arche s'ouvre avec le scroll ; les étiquettes n'apparaissent que dans la porte
+      const open = Math.min(1, cur / OPEN_END); glass.uOpen.value = open;
+      const tagO = gsap.utils.clamp(0, 1, (open - 0.4) / 0.2) * (1 - gsap.utils.clamp(0, 1, (open - 0.72) / 0.13));
+      tagEls.forEach((t) => (t.style.opacity = String(tagO)));
+      v.drift = cur < OPEN_END || cur > 0.96 ? 3 : 0;
       activate(indexAt(cur));
     });
     if (new URLSearchParams(location.search).has('debug')) (window as any).__home = { v, pinTl, setP: (p: number) => { target = cur = p; } };
@@ -418,7 +420,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   .plan-p { margin: 0; max-width: 38ch; font-family: var(--serif); font-size: clamp(20px, 1.8vw, 26px); line-height: 1.35; color: var(--bone); }
   @media (max-width: 900px) { .plan-grid { grid-template-columns: 1fr; } .matiere { min-height: 100svh; } }
   /* S1 */
-  .scene { position: relative; background: radial-gradient(ellipse at 62% 62%, #22201d 0%, var(--ink) 62%); }
+  .scene { position: relative; background: radial-gradient(ellipse at 62% 62%, #F6F5F2 0%, #D9D8D4 62%); }
   .frame { position: relative; height: 100svh; min-height: 600px; overflow: hidden; }
   .stage { position: absolute; inset: 0; }
   .stage :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
@@ -430,13 +432,14 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   .hero-top { position: absolute; top: 17vh; left: 0; right: 0; pointer-events: none; }
   .hero-top > * { pointer-events: auto; }
   .kicker { margin: 0 0 28px; }
-  .hero-top h1 { font-size: clamp(3rem, 6vw, 6.8rem); }
-  .hl { display: block; white-space: nowrap; }
+  .hero-top { width: 33vw; padding-right: 0; }
+  .hero-top h1 { font-size: clamp(2.6rem, 4.3vw, 5.2rem); }
+  .hl { display: block; }
   .hero-top h1 em { color: var(--bone); }
   .sub { margin: 28px 0 0; max-width: 34ch; font-size: 16px; }
   .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 36px; }
   .tag { position: absolute; left: 0; top: 0; display: none; align-items: center; gap: 10px; z-index: 2; will-change: transform; }
-  :global(.js) .tag { display: flex; }
+  :global(.js) .tag { display: none; } /* v5 : hero épuré, pas d'étiquettes */
   .tag::after { content: ''; width: 32px; height: 1px; background: var(--laiton); }
   .tag-txt { display: grid; justify-items: end; text-align: right; gap: 2px; font-size: 12px; }
   .tag-txt .serif { font-size: 24px; line-height: 1; }
@@ -519,7 +522,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   .btn.solid:hover { background: transparent; color: var(--encre); }
 
   @media (max-width: 900px) {
-    .hero-top { top: 13vh; bottom: 40px; display: flex; flex-direction: column; align-items: flex-start; }
+    .hero-top { width: auto; top: 13vh; bottom: 40px; display: flex; flex-direction: column; align-items: flex-start; }
     .ctas { margin-top: auto !important; }
     .hero-top h1 { font-size: clamp(2.6rem, 11.5vw, 4.4rem); }
     .hl { white-space: normal; }
@@ -531,7 +534,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     .cue { display: none; }
     .tour-list { grid-template-columns: 1fr; }
     .is-pinned .tour { width: 100%; padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom)); }
-    .is-pinned .tour::before { content: ''; position: absolute; inset: -40px 0 0; z-index: -1; background: linear-gradient(to top, rgba(18,18,18,.92) 45%, rgba(18,18,18,0)); opacity: 0; transition: opacity .6s var(--ease); }
+    .is-pinned .tour::before { content: ''; position: absolute; inset: -40px 0 0; z-index: -1; background: linear-gradient(to top, rgba(236,235,232,.94) 45%, rgba(236,235,232,0)); opacity: 0; transition: opacity .6s var(--ease); }
     .is-pinned .tour.is-on::before { opacity: 1; }
     .is-pinned .tour-label { font-size: 26px; }
     .is-pinned .tour-text { font-size: 18px; margin-top: 6px; }
