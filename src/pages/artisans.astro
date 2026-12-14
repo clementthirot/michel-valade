@@ -5,32 +5,48 @@ const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Metal Nature × Brunette Paris',
-  description: 'Deux artisans français : Michel (Metal Nature) travaille le métal, Brunette Paris le cuir.',
+  description: 'Deux artisans français : Michel (Metal Nature) travaille le métal, Harmonie (Brunette Paris) le cuir.',
   member: [
     { '@type': 'Person', name: 'Michel', affiliation: 'Metal Nature' },
-    { '@type': 'Organization', name: 'Brunette Paris' },
+    { '@type': 'Person', name: 'Harmonie', affiliation: 'Brunette Paris' },
   ],
   address: { '@type': 'PostalAddress', addressCountry: 'FR' },
 };
 ---
-<Base title="L’atelier" description="Michel, Metal Nature, et Harmonie, Brunette Paris : deux ateliers français réunis autour d’une chaise et d’un sac." jsonld={jsonld}>
+<Base title="Les artisans" description="Michel, Metal Nature, travaille l’acier. Harmonie, Brunette Paris, travaille le cuir. Deux ateliers français, une chaise et un sac." jsonld={jsonld}>
   <section class="wrap section intro">
-    <p class="eyebrow">L’atelier</p>
-    <h1 class="display" data-r1>Deux ateliers</h1>
-    <p class="lead chapo reveal">Le métal de Michel, le cuir d’Harmonie. Chaque pièce est dessinée à deux, puis fabriquée dans nos ateliers, en France.</p>
+    <p class="eyebrow">Les artisans</p>
+    <h1 class="display" data-chars>Deux mains, deux matières</h1>
+    <p class="lead chapo reveal">L’acier de Michel, le cuir d’Harmonie. Chaque pièce est dessinée ensemble, puis fabriquée dans leurs ateliers, en France.</p>
   </section>
 
   <section class="wrap duo">
     <article class="person reveal">
-      <div class="swatch metal" aria-hidden="true"></div>
-      <h2 class="h2">Michel · Metal Nature</h2>
-      <p class="muted">Michel dessine les structures. Il cintre l’acier, le soude et le polit jusqu’au miroir.</p>
+      <div class="portrait" data-glass><img src={u("/snaps/chrome-soudure.webp")} alt="Acier poli d’Aplomb, jonction soudée (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+      <p class="eyebrow">Metal Nature · le métal</p>
+      <h2 class="h2">Michel</h2>
+      <p class="muted">Michel dessine les structures. Il cintre l’acier à la main, le soude, puis le polit jusqu’au miroir. Une structure d’Aplomb part de barres droites ; elle sort de l’atelier sans une vis apparente.</p>
+      <dl class="facts mono">
+        <div><dt>Matière</dt><dd>Acier, laiton</dd></div>
+        <div><dt>Gestes</dt><dd>Cintrage, soudure, polissage</dd></div>
+        <div><dt>Signe</dt><dd>La structure d’Aplomb</dd></div>
+      </dl>
     </article>
     <article class="person reveal">
-      <div class="swatch cuir" aria-hidden="true"></div>
-      <h2 class="h2">Harmonie · Brunette Paris</h2>
-      <p class="muted">Harmonie choisit les peaux, les coupe et les coud au point sellier. Les tranches sont teintes et lissées à la main.</p>
+      <div class="portrait" data-glass><img src={u("/snaps/cuir-assise.webp")} alt="Assise tressée en veau pleine fleur d’Aplomb (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+      <p class="eyebrow">Brunette Paris · le cuir</p>
+      <h2 class="h2">Harmonie</h2>
+      <p class="muted">Harmonie choisit les peaux, les coupe et les coud au point sellier. Elle teint et lisse chaque tranche à la main, couche après couche.</p>
+      <dl class="facts mono">
+        <div><dt>Matière</dt><dd>Veau pleine fleur</dd></div>
+        <div><dt>Gestes</dt><dd>Coupe, couture sellier, tranches</dd></div>
+        <div><dt>Signe</dt><dd>L’assise d’Aplomb, le sac Fermoir</dd></div>
+      </dl>
     </article>
+  </section>
+
+  <section class="cuir-band" data-curtain aria-hidden="true">
+    <canvas data-leather="#C9B8A6" data-scale="6" data-stitch="1"></canvas>
   </section>
 
   <section class="wrap section gestes">
@@ -39,7 +55,37 @@ const jsonld = {
       <li class="reveal"><span class="n">i</span><p>Acier cintré à la main, soudé, poli jusqu’au miroir.</p></li>
       <li class="reveal"><span class="n">ii</span><p>Veau pleine fleur, choisi pour sa façon de vieillir.</p></li>
       <li class="reveal"><span class="n">iii</span><p>Couture sellier : deux aiguilles, un fil de lin ciré.</p></li>
+      <li class="reveal"><span class="n">iv</span><p>Chaque pièce numérotée, livrée avec son certificat.</p></li>
     </ol>
+  </section>
+
+  <section class="wrap section pieces" aria-labelledby="pieces-titre">
+    <p class="eyebrow reveal">Leurs pièces</p>
+    <h2 class="h2 reveal" id="pieces-titre">Une chaise, un sac</h2>
+    <div class="pc">
+      <a class="pc-item reveal" href={u("/pieces/aplomb")}>
+        <div class="pc-img" data-glass><img src={u("/snaps/aplomb.webp")} alt="Aplomb, chaise en acier poli et cuir tressé (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+        <p class="mono">Chaise · Michel et Harmonie</p>
+        <p class="serif pc-t">Aplomb</p>
+        <p class="muted">250 € · édition de 12 · réalisée à la commande</p>
+      </a>
+      <a class="pc-item reveal" href={u("/pieces/fermoir")}>
+        <div class="pc-img" data-glass><img src={u("/snaps/fermoir.webp")} alt="Fermoir, sac en veau pleine fleur (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+        <p class="mono">Sac · Harmonie</p>
+        <p class="serif pc-t">Fermoir</p>
+        <p class="muted">600 € · édition de 8 · en précommande</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap section service">
+    <p class="eyebrow reveal">Après l’atelier</p>
+    <ul class="sv">
+      <li class="reveal"><span class="serif">Livraison</span><span class="muted">France et Europe</span></li>
+      <li class="reveal"><span class="serif">Réparation</span><span class="muted">À l’atelier, par les mains qui ont fait la pièce</span></li>
+      <li class="reveal"><span class="serif">Certificat</span><span class="muted">Numéroté, signé</span></li>
+      <li class="reveal"><span class="serif">Réponse</span><span class="muted">Sous 48 h</span></li>
+    </ul>
   </section>
 
   <section class="wrap section nuancier warm" aria-labelledby="nuancier-titre">
@@ -81,6 +127,24 @@ const jsonld = {
   .chapo { max-width: 34ch; margin: clamp(40px, 7vh, 80px) 0 0 auto; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 10vw, 180px); padding-block: clamp(48px, 8vh, 120px); }
   .person:nth-child(2) { margin-top: clamp(80px, 16vh, 220px); }
+  .portrait { aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 36px; background: #E2E1DD; }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .facts { display: grid; gap: 0; margin: 32px 0 0; border-top: 1px solid var(--line); max-width: 46ch; }
+  .facts div { display: grid; grid-template-columns: 110px 1fr; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { color: var(--bone-dim); } .facts dd { margin: 0; }
+  .cuir-band { position: relative; height: 56vh; overflow: hidden; background: #C9B8A6; }
+  .cuir-band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin-top: 56px; }
+  .pc-item { display: grid; gap: 8px; }
+  .pc-img { aspect-ratio: 4 / 5; overflow: hidden; background: #E2E1DD; margin-bottom: 16px; }
+  .pc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .pc-item:hover .pc-img img { transform: scale(1.03); }
+  .pc-item p { margin: 0; }
+  .pc-t { font-size: clamp(36px, 4vw, 56px); line-height: 1; }
+  .sv { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--line); }
+  .sv li { display: grid; gap: 8px; padding-top: 24px; }
+  .sv .serif { font-size: 28px; }
+  @media (max-width: 760px) { .pc, .sv { grid-template-columns: 1fr; } }
   .swatch { aspect-ratio: 3 / 4; margin-bottom: 36px; position: relative; }
   .swatch.metal { background: linear-gradient(115deg, #2a2927 0%, #8d8a85 45%, #c9c6c0 50%, #5d5b57 56%, #1a1918 100%); opacity: 0.85; }
   .swatch.cuir { background: radial-gradient(ellipse at 40% 30%, #8a5634, #4a2a18 55%, #1a110c); }

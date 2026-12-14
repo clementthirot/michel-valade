@@ -8,7 +8,7 @@ export const prerender = true;
 export function GET() {
   const version = Date.now().toString(36);
   // Préchargement : accueil, contact et les deux fiches (le GLB reste hors cache).
-  const precache = ['/', '/contact/', '/atelier/', ...pieces.map((p) => `/pieces/${p.slug}/`)].map(u);
+  const precache = ['/', '/contact/', '/artisans/', ...pieces.map((p) => `/pieces/${p.slug}/`)].map(u);
   const body = `const CACHE = 'mnbp-${version}';
 const PRECACHE = ${JSON.stringify(precache)};
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });

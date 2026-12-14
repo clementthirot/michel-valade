@@ -3,7 +3,7 @@ import { u } from '../lib/url';
 const links = [
   { href: u('/pieces/aplomb'), label: 'Aplomb, la chaise' },
   { href: u('/pieces/fermoir'), label: 'Fermoir, le sac' },
-  { href: u('/atelier'), label: 'L’atelier' },
+  { href: u('/artisans'), label: 'Les artisans' },
   { href: u('/contact?motif=rendez-vous'), label: 'Prendre rendez-vous' },
 ];
 ---
@@ -20,15 +20,15 @@ const links = [
   <p class="eyebrow">Collection 01 · acier poli et cuir pleine fleur</p>
 </nav>
 <style>
-  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; }
+  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; color: #F3F2EF; }
   .hdr { transition: transform .8s var(--ease); }
   .hdr.hide { transform: translateY(-100%); }
   .mark { font-size: 17px; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: baseline; }
   .x { font-size: 11px; opacity: .6; }
   .right { display: flex; gap: 32px; align-items: center; }
   .caps { font-family: var(--sans); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 400; }
-  .menu-btn { background: none; border: 0; color: var(--bone); cursor: pointer; padding: 8px 0; }
-  .menu { position: fixed; inset: 0; z-index: 40; background: var(--ink-2); display: flex; flex-direction: column; justify-content: center; padding: var(--gutter); clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease); }
+  .menu-btn { background: none; border: 0; color: inherit; cursor: pointer; padding: 8px 0; }
+  .menu { position: fixed; inset: 0; z-index: 40; background: linear-gradient(160deg, #F6F5F2, #DEDDD9); color: #141414; display: flex; flex-direction: column; justify-content: center; padding: var(--gutter); clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease); }
   :global(body.menu-open) .menu { clip-path: inset(0 0 0 0); }
   .menu ul { list-style: none; margin: 0 0 48px; padding: 0; }
   .menu li { overflow: hidden; }

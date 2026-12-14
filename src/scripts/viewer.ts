@@ -438,9 +438,9 @@ function injectHotspotStyles() {
   if (hsStyled) return; hsStyled = true;
   const st = document.createElement('style');
   st.textContent = `
-  .hs-dot{position:absolute;left:0;top:0;width:10px;height:10px;padding:0;border:1px solid #EDE9E2;border-radius:50%;background:rgba(18,18,18,.35);cursor:pointer;z-index:3;transition:opacity .5s cubic-bezier(0.22,1,0.36,1),border-color .4s,background .4s;will-change:transform;color:#EDE9E2}
+  .hs-dot{position:absolute;left:0;top:0;width:10px;height:10px;padding:0;border:1px solid #141414;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;z-index:3;transition:opacity .5s cubic-bezier(0.22,1,0.36,1),border-color .4s,background .4s;will-change:transform;color:#141414}
   .hs-dot::before{content:'';position:absolute;inset:-13px;border-radius:50%}
-  .hs-dot::after{content:'';position:absolute;inset:-1px;border:1px solid #EDE9E2;border-radius:50%;animation:hs-pulse 2.6s cubic-bezier(0.22,1,0.36,1) infinite;pointer-events:none}
+  .hs-dot::after{content:'';position:absolute;inset:-1px;border:1px solid #141414;border-radius:50%;animation:hs-pulse 2.6s cubic-bezier(0.22,1,0.36,1) infinite;pointer-events:none}
   .hs-dot:hover,.hs-dot.is-active,.hs-dot:focus-visible{border-color:#B59A6A;background:#B59A6A;outline:none}
   .hs-dot.is-active::after{border-color:#B59A6A}
   .hs-dot.is-hidden{opacity:0;pointer-events:none}

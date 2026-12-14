@@ -14,6 +14,7 @@ export default defineConfig({
   // (meta refresh) ; prévoir de vrais 301 côté hébergeur.
   redirects: {
     '/galerie': b + '/#pieces',
+    '/atelier': b + '/artisans',
     '/entreprises': b + '/contact?motif=devis',
     '/pieces/halte': b + '/',
     '/pieces/lame': b + '/',
