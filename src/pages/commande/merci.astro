@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { u } from '../../lib/url';
+import { u, contactHref } from '../../lib/url';
 ---
 <Base title="Merci" description="Confirmation de votre commande ou de votre inscription à la précommande." footerCta={false}>
   <section class="warm thanks wrap">
@@ -24,7 +24,7 @@ import { u } from '../../lib/url';
 
       <div class="links co-in" style="--i:5">
         <a class="link-line" href={u('/')}>Retour à la collection</a>
-        <a class="link-line" href={u('/contact?motif=question')}>Une question ?</a>
+        <a class="link-line" href={contactHref('question')}>Une question ?</a>
       </div>
     </div>
   </section>

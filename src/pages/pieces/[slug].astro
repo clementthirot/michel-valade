@@ -1,7 +1,9 @@
 ---
-import { u } from '../../lib/url';
+import { u, contactHref } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import Blueprint from '../../components/Blueprint.astro';
+import Band from '../../components/Band.astro';
+import { SITE_NAME } from '../../data/site';
 import { pieces, pad, priceLabel, statusLabel, spec, type Piece } from '../../data/pieces';
 export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } })); }
 const { piece } = Astro.props as { piece: Piece };
@@ -13,15 +15,15 @@ const jsonld = {
   name: piece.name,
   description: piece.description,
   material: piece.materials.join(', '),
-  brand: { '@type': 'Brand', name: 'Metal Nature × Brunette Paris' },
+  brand: { '@type': 'Brand', name: SITE_NAME },
   countryOfOrigin: 'FR',
   ...(piece.price ? { offers: { '@type': 'Offer', price: piece.price, priceCurrency: 'EUR', availability: { disponible: 'https://schema.org/InStock', commande: 'https://schema.org/MadeToOrder', achevee: 'https://schema.org/SoldOut', avenir: 'https://schema.org/PreOrder' }[piece.status] } } : {}),
 };
 // v4 : la commande passe par /commande/<slug> (parcours prêt pour Stripe Checkout, voir docs/stripe-checkout.md)
 const orderHref = u(`/commande/${piece.slug}`) + (piece.variants ? `?coloris=${encodeURIComponent(piece.variants[0].name)}` : '');
 const primary = piece.status === 'avenir'
-  ? { label: 'Rejoindre la précommande', href: orderHref, alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } }
-  : { label: 'Commander', href: orderHref, alt: { label: 'Prendre rendez-vous à l’atelier', href: u(`/contact?motif=rendez-vous&piece=${piece.slug}`) } };
+  ? { label: 'Rejoindre la précommande', href: orderHref, alt: { label: 'Prendre rendez-vous à l’atelier', href: contactHref('rendez-vous', piece.slug) } }
+  : { label: 'Commander', href: orderHref, alt: { label: 'Prendre rendez-vous à l’atelier', href: contactHref('rendez-vous', piece.slug) } };
 const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 ---
 <Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld} preloadChair={piece.kind === 'chaise'}>
@@ -115,11 +117,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   <!-- F5 · L'autre pièce -->
   <section class="autre light">
-    <div class="band" aria-hidden="true">
-      <div class="band-track">
-        {[0, 1].map(() => <span>{[other.name, other.kindLabel, other.name, 'Fait à la main en France'].map((w, i) => i % 2 ? <><em>{w}</em> — </> : <>{w} — </>)}</span>)}
-      </div>
-    </div>
+    <Band words={[other.name, other.kindLabel, other.name, 'Fait à la main en France']} />
     <div class="wrap autre-body">
       <p class="eyebrow">L’autre pièce</p>
       <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
@@ -138,17 +136,16 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 </Base>
 
 <script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import { lines, reduce } from '../../scripts/text';
-  gsap.registerPlugin(ScrollTrigger);
+  import { gsap, ScrollTrigger } from '../../scripts/gsap';
+  import { reduce, mobile, debug } from '../../scripts/env';
+  import { lines } from '../../scripts/text';
+  import { leatherOf } from '../../scripts/fx';
 
   const el = document.getElementById('viewer')!;
   const stageEl = document.getElementById('fstage')!;
   const panel = document.getElementById('panel')!;
   const giant = document.getElementById('giant')!;
   const data = JSON.parse(el.dataset.piece!);
-  const mobile = matchMedia('(max-width: 900px)').matches;
   const isBag = data.spec.kind === 'sac';
   const giantText = lines(giant, { manual: true });
 
@@ -187,7 +184,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       stageEl.style.setProperty('--tint', getComputedStyle(b).getPropertyValue('--sw'));
       // la matière suit le coloris, et la commande le reprend
       const mat = document.querySelector<HTMLCanvasElement>('.f-mat-canvas');
-      (window as any).__leather?.get(mat)?.setColor(getComputedStyle(b).getPropertyValue('--sw').trim());
+      leatherOf(mat)?.setColor(getComputedStyle(b).getPropertyValue('--sw').trim());
       document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => { const url = new URL(a.href); url.searchParams.set('coloris', b.dataset.name!); a.href = url.pathname + url.search; });
     }));
 
@@ -222,7 +219,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     });
     const end = () => (drag = null);
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-    if (new URLSearchParams(location.search).has('debug')) (window as any).__fiche = { v, focus };
+    if (debug) (window as any).__fiche = { v, focus };
   })();
 </script>
 
@@ -262,8 +259,6 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .desc { max-width: 46ch; }
   .buy { display: grid; gap: 18px; justify-items: start; padding-block: 32px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 16px; }
   .price { font-size: 32px; }
-  .btn.solid { background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
-  .btn.solid:hover { background: transparent; color: var(--encre); }
   .chapters { margin-top: 48px; }
   .chap { min-height: 70vh; display: grid; align-content: center; gap: 12px; border-bottom: 1px solid var(--line); }
   .chap-n { color: var(--cognac); margin: 0; }

@@ -1,7 +1,9 @@
 ---
-import { u } from '../lib/url';
+import { u, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Blueprint from '../components/Blueprint.astro';
+import Band from '../components/Band.astro';
+import { SITE_NAME, COLLECTION } from '../data/site';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
 const fermoir = bySlug('fermoir');
@@ -9,8 +11,8 @@ const duo = [aplomb, fermoir];
 const jsonld = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', name: 'Metal Nature × Brunette Paris', description: 'Première collection Metal Nature × Brunette Paris : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur.' },
-    { '@type': 'WebSite', name: 'Metal Nature × Brunette Paris', inLanguage: 'fr-FR' },
+    { '@type': 'Organization', name: SITE_NAME, description: `Première collection ${SITE_NAME} : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur.` },
+    { '@type': 'WebSite', name: SITE_NAME, inLanguage: 'fr-FR' },
   ],
 };
 // visite au scroll : 3 points par pièce ; sur mobile, 4 arrêts (Soudure, Numéro, Fermoir, Tranche)
@@ -42,21 +44,15 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   <section class="scene light" id="scene">
     <div class="frame">
       <div class="stage" id="stage" aria-hidden="true"></div>
-      <span class="floor-line" aria-hidden="true"></span>
       <div class="hero-top wrap">
-        <p class="eyebrow kicker hero-anim">Metal Nature × Brunette Paris · Collection 01</p>
+        <p class="eyebrow kicker hero-anim">{SITE_NAME} · {COLLECTION}</p>
         <h1 class="display" id="hero-title"><span class="hl">L’acier poli.</span> <em class="signed hl">Le cuir pleine fleur.</em></h1>
         <p class="sub muted hero-anim">Une chaise et un sac en éditions numérotées. Le métal de Michel, le cuir d’Harmonie.</p>
         <div class="ctas hero-anim">
-          <a class="btn" href={u("/contact?motif=rendez-vous")}>Rendez-vous à l’atelier</a>
+          <a class="btn" href={contactHref('rendez-vous')}>Rendez-vous à l’atelier</a>
           <a class="link-line" href="#pieces">Découvrir la collection</a>
         </div>
       </div>
-      {duo.map((p) => (
-        <a class={`tag tag-${p.slug} hero-anim`} href={u(`/pieces/${p.slug}`)} data-anchor={p.slug}>
-          <span class="tag-txt"><span class="serif">{p.name}</span><span class="muted">{p.kind === 'chaise' ? 'Acier poli, cuir tressé' : 'Veau pleine fleur'}</span><span class="mono">N° <span class="ctr">{pad(p.serie.number)}</span> / {pad(p.serie.total)}</span></span>
-        </a>
-      ))}
       <p class="mono cue hero-anim" aria-hidden="true">Faire défiler<span></span></p>
     </div>
 
@@ -142,11 +138,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
 
   <!-- S3 · Bande + Qui fait quoi -->
   <section class="duo light">
-    <div class="band" aria-hidden="true">
-      <div class="band-track">
-        {[0, 1].map(() => <span>{bandText.map((w, i) => i % 2 ? <><em>{w}</em> — </> : <>{w} — </>)}</span>)}
-      </div>
-    </div>
+    <Band words={bandText} />
     <div class="wrap duo-body">
       <h2 class="h2" data-r1>Deux ateliers</h2>
       <div class="duo-grid">
@@ -174,39 +166,36 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     <p class="eyebrow">Rendez-vous privé</p>
     <h2 class="display small-display" data-r1>Les pièces se découvrent à l’atelier.</h2>
     <p class="muted invite-txt">Sur rendez-vous, pour voir le poli de l’acier, toucher le cuir et choisir un coloris.</p>
-    <a class="btn solid" href={u("/contact?motif=rendez-vous")}>Prendre rendez-vous</a>
+    <a class="btn solid" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
   </section>
 </Base>
 
 <script define:vars={{ home }}>window.__HOME__ = home;</script>
 <script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import { SplitText } from 'gsap/SplitText';
-  import { lines, counter, swap, reduce } from '../scripts/text';
-  gsap.registerPlugin(ScrollTrigger, SplitText);
+  import { gsap, ScrollTrigger, SplitText } from '../scripts/gsap';
+  import { reduce, mobile, params, debug } from '../scripts/env';
+  import { lines, counter, swap } from '../scripts/text';
+  import { leatherOf } from '../scripts/fx';
+  import { pad } from '../lib/format';
 
   const data = (window as any).__HOME__;
   const html = document.documentElement;
   const scene = document.getElementById('scene')!;
   const stage = document.getElementById('stage')!;
   const tourEl = document.getElementById('tour')!;
-  const mobile = matchMedia('(max-width: 900px)').matches;
   const playIntro = html.classList.contains('intro');
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
   const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
 
   /* ---------- textes du hero ---------- */
   const title = lines($('#hero-title'), { manual: true });
-  const ctrs = $$('.tag .ctr').map((el) => counter(el, { manual: true }));
-  const heroBits = $$('.hero-anim').filter((el) => !el.classList.contains('tag'));
-  const tagEls = $$('.tag');
+  const heroBits = $$('.hero-anim');
 
   /* ---------- visite : éléments du DOM ---------- */
   const items = $$('.tour-list li').filter((li) => !mobile || li.dataset.mobile === 'true');
   const allItems = $$('.tour-list li');
   const tourN = $('#tour-n'); counter(tourN, { manual: true });
-  const setTourN = (n: number) => $$('.ctr-col', tourN).forEach((c, i) => { const d = Number(String(n).padStart(2, '0')[i]); gsap.to(c, { yPercent: -10 * d, duration: reduce ? 0 : 1.1, ease: 'expo.inOut' }); });
+  const setTourN = (n: number) => $$('.ctr-col', tourN).forEach((c, i) => { const d = Number(pad(n)[i]); gsap.to(c, { yPercent: -10 * d, duration: reduce ? 0 : 1.1, ease: 'expo.inOut' }); });
   const swapEl = $('#swap');
 
   /* ---------- pin (créé tout de suite pour stabiliser la mise en page) ---------- */
@@ -220,7 +209,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   }
 
   /* ---------- 3D ---------- */
-  import('../scripts/viewer').then(async ({ Viewer, FLOOR }) => {
+  import('../scripts/viewer').then(async ({ Viewer }) => {
     const THREE = await import('three');
     const v = new Viewer(stage);
     // mur de verre cannelé : 2/3 de la largeur (desktop), le titre occupe le tiers restant
@@ -236,33 +225,19 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     const bag = await bagReady;
     const W = { theta: 25, phi: 8, r: mobile ? 4.2 : 3.5, tx: 0, ty: mobile ? 0.32 : 0.08, tz: 0, fov: 32 };
 
-    // étiquettes accrochées à la scène
-    const tags = $$('.tag');
-    const anchors: Record<string, () => THREE.Vector3> = {
-      aplomb: () => v.chair ? v.chair.localToWorld(new THREE.Vector3(-0.24, 0.12, 0.32)) : new THREE.Vector3(-0.24, FLOOR + 0.12, 0.32),
-      fermoir: () => bag.localToWorld(new THREE.Vector3(-0.22, 0.14, 0)),
-    };
-    v.onFrame = () => {
-      if (cur > OPEN_END + 0.02 || mobile) return;
-      for (const t of tags) {
-        const p = v.project(anchors[t.dataset.anchor!]());
-        t.style.transform = `translate3d(${p.x - t.offsetWidth - 10}px, ${p.y - t.offsetHeight / 2}px, 0)`;
-      }
-    };
-
     const finalState = () => {
       Object.assign(v.rig, W); v.renderer.toneMappingExposure = 1.05; v.keyFollow = true;
       (v.shadow.material as any).opacity = 0.4; v.clip.constant = 10; stage.style.opacity = '1';
-      title.show(); ctrs.forEach((c) => c.play());
-      gsap.set(heroBits, { opacity: 1, y: 0 }); gsap.set('.floor-line', { opacity: 0 }); glass.uShow.value = 1;
-      if (reduce) { glass.uOpen.value = 0.62; gsap.set(tagEls, { opacity: 1 }); }
+      title.show();
+      gsap.set(heroBits, { opacity: 1, y: 0 }); glass.uShow.value = 1;
+      if (reduce) glass.uOpen.value = 0.62;
       if (!reduce) v.drift = 3;
     };
 
     /* ---------- ouverture (3,4 s) : la chaise tournoie, puis le mur de verre monte colonne par colonne
        et la masque ; le titre s'écrit dans le tiers gauche. Démarre quand les deux modèles sont prêts. */
     if (playIntro) {
-      gsap.set(heroBits, { opacity: 0, y: 16 }); gsap.set(tagEls, { opacity: 0 }); gsap.set('.floor-line', { opacity: 0 });
+      gsap.set(heroBits, { opacity: 0, y: 16 });
       gsap.to('.kicker', { opacity: 1, y: 0, duration: 0.4 });
       await ready;
       Object.assign(v.rig, { ...W, theta: W.theta - 320, r: W.r * 1.12 });
@@ -274,10 +249,9 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
         .to(glass.uShow, { value: 1, duration: 1.6, ease: 'power2.inOut' }, 1.1)
         .call(() => title.play(), [], 1.9)
         .to(['.sub', '.ctas'], { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'expo.out' }, 2.2)
-        .call(() => ctrs.forEach((c) => c.play()), [], 2.6)
         .to('.cue', { opacity: 1, y: 0, duration: 0.6 }, 2.8)
         .set({}, {}, 3.4);
-      const at = new URLSearchParams(location.search).get('introAt'); if (at) tl.pause(Number(at)); // captures : figer l'ouverture
+      const at = params.get('introAt'); if (at) tl.pause(Number(at)); // captures : figer l'ouverture
       // si l'on fait défiler pendant l'ouverture, on accélère
       const hurry = () => { tl.timeScale(4); };
       ['wheel', 'touchmove', 'keydown'].forEach((e) => addEventListener(e, hurry, { once: true, passive: true }));
@@ -317,7 +291,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
         $('.tour-btn', li).addEventListener('click', () => {
           allItems.forEach((x) => x.classList.toggle('is-active', x === li));
           Object.assign(v.rig, rigOf(k)); v.setActive(k); v.drift = 0;
-          gsap.set(tagEls, { opacity: 0 }); gsap.set(['#hero-title', ...heroBits], { opacity: 0.15 });
+          gsap.set(['#hero-title', ...heroBits], { opacity: 0.15 });
         });
       });
       return;
@@ -358,7 +332,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
         swap(swapEl, k >= 3 ? 1 : 0);
         const group = items.filter((x) => x.dataset.group === li.dataset.group);
         setTourN(group.indexOf(li) + 1);
-        tourEl.querySelector('.tour-count')!.lastChild!.textContent = ` / ${String(group.length).padStart(2, '0')}`;
+        tourEl.querySelector('.tour-count')!.lastChild!.textContent = ` / ${pad(group.length)}`;
         playText(li);
       }
     };
@@ -366,14 +340,12 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
       if (!introDone) return;
       cur += (target - cur) * 0.09; if (Math.abs(target - cur) < 1e-4) cur = target;
       pinTl.progress(cur);
-      // l'arche s'ouvre avec le scroll ; les étiquettes n'apparaissent que dans la porte
-      const open = Math.min(1, cur / OPEN_END); glass.uOpen.value = open;
-      const tagO = gsap.utils.clamp(0, 1, (open - 0.4) / 0.2) * (1 - gsap.utils.clamp(0, 1, (open - 0.72) / 0.13));
-      tagEls.forEach((t) => (t.style.opacity = String(tagO)));
+      // l'arche s'ouvre avec le scroll
+      glass.uOpen.value = Math.min(1, cur / OPEN_END);
       v.drift = cur < OPEN_END || cur > 0.96 ? 3 : 0;
       activate(indexAt(cur));
     });
-    if (new URLSearchParams(location.search).has('debug')) (window as any).__home = { v, pinTl, setP: (p: number) => { target = cur = p; } };
+    if (debug) (window as any).__home = { v, pinTl, setP: (p: number) => { target = cur = p; } };
   });
 
   /* ---------- S1b : teinte du cuir ---------- */
@@ -382,7 +354,7 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     const btns = $$<HTMLButtonElement>('.mat-btn');
     btns.forEach((b) => b.addEventListener('click', () => {
       btns.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-      const h = (window as any).__leather?.get(canvas); h?.setColor(b.dataset.hex!);
+      leatherOf(canvas)?.setColor(b.dataset.hex!);
       $('#matiere').classList.toggle('is-light', b.dataset.hex !== '#6b3a22');
     }));
   });
@@ -427,8 +399,6 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   :global(.intro) .stage { opacity: 0; }
   :global(.intro) .hero-anim { opacity: 0; }
   :global(.intro) #hero-title { visibility: hidden; }
-  .floor-line { position: absolute; left: 0; right: 0; top: 62%; height: 1px; background: var(--laiton); transform-origin: left; opacity: 0; pointer-events: none; }
-  :global(.intro) .floor-line { opacity: 1; transform: scaleX(0); }
   .hero-top { position: absolute; top: 17vh; left: 0; right: 0; pointer-events: none; }
   .hero-top > * { pointer-events: auto; }
   .kicker { margin: 0 0 28px; }
@@ -438,13 +408,6 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   .hero-top h1 em { color: var(--bone); }
   .sub { margin: 28px 0 0; max-width: 34ch; font-size: 16px; }
   .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 36px; }
-  .tag { position: absolute; left: 0; top: 0; display: none; align-items: center; gap: 10px; z-index: 2; will-change: transform; }
-  :global(.js) .tag { display: none; } /* v5 : hero épuré, pas d'étiquettes */
-  .tag::after { content: ''; width: 32px; height: 1px; background: var(--laiton); }
-  .tag-txt { display: grid; justify-items: end; text-align: right; gap: 2px; font-size: 12px; }
-  .tag-txt .serif { font-size: 24px; line-height: 1; }
-  .tag-txt .mono { color: var(--laiton); }
-  .tag:hover .serif { font-style: italic; }
   .cue { position: absolute; left: var(--gutter); bottom: 32px; display: flex; align-items: center; gap: 14px; color: var(--bone-dim); margin: 0; }
   .cue span { position: relative; width: 1px; height: 40px; overflow: hidden; background: var(--line); }
   .cue span::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--bone); animation: cue 2.4s var(--ease) infinite; }
@@ -503,11 +466,6 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   .tile { position: relative; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 28px; }
   .tex { position: absolute; inset: 0; }
   .shot { width: 100%; height: 100%; object-fit: cover; }
-  .leather { background:
-      repeating-linear-gradient(90deg, transparent 0 46%, rgba(240,220,190,.55) 46% 48%, transparent 48% 100%) 50% 50% / 22px 100% no-repeat,
-      radial-gradient(circle at 30% 40%, #7a4426, #3d1f10 70%); }
-  .leather::after { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
-  .steel { background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px), linear-gradient(110deg, #5c6166 0%, #cfd3d6 38%, #7d8287 55%, #e9ebec 70%, #6a6f74 100%); }
   .duo h3 { font-size: clamp(26px, 2.6vw, 36px); font-weight: 300; margin: 0 0 10px; }
   .duo article p { margin: 0; max-width: 38ch; }
   .duo-foot { display: flex; flex-wrap: wrap; gap: 32px; align-items: baseline; margin-top: 64px; }
@@ -518,8 +476,6 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   .invite { text-align: center; display: grid; justify-items: center; gap: 32px; }
   .small-display { font-size: clamp(2.6rem, 6vw, 6rem); max-width: 14ch; }
   .invite-txt { max-width: 40ch; margin: 0; font-size: 16px; }
-  .btn.solid { background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
-  .btn.solid:hover { background: transparent; color: var(--encre); }
 
   @media (max-width: 900px) {
     .hero-top { width: auto; top: 13vh; bottom: 40px; display: flex; flex-direction: column; align-items: flex-start; }
@@ -530,7 +486,6 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     .kicker { margin-bottom: 18px; }
     .ctas { gap: 20px; margin-top: 24px; }
     .ctas .btn { padding: 14px 18px; letter-spacing: .2em; }
-    :global(.js) .tag { display: none; }
     .cue { display: none; }
     .tour-list { grid-template-columns: 1fr; }
     .is-pinned .tour { width: 100%; padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom)); }
