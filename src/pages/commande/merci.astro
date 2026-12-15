@@ -83,7 +83,7 @@ import { u, contactHref } from '../../lib/url';
   .demo { color: var(--pierre); margin: 0 0 40px; }
   .links { display: flex; flex-wrap: wrap; gap: 32px; }
   .links a:focus-visible { outline: 2px solid var(--cognac); outline-offset: 4px; }
-  .js .co-in { animation: co-in 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms + 100ms); }
+  :global(.js) .co-in { animation: co-in 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms + 100ms); }
   @keyframes co-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .js .co-in { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .co-in { animation: none; } }
 </style>

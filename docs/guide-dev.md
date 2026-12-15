@@ -123,10 +123,7 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 
 ## 11. Dette connue (à traiter dans des PR séparées)
 
-Ces points changent légèrement le rendu ou le comportement, ils n'ont donc pas été corrigés pendant le nettoyage :
+Ces points changent légèrement le rendu ou le comportement. (Corrigés depuis : compteur de la visite mobile du sac, animation d'entrée de la commande, `color-scheme` du formulaire de contact.)
 
-- **Visite mobile de la home** (`index.astro`, filtre `mobile`) : le filtre exclut « Anse », un point qui n'existe plus. Le plan mobile saute pourtant « Couvercle », si bien que le compteur affiche « / 03 » pour le sac sur mobile au lieu de « / 02 ». Exclure « Couvercle » (ou dériver la liste du plan).
-- **Animation d'entrée de la commande** (`commande/[slug].astro`, `commande/merci.astro`) : `.js .co-in` est écrit dans un style scoped, donc la règle ne s'applique jamais. Écrire `:global(.js) .co-in` activerait la cascade prévue.
-- **Champs du formulaire de contact** : `color-scheme: dark` (reste du thème sombre). Les sélecteurs natifs (date, liste) peuvent s'afficher en sombre. Passer à `light` comme sur la commande.
 - **Cartes des pièces de la page Les artisans** : prix et éditions écrits en dur. À brancher sur `pieces.ts` (attention au libellé « en précommande » contre « À venir »).
 - **Briques à extraire ensuite** : `LeatherSection` (section matière de la home et de la fiche, quasi identiques), `GlassImage` (images `data-glass`, 7 occurrences), `SectionHead` (eyebrow + titre), `ServicePromises` (livraison, réparation, certificat, réponse sous 48 h, répétés sur 5 pages), boucle de rendu commune aux effets WebGL de `fx.ts`.

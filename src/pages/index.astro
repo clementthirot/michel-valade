@@ -15,8 +15,10 @@ const jsonld = {
     { '@type': 'WebSite', name: SITE_NAME, inLanguage: 'fr-FR' },
   ],
 };
-// visite au scroll : 3 points par pièce ; sur mobile, 4 arrêts (Soudure, Numéro, Fermoir, Tranche)
-const tour = duo.flatMap((p) => p.hotspots.map((h, i) => ({ piece: p, h, i, mobile: !['Tressage', 'Anse'].includes(h.label) })));
+// visite au scroll : 3 points par pièce ; sur mobile, 4 arrêts (index globaux, alignés sur `plan` du script :
+// chaise Soudure + Numéro gravé, sac Bandoulière + Tranche)
+const MOBILE_STOPS = [0, 2, 4, 5];
+const tour = duo.flatMap((p) => p.hotspots.map((h, i) => ({ piece: p, h, i }))).map((t, k) => ({ ...t, mobile: MOBILE_STOPS.includes(k) }));
 const home = { aplomb: { spec: spec(aplomb), hotspots: aplomb.hotspots }, fermoir: { spec: spec(fermoir), hotspots: fermoir.hotspots } };
 const rows: [string, (p: typeof aplomb) => string][] = [
   ['Matières', (p) => p.materials.join(' · ')],
@@ -60,12 +62,12 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     <div class="tour wrap" id="tour">
       <p class="mono tour-head" aria-hidden="true">
         <span class="swap" id="swap"><span class="swap-w">La chaise</span><span class="swap-w alt">Le sac</span></span>
-        <span class="tour-count">— <span class="ctr" id="tour-n">01</span> / 03</span>
+        <span class="tour-count">— <span class="ctr" id="tour-n">01</span> / {pad(aplomb.hotspots.length)}</span>
       </p>
       <ol class="tour-list">
         {tour.map((t, k) => (
           <li data-k={k} data-mobile={String(t.mobile)} data-group={t.piece.slug}>
-            <button type="button" class="tour-btn"><span class="mono">{t.piece.name} — {pad(t.i + 1)} / 03</span><span class="serif tour-label">{t.h.label}</span></button>
+            <button type="button" class="tour-btn"><span class="mono">{t.piece.name} — {pad(t.i + 1)} / {pad(t.piece.hotspots.length)}</span><span class="serif tour-label">{t.h.label}</span></button>
             <p class="tour-text">{t.h.text}</p>
           </li>
         ))}
