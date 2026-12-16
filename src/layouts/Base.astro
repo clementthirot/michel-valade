@@ -44,7 +44,11 @@ const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | Metal Nature × 
   <Footer cta={footerCta} />
   <script>
     import { initReveals } from '../scripts/reveal';
+    import { initFx } from '../scripts/fx';
     initReveals();
+    // après les scripts de page (le pin de la home doit exister avant les déclencheurs placés en dessous)
+    const startFx = () => setTimeout(() => { initFx(); import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => ScrollTrigger.refresh()); }, 0);
+    document.readyState === 'complete' ? startFx() : addEventListener('load', startFx, { once: true });
     // PWA (démo en événement) : uniquement en production
     if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register(import.meta.env.BASE_URL.replace(/\/$/, '') + '/sw.js');
   </script>

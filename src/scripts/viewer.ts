@@ -163,7 +163,19 @@ export function tintFromBaked(mat: THREE.MeshStandardMaterial) {
   const u = { uTint: { value: new THREE.Color('#ffffff') }, uTintAmt: { value: 0 } };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
-    sh.fragmentShader = 'uniform vec3 uTint; uniform float uTintAmt;\n' + sh.fragmentShader
+    // v4 : micro-grain de cuir procédural (bruit de valeur sur les UV), perturbe la normale sans texture en plus
+    sh.fragmentShader = `uniform vec3 uTint; uniform float uTintAmt;
+      float lh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float ln(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+        return mix(mix(lh(i), lh(i+vec2(1,0)), u.x), mix(lh(i+vec2(0,1)), lh(i+vec2(1,1)), u.x), u.y); }
+      float lg(vec2 p){ return ln(p) * .6 + ln(p * 2.3 + 7.) * .3 + ln(p * 5.1) * .1; }
+` + sh.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        #ifdef USE_MAP
+        { vec2 gp = vMapUv * 700.; float e = .5; float g0 = lg(gp);
+          vec2 d = vec2(lg(gp + vec2(e, 0.)) - g0, lg(gp + vec2(0., e)) - g0);
+          normal = normalize(normal + vec3(d, 0.) * .18); }
+        #endif`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         float lumt = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         vec3 tinted = uTint * clamp(pow(lumt / 0.36, 0.85), 0.0, 1.6);

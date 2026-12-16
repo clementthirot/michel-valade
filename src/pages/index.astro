@@ -1,6 +1,7 @@
 ---
 import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
+import Blueprint from '../components/Blueprint.astro';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
 const fermoir = bySlug('fermoir');
@@ -80,8 +81,24 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     </div>
   </section>
 
+  <!-- S1b · Matière : cuir procédural en temps réel -->
+  <section class="matiere" id="matiere" data-curtain data-leather-host>
+    <canvas class="mat-canvas" data-leather="#6b3a22" data-scale="6" aria-hidden="true"></canvas>
+    <div class="mat-body wrap">
+      <p class="eyebrow mat-eye">Matière · veau pleine fleur</p>
+      <h2 class="display mat-title" data-chars>Le cuir, au toucher.</h2>
+      <p class="lead mat-text" data-words>Harmonie choisit chaque peau à la main. Le grain reste visible, la tranche est teinte puis lissée en sept passes. Avec les années, le cuir prend la patine de celui qui s’en sert.</p>
+      <div class="mat-sw" role="radiogroup" aria-label="Teinte du cuir">
+        {[['Cognac', '#6b3a22'], ...fermoir.variants!.map((v) => [v.name, v.swatch])].map(([n, h], i) => (
+          <button type="button" class="mat-btn" role="radio" aria-checked={String(i === 0)} data-hex={h} style={`--sw:${h}`}><span class="mono">{n}</span></button>
+        ))}
+      </div>
+      <p class="mono mat-note">Rendu en temps réel · la lumière suit le geste</p>
+    </div>
+  </section>
+
   <!-- S2 · Deux pièces : comparatif -->
-  <section class="cmp warm" id="pieces">
+  <section class="cmp warm" id="pieces" data-arch>
     <div class="wrap section">
       <div class="cmp-grid" id="cmp">
         <span class="cmp-rule" aria-hidden="true"></span>
@@ -110,6 +127,19 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     </div>
   </section>
 
+  <!-- S2b · Plan : la chaise dessinée comme une structure -->
+  <section class="plan section wrap" id="plan">
+    <div class="plan-grid">
+      <div class="plan-txt">
+        <p class="eyebrow">Structure · acier poli</p>
+        <h2 class="h2" data-r1>Une ligne d’acier, dessinée comme un plan.</h2>
+        <p class="muted plan-p" data-words>Un tube cintré sans rupture, soudé aux jonctions, poli jusqu’au miroir. La chaise se lit d’un trait : une ligne, une assise, un dossier.</p>
+        <a class="link-line" href={u('/pieces/aplomb')}>{aplomb.linkLabel} →</a>
+      </div>
+      <Blueprint />
+    </div>
+  </section>
+
   <!-- S3 · Bande + Qui fait quoi -->
   <section class="duo">
     <div class="band" aria-hidden="true">
@@ -121,12 +151,12 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
       <h2 class="h2" data-r1>Deux ateliers</h2>
       <div class="duo-grid">
         <article>
-          <div class="tile" data-clip><img class="tex shot" src={u("/snaps/chrome-soudure.webp")} alt="Aplomb, jonction de l’acier poli (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+          <div class="tile" data-mask><img class="tex shot" src={u("/snaps/chrome-soudure.webp")} alt="Aplomb, jonction de l’acier poli (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
           <h3 class="serif">Michel · Metal Nature</h3>
           <p class="muted">Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir.</p>
         </article>
         <article>
-          <div class="tile" data-clip><img class="tex shot" src={u("/snaps/cuir-assise.webp")} alt="Aplomb, tressage de veau pleine fleur (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+          <div class="tile" data-mask><img class="tex shot" src={u("/snaps/cuir-assise.webp")} alt="Aplomb, tressage de veau pleine fleur (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
           <h3 class="serif">Harmonie · Brunette Paris</h3>
           <p class="muted">Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
         </article>
@@ -344,6 +374,17 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
     if (new URLSearchParams(location.search).has('debug')) (window as any).__home = { v, pinTl, setP: (p: number) => { target = cur = p; } };
   });
 
+  /* ---------- S1b : teinte du cuir ---------- */
+  queueMicrotask(() => {
+    const canvas = $<HTMLCanvasElement>('.mat-canvas');
+    const btns = $$<HTMLButtonElement>('.mat-btn');
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      const h = (window as any).__leather?.get(canvas); h?.setColor(b.dataset.hex!);
+      $('#matiere').classList.toggle('is-light', b.dataset.hex !== '#6b3a22');
+    }));
+  });
+
   /* ---------- S2 : comparatif ---------- */
   const cmp = $('#cmp');
   if (!reduce) {
@@ -357,6 +398,25 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
 </script>
 
 <style>
+  /* S1b matière */
+  .matiere { position: relative; min-height: 120svh; overflow: hidden; display: grid; align-items: center; background: #3a2416; }
+  .mat-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mat-body { position: relative; z-index: 1; display: grid; gap: 28px; padding-block: 18vh; max-width: 1100px; color: #f4ede4; text-shadow: 0 1px 30px rgba(0,0,0,.25); transition: color .9s var(--ease); }
+  .matiere.is-light .mat-body { color: #1d1a16; text-shadow: none; }
+  .mat-eye, .mat-note { color: inherit; opacity: .7; margin: 0; }
+  .mat-title { font-size: clamp(3.4rem, 10vw, 10rem); }
+  .mat-text { margin: 0; max-width: 30ch; }
+  .mat-sw { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mat-btn { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.22); color: inherit; padding: 10px 14px 10px 10px; cursor: pointer; min-height: 44px; transition: border-color .4s var(--ease), background .4s var(--ease); }
+  .mat-btn::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .matiere.is-light .mat-btn { border-color: rgba(0,0,0,.18); background: rgba(255,255,255,.25); }
+  .mat-btn[aria-checked='true'] { border-color: currentColor; }
+  .mat-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+  /* S2b plan */
+  .plan-grid { display: grid; grid-template-columns: minmax(280px, 4fr) 7fr; gap: clamp(32px, 6vw, 120px); align-items: center; }
+  .plan-txt { display: grid; gap: 24px; justify-items: start; }
+  .plan-p { margin: 0; max-width: 38ch; font-family: var(--serif); font-size: clamp(20px, 1.8vw, 26px); line-height: 1.35; color: var(--bone); }
+  @media (max-width: 900px) { .plan-grid { grid-template-columns: 1fr; } .matiere { min-height: 100svh; } }
   /* S1 */
   .scene { position: relative; background: radial-gradient(ellipse at 62% 62%, #22201d 0%, var(--ink) 62%); }
   .frame { position: relative; height: 100svh; min-height: 600px; overflow: hidden; }

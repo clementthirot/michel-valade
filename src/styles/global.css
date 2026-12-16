@@ -72,13 +72,28 @@ img { max-width: 100%; display: block; }
 
 /* ---------- View Transitions cross-document (CSS seul) ---------- */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: 0.5s var(--ease) both vt-fade-out; }
-::view-transition-new(root) { animation: 0.9s var(--ease) both vt-curtain; }
-@keyframes vt-fade-out { to { opacity: 0; } }
-@keyframes vt-curtain { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+::view-transition-old(root) { animation: 0.7s var(--ease) both vt-recede; }
+::view-transition-new(root) { animation: 1.1s var(--ease) both vt-arch; }
+@keyframes vt-recede { to { opacity: 0; transform: scale(0.96); filter: blur(6px); } }
+/* la page suivante s'ouvre comme une baie cintrée */
+@keyframes vt-arch { from { clip-path: inset(100% 18% 0 18% round 50vw 50vw 0 0); } 60% { clip-path: inset(8% 4% 0 4% round 40vw 40vw 0 0); } to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
 ::view-transition-group(piece-aplomb), ::view-transition-group(piece-fermoir) { animation-duration: 0.9s; animation-timing-function: var(--ease); }
 .vt-name-aplomb { view-transition-name: piece-aplomb; }
 .vt-name-fermoir { view-transition-name: piece-fermoir; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
+
+/* ---------- v4 · effets ---------- */
+#fx-veil { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99; pointer-events: none; mix-blend-mode: soft-light; }
+.has-veil .grain { opacity: 0.035; }
+.fx-ch { display: inline-block; will-change: transform, filter, opacity; }
+.fx-w { transition: none; }
+canvas[data-leather] { display: block; width: 100%; height: 100%; }
+/* plans d'architecte */
+.bp { width: 100%; height: auto; overflow: visible; color: var(--bone); }
+.bp [data-draw] { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.bp .bp-grid { stroke: currentColor; stroke-width: 1; opacity: 0.08; vector-effect: non-scaling-stroke; }
+.bp .bp-dim { stroke: var(--cognac); }
+.bp text { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; fill: currentColor; text-transform: uppercase; }
+.bp text.c { fill: var(--cognac); }

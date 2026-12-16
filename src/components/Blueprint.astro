@@ -1,0 +1,52 @@
+---
+// Plan d'architecte de la chaise Aplomb : profil et face, cotes réelles (H 82 × L 52 × P 56 cm, assise 45 cm).
+// Les traits se dessinent au scroll (fx.ts, data-blueprint). Dessin schématique, pas un plan de fabrication.
+const S = 5; const BASE = 470;
+const X = (o: number) => (x: number) => o + x * S;
+const Y = (y: number) => BASE - y * S;
+const sx = X(70), fx = X(470);
+const P = (pts: [number, number][], xf: (x: number) => number) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${xf(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(' ');
+// profil (x = profondeur depuis l'avant)
+const side = [
+  `M${sx(2)} ${Y(0)} L${sx(3)} ${Y(42.5)} Q${sx(3.4)} ${Y(45)} ${sx(6)} ${Y(45)} L${sx(43)} ${Y(46)} L${sx(51.5)} ${Y(79.5)} Q${sx(52.3)} ${Y(82)} ${sx(54.5)} ${Y(82)}`,
+  `M${sx(43)} ${Y(46)} Q${sx(48)} ${Y(24)} ${sx(55)} ${Y(0)}`,
+];
+const seatStraps = Array.from({ length: 8 }, (_, i) => { const x = 8 + i * 4.6; return `M${sx(x)} ${Y(45.4 + i * 0.03)} L${sx(x + 2.2)} ${Y(47.2 + i * 0.03)}`; });
+const backStraps = Array.from({ length: 6 }, (_, i) => { const t = 0.25 + i * 0.12; const x = 43 + (51.5 - 43) * t, y = 46 + (79.5 - 46) * t; return `M${sx(x - 1.6)} ${Y(y + 0.5)} L${sx(x + 0.4)} ${Y(y + 0.8)}`; });
+// face
+const front = [
+  P([[0, 0], [0, 82]], fx), P([[52, 0], [52, 82]], fx), P([[0, 82], [52, 82]], fx), P([[0, 45], [52, 45]], fx), P([[0, 4], [52, 4]], fx),
+];
+const frontStraps = Array.from({ length: 7 }, (_, i) => P([[3 + i * 7.6, 45], [3 + i * 7.6, 47]], fx)).concat(Array.from({ length: 5 }, (_, i) => P([[0, 60 + i * 4.4], [52, 60 + i * 4.4]], fx)));
+// grille 10 cm
+const grid: string[] = [];
+for (let y = 0; y <= 90; y += 10) grid.push(`M40 ${Y(y)} L760 ${Y(y)}`);
+for (let x = 0; x <= 140; x += 10) grid.push(`M${40 + x * S} ${Y(0)} L${40 + x * S} ${Y(90)}`);
+---
+<figure class="bp-fig">
+  <svg class="bp" data-blueprint viewBox="0 0 800 540" role="img" aria-label="Plan de la chaise Aplomb, profil et face : hauteur 82 cm, largeur 52 cm, profondeur 56 cm, assise à 45 cm.">
+    <path class="bp-grid" d={grid.join(' ')} />
+    <line x1="30" x2="770" y1={Y(0)} y2={Y(0)} stroke="currentColor" stroke-width="1" opacity=".5" />
+    {side.map((d) => <path data-draw d={d} stroke-width="2" />)}
+    {seatStraps.concat(backStraps).map((d) => <path data-draw d={d} class="bp-dim" />)}
+    {front.map((d) => <path data-draw d={d} />)}
+    {frontStraps.map((d) => <path data-draw d={d} class="bp-dim" />)}
+    <!-- cotes -->
+    <path data-draw class="bp-dim" d={`M${sx(-6)} ${Y(0)} L${sx(-6)} ${Y(82)} M${sx(-8)} ${Y(0)} L${sx(-4)} ${Y(0)} M${sx(-8)} ${Y(82)} L${sx(-4)} ${Y(82)}`} />
+    <text data-cote class="c" x={sx(-8)} y={Y(84.5)}>H 82</text>
+    <path data-draw class="bp-dim" d={`M${sx(22)} ${Y(0)} L${sx(22)} ${Y(45)} M${sx(20.5)} ${Y(45)} L${sx(23.5)} ${Y(45)}`} stroke-dasharray="3 4" />
+    <text data-cote class="c" x={sx(23.5)} y={Y(22)}>Assise 45</text>
+    <path data-draw class="bp-dim" d={`M${sx(0)} ${Y(-8)} L${sx(56)} ${Y(-8)} M${sx(0)} ${Y(-10)} L${sx(0)} ${Y(-6)} M${sx(56)} ${Y(-10)} L${sx(56)} ${Y(-6)}`} />
+    <text data-cote class="c" x={sx(24)} y={Y(-12)}>P 56</text>
+    <path data-draw class="bp-dim" d={`M${fx(0)} ${Y(-8)} L${fx(52)} ${Y(-8)} M${fx(0)} ${Y(-10)} L${fx(0)} ${Y(-6)} M${fx(52)} ${Y(-10)} L${fx(52)} ${Y(-6)}`} />
+    <text data-cote class="c" x={fx(22)} y={Y(-12)}>L 52</text>
+    <text data-cote x={sx(0)} y="24">A — Profil</text>
+    <text data-cote x={fx(0)} y="24">B — Face</text>
+    <text data-cote x="770" y="24" text-anchor="end">Éch. 1:10 · cm</text>
+  </svg>
+  <figcaption class="mono muted">Aplomb · plan schématique · acier poli, sangles de veau tressées</figcaption>
+</figure>
+<style>
+  .bp-fig { margin: 0; display: grid; gap: 18px; }
+  figcaption { margin: 0; }
+</style>
