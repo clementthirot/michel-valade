@@ -48,6 +48,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
               <button type="button" class="sw-btn" role="radio" aria-checked={String(i === 0)} aria-label={c.name} data-hex={c.hex ?? ''} data-name={c.name} style={`--sw:${c.swatch}`}><span class="sw-dot"></span></button>
             ))}
           </div>
+          {piece.kind === 'sac' && <button type="button" class="mono open-btn link-line" id="open-btn" aria-pressed="false">Ouvrir le sac</button>}
         </div>
       )}
     </div>
@@ -188,6 +189,16 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => { const url = new URL(a.href); url.searchParams.set('coloris', b.dataset.name!); a.href = url.pathname + url.search; });
     }));
 
+    // le sac s'ouvre et se ferme (couvercle sur charnière)
+    const openBtn = document.getElementById('open-btn');
+    openBtn?.addEventListener('click', () => {
+      const open = openBtn.getAttribute('aria-pressed') !== 'true';
+      openBtn.setAttribute('aria-pressed', String(open));
+      openBtn.textContent = open ? 'Fermer le sac' : 'Ouvrir le sac';
+      v.setBagOpen(open);
+      if (open) v.to({ ...home, phi: 26, r: home.r * 0.92 }); else v.to(home);
+    });
+
     // F3 : points d'intérêt, chapitres et boutons
     v.addHotspots([{ obj, list: data.hotspots }], el);
     const btns = [...document.querySelectorAll<HTMLButtonElement>('.hs-btn')];
@@ -280,6 +291,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .autre-link:hover .autre-img { transform: scale(1.02); }
   .variants { position: absolute; z-index: 4; left: var(--gutter); top: 50%; transform: translateY(-50%); display: grid; gap: 14px; }
   .var-row { display: grid; gap: 12px; }
+  .open-btn { justify-self: start; margin-top: 6px; background: none; border: 0; color: var(--bone); cursor: pointer; }
   .sw-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid transparent; background: none; padding: 3px; cursor: pointer; transition: border-color .4s var(--ease); }
   .sw-btn .sw-dot { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--sw); }
   .sw-btn[aria-checked='true'] { border-color: var(--bone); }

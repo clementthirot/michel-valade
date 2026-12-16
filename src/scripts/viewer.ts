@@ -157,38 +157,6 @@ export function chromeFromBaked(mat: THREE.MeshStandardMaterial) {
   mat.needsUpdate = true;
 }
 
-/* Le GLB du sac est aussi un seul mesh à texture cuite (cuir lavande). Pour montrer les coloris,
-   on garde le relief et les ombres de la texture (sa luminance) et on remplace la teinte.
-   uTintAmt = 0 : couleur d'origine. */
-export function tintFromBaked(mat: THREE.MeshStandardMaterial) {
-  const u = { uTint: { value: new THREE.Color('#ffffff') }, uTintAmt: { value: 0 } };
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
-    // v4 : micro-grain de cuir procédural (bruit de valeur sur les UV), perturbe la normale sans texture en plus
-    sh.fragmentShader = `uniform vec3 uTint; uniform float uTintAmt;
-      float lh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-      float ln(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
-        return mix(mix(lh(i), lh(i+vec2(1,0)), u.x), mix(lh(i+vec2(0,1)), lh(i+vec2(1,1)), u.x), u.y); }
-      float lg(vec2 p){ return ln(p) * .6 + ln(p * 2.3 + 7.) * .3 + ln(p * 5.1) * .1; }
-` + sh.fragmentShader
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        #ifdef USE_MAP
-        { vec2 gp = vMapUv * 700.; float e = .5; float g0 = lg(gp);
-          vec2 d = vec2(lg(gp + vec2(e, 0.)) - g0, lg(gp + vec2(0., e)) - g0);
-          normal = normalize(normal + vec3(d, 0.) * .18); }
-        #endif`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        float lumt = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-        vec3 tinted = uTint * clamp(pow(lumt / 0.36, 0.85), 0.0, 1.6);
-        diffuseColor.rgb = mix(diffuseColor.rgb, tinted, uTintAmt);`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = 0.55;`);
-  };
-  mat.customProgramCacheKey = () => 'tint-baked';
-  mat.userData.tint = u; mat.needsUpdate = true;
-  return u;
-}
-
 /* ---------- viewer ---------- */
 type HsItem = { obj: THREE.Object3D; h: Hotspot; dot: HTMLButtonElement; group: number };
 
@@ -298,26 +266,50 @@ export class Viewer {
     }
     const g = buildChair(p); g.traverse((o: any) => { if (o.isMesh) o.material.clippingPlanes = [this.clip]; }); return g;
   }
-  /** Sac : GLB fourni (Tripo), mis à l'échelle de la chaise. Repli : sac procédural. */
+  /**
+   * Sac : GLB modélisé d'après les photos (assets/models-source/bag-blender.py). Matières nommées :
+   * `cuir` (teintable), `tranche`, `doublure`, `metal`. Le couvercle est le nœud `couvercle`, pivot sur la charnière.
+   * Repli : sac procédural.
+   */
   async loadBag(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
     if (p.model) {
       try {
-        const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => { o.material.envMapIntensity = 0.8; this.bagTint = tintFromBaked(o.material); });
+        const leather: THREE.MeshStandardMaterial[] = [];
+        const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => {
+          const m = o.material as THREE.MeshStandardMaterial;
+          m.envMapIntensity = m.name === 'metal' ? 1.6 : 0.8;
+          if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(0.6); }
+        });
+        this.bagLeather = leather.map((m) => ({ m, base: m.color.clone() }));
+        this.bagLid = obj.getObjectByName('couvercle') ?? undefined;
         const wrap = new THREE.Group(); wrap.add(obj); wrap.name = 'bag';
         return wrap;
       } catch (e) { console.warn('GLB du sac indisponible, rendu procédural', e); }
     }
     return this.makeBag(p, (32 * CM) / 0.9);
   }
-  bagTint?: { uTint: { value: THREE.Color }; uTintAmt: { value: number } };
-  /** Coloris du sac : hex, ou null pour la couleur d'origine. */
+  bagLeather: { m: THREE.MeshStandardMaterial; base: THREE.Color }[] = [];
+  bagLid?: THREE.Object3D;
+  /** Coloris du sac : hex, ou null pour la couleur d'origine (lavande du modèle). */
   setBagTint(hex: string | null, duration = 0.8) {
-    const t = this.bagTint; if (!t) return;
-    if (!hex) { gsap.to(t.uTintAmt, { value: 0, duration: reduce ? 0 : duration, ease: 'power2.inOut' }); return; }
-    const to = new THREE.Color(hex);
-    if (t.uTintAmt.value < 0.01) t.uTint.value.copy(to);
-    gsap.to(t.uTint.value, { r: to.r, g: to.g, b: to.b, duration: reduce ? 0 : duration, ease: 'power2.inOut' });
-    gsap.to(t.uTintAmt, { value: 1, duration: reduce ? 0 : duration, ease: 'power2.inOut' });
+    for (const { m, base } of this.bagLeather) {
+      const to = hex ? new THREE.Color(hex) : base;
+      gsap.to(m.color, { r: to.r, g: to.g, b: to.b, duration: reduce ? 0 : duration, ease: 'power2.inOut' });
+    }
+  }
+  /**
+   * Ouvre ou ferme le couvercle, comme une main le ferait : il se soulève, ralentit en haut et retombe
+   * un peu sur sa charnière ; à la fermeture il accélère et se pose avec un léger rebond. Renvoie la timeline.
+   */
+  setBagOpen(open: boolean) {
+    const lid = this.bagLid; if (!lid) return gsap.timeline();
+    const d2r = Math.PI / 180; const r = lid.rotation;
+    gsap.killTweensOf(r);
+    if (reduce) { r.x = open ? -104 * d2r : 0; return gsap.timeline(); }
+    const tl = gsap.timeline();
+    if (open) tl.to(r, { x: -109 * d2r, duration: 1.35, ease: 'power2.inOut' }).to(r, { x: -104 * d2r, duration: 0.6, ease: 'sine.out' });
+    else tl.to(r, { x: -1.5 * d2r, duration: 1.0, ease: 'power2.in' }).to(r, { x: 0, duration: 0.28, ease: 'power1.out' });
+    return tl;
   }
   makeBag(p: PieceSpec, scale: number) {
     const b = buildBag(p); b.scale.setScalar(scale); return b;

@@ -70,7 +70,7 @@ export const pieces: Piece[] = [
   },
   {
     slug: 'fermoir',
-    model: u('/models/bag.glb'), // modèle fourni (Tripo, 560 Ko) ; coloris par teinte dans le shader
+    model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 370 Ko) ; couvercle articulé, coloris = couleur du cuir
     height: 65, // bandoulière comprise
     name: 'Fermoir',
     kind: 'sac',
@@ -84,12 +84,12 @@ export const pieces: Piece[] = [
     price: catalog.fermoir.unitAmount / 100,
     madeIn: 'Fabriqué à l’atelier, France',
     palette: { leather: '#b9addb', metal: '#5b5752' },
-    // le premier coloris (lavande) est celui de la texture du GLB : pas de teinte à appliquer
+    // le premier coloris (lavande) est la couleur du cuir dans le GLB : pas de teinte à appliquer
     variants: catalog.fermoir.variants.map((v, i) => ({ name: v.name, hex: i === 0 ? null : v.swatch, swatch: v.swatch })),
     hotspots: [
-      { label: 'Couvercle', text: 'Un couvercle rigide, ajusté au corps du sac.', position: [0.05, 0.25, 0.03] },
-      { label: 'Bandoulière', text: 'Une sangle de cuir nouée, que l’on règle à sa hauteur.', position: [0.14, 0.58, 0.0] },
-      { label: 'Tranche', text: 'Teintée, poncée puis lissée à l’os, en sept passes.', position: [0.0, 0.03, 0.13] },
+      { label: 'Couvercle', text: 'Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières.', position: [0.062, 0.252, 0.022] },
+      { label: 'Bandoulière', text: 'Une sangle de cuir nouée, que l’on règle à sa hauteur.', position: [0.132, 0.70, 0.0] },
+      { label: 'Tranche', text: 'Teintée, poncée puis lissée à l’os, en sept passes.', position: [0.0, 0.247, 0.087] },
     ],
     description: 'Sac en veau pleine fleur, corps ovale, couvercle ajusté et bandoulière nouée. Coloris pastel. Édition numérotée de huit, faite en France.',
     meta: 'Sac Fermoir : veau pleine fleur, couvercle ajusté, bandoulière nouée, en coloris pastel. Édition de huit, 600 €. Metal Nature × Brunette Paris.',
