@@ -2,6 +2,7 @@ import { u } from '../lib/url';
 import { pad, formatAmount } from '../lib/format';
 import { catalog } from './catalog';
 import { SITE_NAME } from './site';
+import type { PhotoName } from './photos';
 // Modèle « pièce » : calqué sur le futur schéma Keystatic. Le POC ne présente que deux pièces.
 // Textes v4 (2026-12-06) : livraison Europe, réparation, certificat et délai de réponse confirmés par Clément.
 // Ce fichier porte l'éditorial (textes, points d'intérêt, 3D). Prix, taille d'édition et coloris
@@ -34,11 +35,15 @@ export type Piece = {
   delay?: string;
   care: [string, string][]; // accordéons
   linkLabel: string;        // « Voir la chaise »
+  photo: PhotoName;         // photo principale (cartes, commande, « l'autre pièce »)
+  gallery: PhotoName[];     // galerie de la fiche, dans l'ordre
 };
 
 export const pieces: Piece[] = [
   {
     slug: 'aplomb',
+    photo: 'chaise-face',
+    gallery: ['chaise-face', 'chaise-detail-tressage', 'chaise-trois-quarts', 'chaise-dossier', 'chaise-detail-acier', 'chaise-dos-trois-quarts', 'chaise-trois-quarts-droite', 'chaise-dos'],
     model: u('/models/chair.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 235 Ko) ; acier chromé et sangles de cuir séparés
     name: 'Aplomb',
     kind: 'chaise',
@@ -70,6 +75,8 @@ export const pieces: Piece[] = [
   },
   {
     slug: 'fermoir',
+    photo: 'sac-anse-nouee',
+    gallery: ['sac-anse-nouee', 'sac-ouvert', 'sac-face', 'sac-detail-grain', 'sac-ouvert-cote', 'sac-profil', 'sac-detail-doublure', 'sac-fond', 'sac-porte-face'],
     model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 370 Ko) ; couvercle articulé, coloris = couleur du cuir
     height: 65, // bandoulière comprise
     name: 'Fermoir',

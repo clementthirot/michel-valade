@@ -38,7 +38,7 @@ src/
   pages/            Accueil, pieces/[slug], commande/[slug], commande/merci, artisans, contact,
                     mentions-legales, 404, r/[code] (QR codes), sw.js.
 functions/          Exemple de fonction serveur Stripe (hors build, non branchée).
-public/             models/ (GLB), draco/, snaps/ (rendus 3D en attendant les photos), llms.txt.
+public/             models/ (GLB), draco/, photos/ (catalogue photo AVIF + WebP), snaps/og.jpg, llms.txt.
 assets/models-source/  GLB d'origine, non compressés (archive ; ne pas servir).
 docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport et captures.
 ```
@@ -102,7 +102,16 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 - Les deux modèles sont **modélisés dans Blender par script**, d'après les photos de Clément : `assets/models-source/chair-blender.py` et `bag-blender.py` (textures : `bag-textures.py`). Pour les reconstruire : `pip install bpy==4.2.0` (Python 3.11), exécuter le script puis exporter en GLB, et compresser avec `gltf-transform webp` puis `gltf-transform draco`.
 - Matières nommées, lues par `viewer.ts` : `metal` (acier, rugosité réglée dans `loadChair`), `cuir` (le coloris du sac change sa couleur), `tranche`, `doublure`, `patin`. Ne pas les renommer sans mettre à jour le viewer.
 - Le couvercle du sac est le nœud `couvercle`, pivot sur la charnière : `Viewer.setBagOpen(true|false)` l'anime (bouton « Ouvrir le sac » de la fiche).
-- Snapshots (`public/snaps/`) : rendus studio Cycles des GLB source (`assets/models-source/snaps-cycles.py`), posés sur le dégradé clair du site, en attendant les photos.
+- Les rendus 3D fixes (`public/snaps/`) ont été remplacés par les photos (§7 bis). Ne reste que `og.jpg`. Pour refaire un rendu studio des GLB source : `assets/models-source/snaps-cycles.py` (Cycles, fond transparent).
+
+## 7 bis. Photos
+
+- Les photos sont dans `public/photos/<nom>-<largeur>.<avif|webp>` (largeurs 640, 1080, 1600, format 4:5). Liste et textes alternatifs : `src/data/photos.ts` (source unique).
+- Toujours passer par le composant `<Photo name="…" sizes="…" />` : il sert l'AVIF puis le WebP avec `srcset`. Indiquer un `sizes` juste (la largeur réelle à l'écran) pour que le navigateur prenne la bonne taille.
+- Le `<picture>` est en `display: contents` : dans un `<style>` de page, viser l'image avec `:global(img)` (ex. `.tile :global(img)`), car elle appartient au composant.
+- Compatible `data-glass` : l'effet enveloppe le `<picture>` entier.
+- Photo principale et galerie d'une pièce : champs `photo` et `gallery` dans `pieces.ts`.
+- Pour ajouter une photo : partir d'un master 2400 × 3000 (détourage, fond béton, ombre), exporter les 3 largeurs dans les 2 formats, ajouter une entrée dans `photos.ts`. La chaîne de traitement est décrite dans `docs/photos.md`.
 
 ## 8. Commande et paiement
 

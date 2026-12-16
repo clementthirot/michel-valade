@@ -3,6 +3,7 @@ import { u, contactHref } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import Blueprint from '../../components/Blueprint.astro';
 import Band from '../../components/Band.astro';
+import Photo from '../../components/Photo.astro';
 import { SITE_NAME } from '../../data/site';
 import { pieces, pad, priceLabel, statusLabel, spec, type Piece } from '../../data/pieces';
 export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } })); }
@@ -116,13 +117,26 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     </section>
   )}
 
+  <!-- F4c · Photos : la pièce réelle, détourée sur fond béton -->
+  <section class="section wrap f-photos" aria-labelledby="photos-titre">
+    <p class="eyebrow reveal">Photos</p>
+    <h2 class="h2 reveal" id="photos-titre">{piece.kind === 'sac' ? 'Fermé, ouvert, de près' : 'Sous tous les angles'}</h2>
+    <ul class="gal">
+      {piece.gallery.map((name, i) => (
+        <li class={`gal-item reveal ${i === 0 ? 'is-lead' : ''}`}>
+          <Photo name={name} sizes={i === 0 ? '(max-width: 900px) 100vw, 64vw' : '(max-width: 900px) 50vw, 32vw'} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
   <!-- F5 · L'autre pièce -->
   <section class="autre light">
     <Band words={[other.name, other.kindLabel, other.name, 'Fait à la main en France']} />
     <div class="wrap autre-body">
       <p class="eyebrow">L’autre pièce</p>
       <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
-        <span class="autre-mask" data-glass><img class="autre-img" src={u(`/snaps/${other.slug}.webp`)} alt={`${other.name}, rendu 3D`} width="1000" height="1250" loading="lazy" /></span>
+        <span class="autre-mask" data-glass><Photo name={other.photo} class="autre-img" sizes="420px" /></span>
         <span class={`autre-name vt-name-${other.slug}`}>{other.name}</span>
         <span class="autre-line muted">{other.line}</span>
         <span class="link-line">{other.linkLabel} →</span>
@@ -245,7 +259,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .f-mat-text { margin: 0; max-width: 30ch; }
   .f-plan { display: grid; gap: 28px; }
   .autre-mask { display: block; overflow: hidden; width: min(420px, 70vw); margin-bottom: 12px; }
-  .autre-mask .autre-img { margin-bottom: 0; }
+  .autre-mask :global(.autre-img) { margin-bottom: 0; }
   .fiche { position: relative; }
   .f-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #F7F6F3 0%, #D8D7D3 66%); }
   .giant { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(6rem, 18vw, 18rem); line-height: 0.9; letter-spacing: -0.03em; color: #DDDBD6; z-index: 0; pointer-events: none; white-space: nowrap; }
@@ -287,8 +301,8 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .autre { padding-block: clamp(64px, 10vh, 120px) clamp(96px, 14vh, 160px); overflow: hidden; }
   .autre-body { display: grid; gap: 24px; margin-top: 32px; }
   .autre-link { display: grid; gap: 14px; justify-items: start; }
-  .autre-img { width: min(420px, 70vw); height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 12px; transition: transform 1.2s var(--ease); }
-  .autre-link:hover .autre-img { transform: scale(1.02); }
+  :global(.autre-img) { width: min(420px, 70vw); height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 12px; transition: transform 1.2s var(--ease); }
+  .autre-link:hover :global(.autre-img) { transform: scale(1.02); }
   .variants { position: absolute; z-index: 4; left: var(--gutter); top: 50%; transform: translateY(-50%); display: grid; gap: 14px; }
   .var-row { display: grid; gap: 12px; }
   .open-btn { justify-self: start; margin-top: 6px; background: none; border: 0; color: var(--bone); cursor: pointer; }
@@ -317,5 +331,15 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     .cta-bar.on { transform: none; }
     .cta-bar .serif { font-size: 24px; }
     .cta-bar .btn { padding: 14px 18px; letter-spacing: .2em; }
+  }
+  /* F4c · galerie photo */
+  .f-photos .h2 { margin-bottom: 40px; }
+  .gal { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .gal-item { aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
+  .gal-item.is-lead { grid-column: span 2; grid-row: span 2; }
+  .gal-item :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--ease); }
+  .gal-item:hover :global(img) { transform: scale(1.02); }
+  @media (max-width: 900px) {
+    .gal { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   }
 </style>

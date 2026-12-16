@@ -1,6 +1,7 @@
 ---
 import { u, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
 import { SITE_NAME } from '../data/site';
 const jsonld = {
   '@context': 'https://schema.org',
@@ -23,7 +24,7 @@ const jsonld = {
 
   <section class="wrap duo">
     <article class="person reveal">
-      <div class="portrait" data-glass><img src={u("/snaps/chrome-soudure.webp")} alt="Acier poli d’Aplomb, jonction soudée (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+      <div class="portrait" data-glass><Photo name="chaise-detail-acier" sizes="(max-width: 900px) 100vw, 45vw" /></div>
       <p class="eyebrow">Metal Nature · le métal</p>
       <h2 class="h2">Michel</h2>
       <p class="muted">Michel dessine les structures. Il cintre l’acier à la main, le soude, puis le polit jusqu’au miroir. Une structure d’Aplomb part de barres droites ; elle sort de l’atelier sans une vis apparente.</p>
@@ -34,7 +35,7 @@ const jsonld = {
       </dl>
     </article>
     <article class="person reveal">
-      <div class="portrait" data-glass><img src={u("/snaps/cuir-assise.webp")} alt="Assise tressée en veau pleine fleur d’Aplomb (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+      <div class="portrait" data-glass><Photo name="sac-detail-grain" sizes="(max-width: 900px) 100vw, 45vw" /></div>
       <p class="eyebrow">Brunette Paris · le cuir</p>
       <h2 class="h2">Harmonie</h2>
       <p class="muted">Harmonie choisit les peaux, les coupe et les coud au point sellier. Elle teint et lisse chaque tranche à la main, couche après couche.</p>
@@ -65,13 +66,13 @@ const jsonld = {
     <h2 class="h2 reveal" id="pieces-titre">Une chaise, un sac</h2>
     <div class="pc">
       <a class="pc-item reveal" href={u("/pieces/aplomb")}>
-        <div class="pc-img" data-glass><img src={u("/snaps/aplomb.webp")} alt="Aplomb, chaise en acier poli et cuir tressé (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+        <div class="pc-img" data-glass><Photo name="chaise-face" sizes="(max-width: 900px) 100vw, 45vw" /></div>
         <p class="mono">Chaise · Michel et Harmonie</p>
         <p class="serif pc-t">Aplomb</p>
         <p class="muted">250 € · édition de 12 · réalisée à la commande</p>
       </a>
       <a class="pc-item reveal" href={u("/pieces/fermoir")}>
-        <div class="pc-img" data-glass><img src={u("/snaps/fermoir.webp")} alt="Fermoir, sac en veau pleine fleur (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+        <div class="pc-img" data-glass><Photo name="sac-anse-nouee" sizes="(max-width: 900px) 100vw, 45vw" /></div>
         <p class="mono">Sac · Harmonie</p>
         <p class="serif pc-t">Fermoir</p>
         <p class="muted">600 € · édition de 8 · en précommande</p>
@@ -129,7 +130,7 @@ const jsonld = {
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 10vw, 180px); padding-block: clamp(48px, 8vh, 120px); }
   .person:nth-child(2) { margin-top: clamp(80px, 16vh, 220px); }
   .portrait { aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 36px; background: var(--ink-2); }
-  .portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .facts { display: grid; gap: 0; margin: 32px 0 0; border-top: 1px solid var(--line); max-width: 46ch; }
   .facts div { display: grid; grid-template-columns: 110px 1fr; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .facts dt { color: var(--bone-dim); } .facts dd { margin: 0; }
@@ -138,8 +139,8 @@ const jsonld = {
   .pc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin-top: 56px; }
   .pc-item { display: grid; gap: 8px; }
   .pc-img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); margin-bottom: 16px; }
-  .pc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
-  .pc-item:hover .pc-img img { transform: scale(1.03); }
+  .pc-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .pc-item:hover .pc-img :global(img) { transform: scale(1.03); }
   .pc-item p { margin: 0; }
   .pc-t { font-size: clamp(36px, 4vw, 56px); line-height: 1; }
   .sv { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--line); }

@@ -1,0 +1,15 @@
+---
+// Photo du catalogue (public/photos) : AVIF puis WebP, trois largeurs, format 4:5.
+// Compatible avec data-glass : l'effet enveloppe le <picture> entier.
+import { u } from '../lib/url';
+import { photos, PHOTO_WIDTHS, type PhotoName } from '../data/photos';
+interface Props { name: PhotoName; sizes?: string; eager?: boolean; class?: string; alt?: string; }
+const { name, sizes = '(max-width: 900px) 100vw, 50vw', eager = false, class: cls, alt } = Astro.props;
+const set = (ext: string) => PHOTO_WIDTHS.map((w) => `${u(`/photos/${name}-${w}.${ext}`)} ${w}w`).join(', ');
+---
+<picture>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <img class={cls} src={u(`/photos/${name}-1080.webp`)} srcset={set('webp')} sizes={sizes}
+    alt={alt ?? photos[name]} width="1600" height="2000"
+    loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+</picture>

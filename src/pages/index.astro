@@ -1,6 +1,7 @@
 ---
 import { u, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
 import Blueprint from '../components/Blueprint.astro';
 import Band from '../components/Band.astro';
 import { SITE_NAME, COLLECTION } from '../data/site';
@@ -145,12 +146,12 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
       <h2 class="h2" data-r1>Deux ateliers</h2>
       <div class="duo-grid">
         <article>
-          <div class="tile" data-glass><img class="tex shot" src={u("/snaps/chrome-soudure.webp")} alt="Aplomb, jonction de l’acier poli (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+          <div class="tile" data-glass><Photo name="chaise-detail-acier" class="tex shot" sizes="(max-width: 900px) 100vw, 45vw" /></div>
           <h3 class="serif">Michel · Metal Nature</h3>
           <p class="muted">Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir.</p>
         </article>
         <article>
-          <div class="tile" data-glass><img class="tex shot" src={u("/snaps/cuir-assise.webp")} alt="Aplomb, tressage de veau pleine fleur (rendu 3D)" width="800" height="1000" loading="lazy" /></div>
+          <div class="tile" data-glass><Photo name="chaise-detail-tressage" class="tex shot" sizes="(max-width: 900px) 100vw, 45vw" /></div>
           <h3 class="serif">Harmonie · Brunette Paris</h3>
           <p class="muted">Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
         </article>
@@ -466,8 +467,8 @@ const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
   .duo-body { margin-top: clamp(40px, 8vh, 96px); }
   .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); margin-top: 56px; }
   .tile { position: relative; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 28px; }
-  .tex { position: absolute; inset: 0; }
-  .shot { width: 100%; height: 100%; object-fit: cover; }
+  :global(.tex) { position: absolute; inset: 0; }
+  :global(.shot) { width: 100%; height: 100%; object-fit: cover; }
   .duo h3 { font-size: clamp(26px, 2.6vw, 36px); font-weight: 300; margin: 0 0 10px; }
   .duo article p { margin: 0; max-width: 38ch; }
   .duo-foot { display: flex; flex-wrap: wrap; gap: 32px; align-items: baseline; margin-top: 64px; }

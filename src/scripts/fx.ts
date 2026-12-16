@@ -238,7 +238,9 @@ function glassImage(host: HTMLElement) {
   if (!img) return;
   const wrap = document.createElement('span'); wrap.className = 'gl-wrap';
   if (getComputedStyle(img).position === 'absolute') wrap.style.cssText = 'position:absolute;inset:0';
-  img.replaceWith(wrap); wrap.appendChild(img);
+  // un <picture> reste entier (sinon le navigateur perd ses <source> AVIF)
+  const media: HTMLElement = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img;
+  media.replaceWith(wrap); wrap.appendChild(media);
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); wrap.appendChild(canvas);
   const g = makeGl(canvas, GLASS_IMG, { premultipliedAlpha: true }); if (!g) { canvas.remove(); return; }
   const { gl, loc } = g;
