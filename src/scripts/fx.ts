@@ -5,6 +5,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { GLASS_GLSL } from './glass-glsl';
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -242,6 +243,62 @@ function mask(el: HTMLElement) {
     .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 2, ease: 'expo.out' }, 0.2);
 }
 
+
+/* ---------- 5 · Image vue à travers le verre cannelé, découpée en arche ; l'arche s'ouvre au scroll ---------- */
+const GLASS_IMG = `
+varying vec2 vUv; uniform sampler2D tImg; uniform vec2 uRes, uImg, uLight; uniform float uOpen, uDpr, uColW;
+vec3 src(vec2 uv){
+  float ra = uRes.x / uRes.y, ri = uImg.x / uImg.y;
+  vec2 sc = ra > ri ? vec2(1., ri / ra) : vec2(ra / ri, 1.);
+  vec2 t = clamp((uv - .5) * sc + .5, 0., 1.); return texture2D(tImg, vec2(t.x, 1. - t.y)).rgb; }
+` + GLASS_GLSL + `
+void main(){ vec2 px = vUv * uRes;
+  vec3 c = glassScene(px, uRes, vec4(0., uRes.x, uRes.y, -10.), uColW, 1., uOpen, uLight, uDpr);
+  gl_FragColor = vec4(c * gWallMask, gWallMask); }`;
+
+function glassImage(host: HTMLElement) {
+  const img = host.tagName === 'IMG' ? host as HTMLImageElement : host.querySelector('img');
+  if (!img) return;
+  const wrap = document.createElement('span'); wrap.className = 'gl-wrap';
+  if (getComputedStyle(img).position === 'absolute') wrap.style.cssText = 'position:absolute;inset:0';
+  img.replaceWith(wrap); wrap.appendChild(img);
+  const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); wrap.appendChild(canvas);
+  const g = makeGl(canvas, GLASS_IMG, { premultipliedAlpha: true }); if (!g) { canvas.remove(); return; }
+  const { gl, loc } = g;
+  const tex = gl.createTexture(); const open = { v: reduce ? 1 : 0 };
+  const light = { x: 0.3, y: 0.7, tx: 0.3, ty: 0.7 };
+  let ready = false, visible = false, raf = 0, dirty = true;
+  const draw = () => {
+    const k = Math.min(devicePixelRatio, 1.75); const [w, h] = fit(canvas, gl, k);
+    light.x += (light.tx - light.x) * 0.08; light.y += (light.ty - light.y) * 0.08;
+    gl.uniform2f(loc('uRes'), w, h); gl.uniform2f(loc('uImg'), img.naturalWidth, img.naturalHeight);
+    gl.uniform2f(loc('uLight'), light.x, light.y); gl.uniform1f(loc('uOpen'), open.v);
+    gl.uniform1f(loc('uDpr'), k); gl.uniform1f(loc('uColW'), Math.max(18, canvas.clientWidth / 14) * k);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const loop = () => { raf = 0; if (!visible || !ready) return;
+    const moving = Math.abs(light.tx - light.x) + Math.abs(light.ty - light.y) > 0.002;
+    if (moving || dirty) { draw(); dirty = false; } if (moving) raf = requestAnimationFrame(loop); };
+  const kick = () => { dirty = true; if (!raf) raf = requestAnimationFrame(loop); };
+  const upload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(loc('tImg'), 0); ready = true; wrap.classList.add('is-gl'); kick();
+  };
+  img.loading = 'eager';
+  if (img.complete && img.naturalWidth) upload(); else img.addEventListener('load', upload, { once: true });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }, { rootMargin: '200px' }).observe(wrap);
+  new ResizeObserver(kick).observe(wrap);
+  if (!reduce) {
+    gsap.fromTo(open, { v: 0 }, { v: 0.95, ease: 'none', onUpdate: kick, scrollTrigger: { trigger: wrap, start: 'top 90%', end: 'top 20%', scrub: true } });
+    (host.closest('a, article, figure, section') || wrap).addEventListener('pointermove', (e: Event) => {
+      const r = wrap.getBoundingClientRect(); const pe = e as PointerEvent;
+      light.tx = (pe.clientX - r.left) / r.width; light.ty = 1 - (pe.clientY - r.top) / r.height; kick(); });
+  }
+}
+
 /** Branche tout ce qui est déclaré dans le markup. */
 export function initFx(root: ParentNode = document) {
   initVeil();
@@ -252,6 +309,7 @@ export function initFx(root: ParentNode = document) {
   root.querySelectorAll<SVGSVGElement>('svg[data-blueprint]').forEach(blueprint);
   root.querySelectorAll<HTMLElement>('[data-parallax]').forEach(parallax);
   root.querySelectorAll<HTMLElement>('[data-mask]').forEach(mask);
+  root.querySelectorAll<HTMLElement>('[data-glass]').forEach(glassImage);
   const handles = new Map<HTMLCanvasElement, LeatherHandle>();
   root.querySelectorAll<HTMLCanvasElement>('canvas[data-leather]').forEach((c) => { const h = leather(c); if (h) handles.set(c, h); });
   (window as any).__leather = handles;

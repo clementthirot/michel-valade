@@ -1,11 +1,12 @@
 :root {
   /* Tokens issus de la direction artistique v1 (« Le froid tient le chaud ») */
-  --ink: #121212;          /* graphite */
-  --ink-2: #1C1C1D;
-  --bone: #EDE9E2;         /* texte sur graphite */
-  --bone-dim: rgba(237, 233, 226, 0.56);
-  --line: #2C2C2E;
-  --ivoire: #F1EDE6;
+  /* v6 : thème clair uniquement. --ink = fond, --bone = encre du texte */
+  --ink: #EDECE9;          /* blanc grisé (fond) */
+  --ink-2: #E2E1DD;
+  --bone: #141414;         /* texte */
+  --bone-dim: rgba(20, 20, 20, 0.56);
+  --line: #CFCDC8;
+  --ivoire: #F3F2EF;        /* v5 : blanc grisé, plus minimal */
   --encre: #16140F;
   --pierre: #6E6A63;
   --filet: #D6CFC3;
@@ -23,7 +24,7 @@ html { background: var(--ink); color: var(--bone); -webkit-font-smoothing: antia
 body { margin: 0; font-family: var(--sans); font-weight: 300; font-size: 15px; line-height: 1.6; letter-spacing: 0.01em; background: var(--ink); overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
-::selection { background: var(--cognac); color: var(--ink); }
+::selection { background: #141414; color: #F3F2EF; }
 
 .serif { font-family: var(--serif); font-weight: 300; }
 .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone-dim); }
@@ -39,7 +40,7 @@ img { max-width: 100%; display: block; }
 .link-line:hover::after { transform: scaleX(0); }
 
 .btn { display: inline-flex; align-items: center; gap: 14px; border: 1px solid var(--line); padding: 18px 28px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; transition: background 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s; background: transparent; color: var(--bone); cursor: pointer; font-family: var(--sans); }
-.btn:hover { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.btn:hover { background: var(--bone); color: #F3F2EF; border-color: var(--bone); }
 
 .js .reveal { opacity: 0; transform: translateY(28px); }
 .grain { pointer-events: none; position: fixed; inset: 0; z-index: 100; opacity: 0.07; mix-blend-mode: overlay;
@@ -51,7 +52,7 @@ img { max-width: 100%; display: block; }
 .signed { font-family: var(--serif); font-style: italic; }
 /* sections chaudes (ivoire) alternées avec les moments objet (graphite) */
 .warm { background: var(--ivoire); color: var(--encre); --bone: var(--encre); --bone-dim: var(--pierre); --line: var(--filet); }
-.skip { position: absolute; left: -9999px; top: 8px; z-index: 200; background: var(--bone); color: var(--ink); padding: 8px 12px; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 200; background: var(--bone); color: #F3F2EF; padding: 8px 12px; }
 .skip:focus { left: 8px; }
 
 /* ---------- Recettes de texte ---------- */
@@ -97,3 +98,16 @@ canvas[data-leather] { display: block; width: 100%; height: 100%; }
 .bp .bp-dim { stroke: var(--cognac); }
 .bp text { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; fill: currentColor; text-transform: uppercase; }
 .bp text.c { fill: var(--cognac); }
+
+/* ---------- v5 · blanc et gris : sections claires où les objets 3D et les matières dominent ---------- */
+.light { background: #E9E8E5; color: #141414; --bone: #141414; --bone-dim: rgba(20, 20, 20, 0.56); --line: #CFCDC8; }
+.light .btn:hover { color: #F3F2EF; }
+.light .link-line::after { background: currentColor; }
+/* reflet métallique sur les boutons : un balayage d'acier poli */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(190,195,200,.35) 52%, transparent 65%); transform: translateX(-120%); transition: transform 1.1s var(--ease); }
+.btn:hover::before { transform: translateX(120%); }
+/* images vues à travers le verre cannelé (fx.ts, data-glass) */
+.gl-wrap { position: relative; display: block; }
+.gl-wrap > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gl-wrap.is-gl > img { visibility: hidden; }

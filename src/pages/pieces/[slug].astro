@@ -27,7 +27,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 <Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld} preloadChair={piece.kind === 'chaise'}>
   <article class="fiche" data-kind={piece.kind}>
     <!-- F1 · Entrée : titre géant derrière l'objet -->
-    <div class="f-stage" id="fstage">
+    <div class="f-stage light" id="fstage">
       <h1 class={`giant vt-name-${piece.slug}`} id="giant">{piece.name}</h1>
       <div class="viewer" id="viewer" data-piece={JSON.stringify(data)}></div>
       <p class="mono f-top">{piece.kindLabel} · {statusLabel[piece.status]}</p>
@@ -114,7 +114,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   )}
 
   <!-- F5 · L'autre pièce -->
-  <section class="autre">
+  <section class="autre light">
     <div class="band" aria-hidden="true">
       <div class="band-track">
         {[0, 1].map(() => <span>{[other.name, other.kindLabel, other.name, 'Fait à la main en France'].map((w, i) => i % 2 ? <><em>{w}</em> — </> : <>{w} — </>)}</span>)}
@@ -123,7 +123,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     <div class="wrap autre-body">
       <p class="eyebrow">L’autre pièce</p>
       <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
-        <span class="autre-mask" data-mask><img class="autre-img" src={u(`/snaps/${other.slug}.webp`)} alt={`${other.name}, rendu 3D`} width="1000" height="1250" loading="lazy" /></span>
+        <span class="autre-mask" data-glass><img class="autre-img" src={u(`/snaps/${other.slug}.webp`)} alt={`${other.name}, rendu 3D`} width="1000" height="1250" loading="lazy" /></span>
         <span class={`autre-name vt-name-${other.slug}`}>{other.name}</span>
         <span class="autre-line muted">{other.line}</span>
         <span class="link-line">{other.linkLabel} →</span>
@@ -239,8 +239,8 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .autre-mask { display: block; overflow: hidden; width: min(420px, 70vw); margin-bottom: 12px; }
   .autre-mask .autre-img { margin-bottom: 0; }
   .fiche { position: relative; }
-  .f-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #24211e 0%, var(--ink) 66%); }
-  .giant { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(6rem, 18vw, 18rem); line-height: 0.9; letter-spacing: -0.03em; color: #312d29; z-index: 0; pointer-events: none; white-space: nowrap; }
+  .f-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #F7F6F3 0%, #D8D7D3 66%); }
+  .giant { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(6rem, 18vw, 18rem); line-height: 0.9; letter-spacing: -0.03em; color: #DDDBD6; z-index: 0; pointer-events: none; white-space: nowrap; }
   :global(html:not(.js)) .giant { color: var(--bone); }
   :global(html:not(.js)) .details, :global(html:not(.js)) .hint { display: none; }
   .viewer { position: absolute; inset: 0; z-index: 1; cursor: grab; touch-action: pan-y; }

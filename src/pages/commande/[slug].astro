@@ -29,7 +29,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
 <Base title={title} description={`${item.kindLabel} ${item.name}, édition numérotée de ${item.edition}. ${item.leadTime}.`} footerCta={false}>
   <section class="warm order wrap">
     <div class="order-grid">
-      <figure class="visual co-in" style="--i:0">
+      <figure class="visual co-in" style="--i:0" data-glass>
         <img src={u(`/snaps/${slug}.webp`)} alt={`${item.kindLabel} ${item.name}, rendu 3D`} width="1000" height="1250" fetchpriority="high" />
         <figcaption class="mono">Rendu 3D · édition de {item.edition}</figcaption>
       </figure>

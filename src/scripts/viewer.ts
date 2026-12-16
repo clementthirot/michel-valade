@@ -204,6 +204,8 @@ export class Viewer {
   private hs: HsItem[] = []; private hsActive = -1; private hsEl?: HTMLElement; hsMode: 'all' | 'active' = 'all';
   private seatY = FLOOR + 0.45 * CHAIR_H / 0.82 * 0.82;
   onFrame?: () => void;
+  /** Passe de post-traitement optionnelle (mur de verre du header). */
+  post?: { render: () => void; resize: () => void };
 
   constructor(public el: HTMLElement, opts: { pixelRatio?: number } = {}) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('poster') });
@@ -245,7 +247,7 @@ export class Viewer {
     const loop = () => {
       requestAnimationFrame(loop);
       if (!this.visible) return;
-      this.applyRig(); this.renderer.render(this.scene, this.camera); this.updateHotspots(); this.onFrame?.();
+      this.applyRig(); if (this.post) this.post.render(); else this.renderer.render(this.scene, this.camera); this.updateHotspots(); this.onFrame?.();
     };
     loop();
     if (new URLSearchParams(location.search).get('debug') === 'hs') this.debugClicks();
@@ -254,7 +256,7 @@ export class Viewer {
   private portrait() { const a = this.camera.aspect; return a < 1 ? 0.85 / Math.max(a, 0.55) : 1; }
   resize() {
     const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return;
-    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.applyRig();
+    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.applyRig(); this.post?.resize();
   }
   applyRig() {
     const R = this.rig; const d2r = Math.PI / 180;
@@ -275,7 +277,7 @@ export class Viewer {
     return { x: ((s.x + 1) / 2) * this.el.clientWidth, y: ((1 - s.y) / 2) * this.el.clientHeight, behind: s.z > 1 };
   }
 
-  async loadChair(p: PieceSpec, timeout = 4000): Promise<THREE.Object3D> {
+  async loadChair(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
     if (p.model) {
       try {
         const gltf = await Promise.race([this.loader.loadAsync(p.model), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), timeout))]);
@@ -288,7 +290,7 @@ export class Viewer {
     const g = buildChair(p); g.traverse((o: any) => { if (o.isMesh) o.material.clippingPlanes = [this.clip]; }); return g;
   }
   /** Sac : GLB fourni (Tripo), mis à l'échelle de la chaise. Repli : sac procédural. */
-  async loadBag(p: PieceSpec, timeout = 6000): Promise<THREE.Object3D> {
+  async loadBag(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
     if (p.model) {
       try {
         const gltf = await Promise.race([this.loader.loadAsync(p.model), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), timeout))]);
@@ -436,15 +438,16 @@ function injectHotspotStyles() {
   if (hsStyled) return; hsStyled = true;
   const st = document.createElement('style');
   st.textContent = `
-  .hs-dot{position:absolute;left:0;top:0;width:10px;height:10px;padding:0;border:1px solid #EDE9E2;border-radius:50%;background:rgba(18,18,18,.35);cursor:pointer;z-index:3;transition:opacity .5s cubic-bezier(0.22,1,0.36,1),border-color .4s,background .4s;will-change:transform;color:#EDE9E2}
+  .hs-dot{position:absolute;left:0;top:0;width:10px;height:10px;padding:0;border:1px solid #141414;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;z-index:3;transition:opacity .5s cubic-bezier(0.22,1,0.36,1),border-color .4s,background .4s;will-change:transform;color:#141414}
   .hs-dot::before{content:'';position:absolute;inset:-13px;border-radius:50%}
-  .hs-dot::after{content:'';position:absolute;inset:-1px;border:1px solid #EDE9E2;border-radius:50%;animation:hs-pulse 2.6s cubic-bezier(0.22,1,0.36,1) infinite;pointer-events:none}
+  .hs-dot::after{content:'';position:absolute;inset:-1px;border:1px solid #141414;border-radius:50%;animation:hs-pulse 2.6s cubic-bezier(0.22,1,0.36,1) infinite;pointer-events:none}
   .hs-dot:hover,.hs-dot.is-active,.hs-dot:focus-visible{border-color:#B59A6A;background:#B59A6A;outline:none}
   .hs-dot.is-active::after{border-color:#B59A6A}
   .hs-dot.is-hidden{opacity:0;pointer-events:none}
   .hs-tag{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .5s cubic-bezier(0.22,1,0.36,1)}
   .hs-tag::before{content:'';width:40px;height:1px;background:#B59A6A;order:0;transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(0.22,1,0.36,1)}
   .hs-n{color:#B59A6A}
+  .light .hs-dot{border-color:#141414;color:#141414;background:rgba(255,255,255,.5)} .light .hs-dot::after{border-color:#141414}
   .hs-dot.is-active .hs-tag,.hs-dot:hover .hs-tag{opacity:1}
   .hs-dot.is-active .hs-tag::before,.hs-dot:hover .hs-tag::before{transform:none}
   @keyframes hs-pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
