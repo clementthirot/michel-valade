@@ -1,0 +1,11 @@
+---
+// R3 · bande de texte horizontale qui défile avec le scroll (animée par text.ts → band()).
+// Un mot sur deux est en italique cognac. Le contenu est doublé pour boucler sans saut.
+interface Props { words: string[] }
+const { words } = Astro.props;
+---
+<div class="band" aria-hidden="true">
+  <div class="band-track">
+    {[0, 1].map(() => <span>{words.map((w, i) => i % 2 ? <><em>{w}</em> — </> : <>{w} — </>)}</span>)}
+  </div>
+</div>

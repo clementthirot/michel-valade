@@ -2,7 +2,8 @@
 // et par la fonction serveur (functions/create-checkout-session.ts), qui ne doit JAMAIS faire
 // confiance à un prix envoyé par le navigateur.
 // Volontairement autonome (aucun import de pieces.ts ni de import.meta.env) pour pouvoir être
-// importé tel quel côté serveur. Garder les prix alignés avec src/data/pieces.ts.
+// importé tel quel côté serveur. Source unique des prix, éditions et coloris :
+// src/data/pieces.ts les lit ici, ne jamais les recopier ailleurs.
 
 export type CatalogSlug = 'aplomb' | 'fermoir';
 export type CheckoutMode = 'payment' | 'preorder';
@@ -113,7 +114,5 @@ export function computeTotals(line: OrderLine, opts: { delivery: Delivery; count
   return { subtotal, shipping, total: subtotal + (shipping ?? 0), currency: item.currency };
 }
 
-export const formatAmount = (cents: number) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: cents % 100 ? 2 : 0 })
-    .format(cents / 100)
-    .replace(/ /g, ' ');
+// Formatage des montants : voir src/lib/format.ts (réexporté ici pour les imports existants).
+export { formatAmount } from '../lib/format';

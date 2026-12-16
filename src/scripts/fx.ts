@@ -2,14 +2,10 @@
 // transitions de sections et plans d'architecte. WebGL brut (pas de three.js) pour rester léger.
 // Règles de perf : résolution plafonnée, rendu coupé hors écran / onglet caché,
 // une seule image fixe en prefers-reduced-motion.
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
+import { gsap, SplitText } from './gsap';
+import { reduce, coarse, fontsReady } from './env';
+import { hexToRgb } from '../lib/color';
 import { GLASS_GLSL } from './glass-glsl';
-gsap.registerPlugin(ScrollTrigger, SplitText);
-
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const coarse = matchMedia('(pointer: coarse)').matches;
 
 /* ---------- mini moteur WebGL ---------- */
 const VERT = `attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
@@ -38,7 +34,6 @@ function fit(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, scale: number
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
   return [w, h] as const;
 }
-const hex3 = (hex: string) => { const n = parseInt(hex.replace('#', ''), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
 const NOISE = `
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -50,7 +45,7 @@ float fbm(vec2 p){ float a = .5, s = 0.; mat2 m = mat2(1.6, 1.2, -1.2, 1.6); for
 
 /* ---------- 1 · Voile : bruit fractal à domaine déformé + grain filmique ---------- */
 const VEIL = NOISE + `
-varying vec2 vUv; uniform vec2 uRes; uniform float uTime, uScroll, uVel, uDark;
+varying vec2 vUv; uniform vec2 uRes; uniform float uTime, uScroll, uVel;
 void main(){
   vec2 uv = vUv; vec2 p = uv * vec2(uRes.x / uRes.y, 1.) * 1.6;
   p.y += uScroll * .35;
@@ -62,7 +57,7 @@ void main(){
   // grain : rafraîchi à ~12 i/s (uTime quantifié côté JS)
   float g = h21(gl_FragCoord.xy + floor(uTime * 12.) * 17.13) - .5;
   vec3 warm = mix(vec3(.93, .89, .83), vec3(.55, .35, .21), .25);
-  float a = veil * mix(.09, .06, uDark) + abs(g) * .06;
+  float a = veil * .06 + abs(g) * .06;
   gl_FragColor = vec4(mix(warm, vec3(g + .5), .5), a);
 }`;
 
@@ -80,7 +75,6 @@ export function initVeil() {
     const dy = scrollY - last; last = scrollY; vel += (Math.min(Math.abs(dy), 120) / 120 - vel) * 0.08;
     gl.uniform2f(loc('uRes'), w, h); gl.uniform1f(loc('uTime'), t);
     gl.uniform1f(loc('uScroll'), scrollY / innerHeight); gl.uniform1f(loc('uVel'), vel);
-    gl.uniform1f(loc('uDark'), 1);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   if (reduce) { draw(); addEventListener('resize', draw); return; }
@@ -141,7 +135,7 @@ export type LeatherHandle = { setColor: (hex: string, d?: number) => void; el: H
 export function leather(canvas: HTMLCanvasElement): LeatherHandle | null {
   const g = makeGl(canvas, LEATHER, { alpha: false }); if (!g) return null;
   const { gl, loc } = g;
-  const col = { v: hex3(canvas.dataset.leather || '#8b5a36') };
+  const col = { v: hexToRgb(canvas.dataset.leather || '#8b5a36') };
   const light = { x: 0.7, y: 0.75, tx: 0.7, ty: 0.75 };
   const sweep = { v: -0.6 };
   const scale = Number(canvas.dataset.scale || 7);
@@ -172,15 +166,13 @@ export function leather(canvas: HTMLCanvasElement): LeatherHandle | null {
   } else sweep.v = 0.7;
   return {
     el: canvas,
-    setColor: (hex, d = 0.9) => { const to = hex3(hex); if (reduce) { col.v = to; kick(); return; }
+    setColor: (hex, d = 0.9) => { const to = hexToRgb(hex); if (reduce) { col.v = to; kick(); return; }
       const from = { r: col.v[0], g: col.v[1], b: col.v[2] };
       gsap.to(from, { r: to[0], g: to[1], b: to[2], duration: d, ease: 'expo.out', onUpdate: () => { col.v = [from.r, from.g, from.b]; kick(); } }); },
   };
 }
 
 /* ---------- 3 · Texte ---------- */
-const fontsReady: Promise<unknown> = (document as any).fonts?.ready ?? Promise.resolve();
-
 /** Lettres qui sortent du flou, une à une (titres courts). */
 export function chars(el: HTMLElement) {
   if (reduce) return;
@@ -228,21 +220,6 @@ function blueprint(svg: SVGSVGElement) {
   tl.to(paths, { strokeDashoffset: 0, ease: 'none', stagger: 0.08, duration: 1 })
     .from(labels, { opacity: 0, y: 6, stagger: 0.06, duration: 0.3 }, '-=0.6');
 }
-/** Parallaxe douce (≤ 8 %) sur les rendus. */
-function parallax(el: HTMLElement) {
-  if (reduce) return;
-  const k = Number(el.dataset.parallax || 8);
-  gsap.fromTo(el, { yPercent: -k }, { yPercent: k, ease: 'none', scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true } });
-}
-/** Masque de révélation d'image (rideau horizontal), puis léger dézoom. */
-function mask(el: HTMLElement) {
-  if (reduce) return;
-  const img = el.querySelector('img, canvas');
-  gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 82%', once: true } })
-    .fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.5, ease: 'expo.inOut' })
-    .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 2, ease: 'expo.out' }, 0.2);
-}
-
 
 /* ---------- 5 · Image vue à travers le verre cannelé, découpée en arche ; l'arche s'ouvre au scroll ---------- */
 const GLASS_IMG = `
@@ -307,11 +284,13 @@ export function initFx(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>('[data-arch]').forEach(arch);
   root.querySelectorAll<HTMLElement>('[data-curtain]').forEach(curtain);
   root.querySelectorAll<SVGSVGElement>('svg[data-blueprint]').forEach(blueprint);
-  root.querySelectorAll<HTMLElement>('[data-parallax]').forEach(parallax);
-  root.querySelectorAll<HTMLElement>('[data-mask]').forEach(mask);
   root.querySelectorAll<HTMLElement>('[data-glass]').forEach(glassImage);
   const handles = new Map<HTMLCanvasElement, LeatherHandle>();
   root.querySelectorAll<HTMLCanvasElement>('canvas[data-leather]').forEach((c) => { const h = leather(c); if (h) handles.set(c, h); });
-  (window as any).__leather = handles;
-  return { leathers: handles };
+  leathers = handles;
+  (window as any).__leather = handles; // inspection (captures)
 }
+
+let leathers = new Map<HTMLCanvasElement, LeatherHandle>();
+/** Poignée du cuir procédural d'un canvas[data-leather] (pour changer sa teinte depuis une page). */
+export const leatherOf = (canvas: HTMLCanvasElement | null) => (canvas ? leathers.get(canvas) : undefined);

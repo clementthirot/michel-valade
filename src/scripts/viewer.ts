@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import gsap from 'gsap';
-
-export type Hotspot = { label: string; text: string; position: [number, number, number] };
+import { gsap } from './gsap';
+import { u } from '../lib/url';
+import { reduce, mobile, params } from './env';
+import type { Hotspot } from '../data/pieces';
+export type { Hotspot };
 export type PieceSpec = { kind: string; model?: string; palette: { leather: string; metal: string }; height?: number };
 /** Rig caméra sphérique : θ = azimut depuis +z vers +x, φ = élévation (degrés). */
 export type Rig = { theta: number; phi: number; r: number; tx: number; ty: number; tz: number; fov: number };
@@ -14,7 +16,6 @@ const CHAIR_H = 1.2; // hauteur normalisée de la chaise (= 82 cm)
 // Le GLB est plus étroit que la vraie chaise (52 cm) : on prend la moyenne des échelles hauteur/largeur
 // pour que le sac (32 cm) paraisse à la bonne taille sur l'assise.
 export const CM = (CHAIR_H / 82 + 0.52 / 52) / 2;
-const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- matières procédurales ---------- */
 function leatherTexture(hex: string) {
@@ -198,7 +199,7 @@ export class Viewer {
   /** Décalage horizontal de l'image (fraction de largeur, négatif = objet vers la droite). */
   viewShift = 0;
   keyFollow = true; drift = 0;
-  chair?: THREE.Object3D; bag?: THREE.Object3D; clasp?: THREE.Object3D; current?: THREE.Object3D;
+  chair?: THREE.Object3D; bag?: THREE.Object3D; current?: THREE.Object3D;
   clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10); ring: THREE.Mesh;
   private loader: GLTFLoader; private visible = true; private t0 = performance.now();
   private hs: HsItem[] = []; private hsActive = -1; private hsEl?: HTMLElement; hsMode: 'all' | 'active' = 'all';
@@ -208,8 +209,7 @@ export class Viewer {
   post?: { render: () => void; resize: () => void };
 
   constructor(public el: HTMLElement, opts: { pixelRatio?: number } = {}) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('poster') });
-    const mobile = matchMedia('(max-width: 900px)').matches;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('poster') });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, opts.pixelRatio ?? (mobile ? 1.5 : 2)));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.95;
     this.renderer.localClippingEnabled = true;
@@ -240,7 +240,7 @@ export class Viewer {
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.447, 128), new THREE.MeshBasicMaterial({ color: '#B59A6A', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; this.scene.add(this.ring);
 
-    const draco = new DRACOLoader(); draco.setDecoderPath(import.meta.env.BASE_URL.replace(/\/$/, '') + '/draco/');
+    const draco = new DRACOLoader(); draco.setDecoderPath(u('/draco/'));
     this.loader = new GLTFLoader(); this.loader.setDRACOLoader(draco);
     new ResizeObserver(() => this.resize()).observe(el); this.resize();
     new IntersectionObserver(([e]) => (this.visible = e.isIntersecting)).observe(el);
@@ -250,7 +250,7 @@ export class Viewer {
       this.applyRig(); if (this.post) this.post.render(); else this.renderer.render(this.scene, this.camera); this.updateHotspots(); this.onFrame?.();
     };
     loop();
-    if (new URLSearchParams(location.search).get('debug') === 'hs') this.debugClicks();
+    if (params.get('debug') === 'hs') this.debugClicks();
   }
 
   private portrait() { const a = this.camera.aspect; return a < 1 ? 0.85 / Math.max(a, 0.55) : 1; }
@@ -277,13 +277,22 @@ export class Viewer {
     return { x: ((s.x + 1) / 2) * this.el.clientWidth, y: ((1 - s.y) / 2) * this.el.clientHeight, behind: s.z > 1 };
   }
 
+  /**
+   * Charge un GLB, le met à l'échelle (hauteur cible en unités scène), le pose au sol (y = 0, centré en x/z)
+   * et prépare chaque mesh (plan de coupe, ombres, puis `onMesh` pour la matière). Rejette après `timeout` ms.
+   */
+  private async loadNormalized(url: string, height: number, timeout: number, onMesh: (m: THREE.Mesh) => void) {
+    const gltf = await Promise.race([this.loader.loadAsync(url), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), timeout))]);
+    const obj = gltf.scene; const box = new THREE.Box3().setFromObject(obj); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
+    const s = height / size.y; obj.scale.setScalar(s); obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
+    obj.traverse((o: any) => { if (o.isMesh) { o.material.clippingPlanes = [this.clip]; onMesh(o); o.castShadow = o.receiveShadow = true; } });
+    return obj;
+  }
+
   async loadChair(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
     if (p.model) {
       try {
-        const gltf = await Promise.race([this.loader.loadAsync(p.model), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), timeout))]);
-        const obj = gltf.scene; const box = new THREE.Box3().setFromObject(obj); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
-        const s = CHAIR_H / size.y; obj.scale.setScalar(s); obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
-        obj.traverse((o: any) => { if (o.isMesh) { o.material.clippingPlanes = [this.clip]; o.material.envMapIntensity = 1.6; chromeFromBaked(o.material); o.castShadow = o.receiveShadow = true; } });
+        const obj = await this.loadNormalized(p.model, CHAIR_H, timeout, (o: any) => { o.material.envMapIntensity = 1.6; chromeFromBaked(o.material); });
         const wrap = new THREE.Group(); wrap.add(obj); wrap.position.y = FLOOR; wrap.name = 'chair'; return wrap;
       } catch (e) { console.warn('GLB indisponible, rendu procédural', e); }
     }
@@ -293,13 +302,8 @@ export class Viewer {
   async loadBag(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
     if (p.model) {
       try {
-        const gltf = await Promise.race([this.loader.loadAsync(p.model), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), timeout))]);
-        const obj = gltf.scene; const box = new THREE.Box3().setFromObject(obj); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
-        const s = ((p.height ?? 40) * CM) / size.y; obj.scale.setScalar(s); obj.position.set(-c.x * s, -box.min.y * s, -c.z * s);
-        obj.traverse((o: any) => { if (o.isMesh) { o.material.clippingPlanes = [this.clip]; o.material.envMapIntensity = 0.8; this.bagTint = tintFromBaked(o.material); o.castShadow = o.receiveShadow = true; } });
+        const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => { o.material.envMapIntensity = 0.8; this.bagTint = tintFromBaked(o.material); });
         const wrap = new THREE.Group(); wrap.add(obj); wrap.name = 'bag';
-        // repère du « fermoir » (gros plan d'ouverture) : face avant, aux deux tiers de la hauteur
-        const mark = new THREE.Object3D(); mark.position.set(0, size.y * s * 0.3, size.z * s * 0.5); wrap.add(mark); this.clasp = mark;
         return wrap;
       } catch (e) { console.warn('GLB du sac indisponible, rendu procédural', e); }
     }
@@ -309,14 +313,14 @@ export class Viewer {
   /** Coloris du sac : hex, ou null pour la couleur d'origine. */
   setBagTint(hex: string | null, duration = 0.8) {
     const t = this.bagTint; if (!t) return;
-    if (!hex) { gsap.to(t.uTintAmt, { value: 0, duration: reduce() ? 0 : duration, ease: 'power2.inOut' }); return; }
+    if (!hex) { gsap.to(t.uTintAmt, { value: 0, duration: reduce ? 0 : duration, ease: 'power2.inOut' }); return; }
     const to = new THREE.Color(hex);
     if (t.uTintAmt.value < 0.01) t.uTint.value.copy(to);
-    gsap.to(t.uTint.value, { r: to.r, g: to.g, b: to.b, duration: reduce() ? 0 : duration, ease: 'power2.inOut' });
-    gsap.to(t.uTintAmt, { value: 1, duration: reduce() ? 0 : duration, ease: 'power2.inOut' });
+    gsap.to(t.uTint.value, { r: to.r, g: to.g, b: to.b, duration: reduce ? 0 : duration, ease: 'power2.inOut' });
+    gsap.to(t.uTintAmt, { value: 1, duration: reduce ? 0 : duration, ease: 'power2.inOut' });
   }
   makeBag(p: PieceSpec, scale: number) {
-    const b = buildBag(p); b.scale.setScalar(scale); this.clasp = b.getObjectByName('clasp')!; return b;
+    const b = buildBag(p); b.scale.setScalar(scale); return b;
   }
   /** Hauteur de l'assise (raycast vertical sur la chaise). */
   private findSeat(chair: THREE.Object3D) {
@@ -358,7 +362,7 @@ export class Viewer {
   reveal(obj: THREE.Object3D, duration = 1.2) {
     const box = new THREE.Box3().setFromObject(obj); const top = box.max.y + 0.02;
     const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
-    if (reduce() || duration === 0) { this.clip.constant = 10; return gsap.timeline(); }
+    if (reduce || duration === 0) { this.clip.constant = 10; return gsap.timeline(); }
     this.ring.position.set(c.x, FLOOR, c.z); this.ring.scale.setScalar(Math.max(size.x, size.z) * 1.05 / 0.88); this.ring.visible = true;
     const st = { c: FLOOR - 0.01 }; this.clip.constant = st.c;
     const ringMat = this.ring.material as THREE.MeshBasicMaterial;
@@ -400,7 +404,7 @@ export class Viewer {
   to(r: Partial<Rig>, vars: gsap.TweenVars = {}) {
     // l'azimut prend le chemin le plus court
     if (r.theta !== undefined) { let d = ((r.theta - this.rig.theta) % 360 + 540) % 360 - 180; r = { ...r, theta: this.rig.theta + d }; }
-    return gsap.to(this.rig, { ...r, duration: reduce() ? 0 : 1.4, ease: 'expo.inOut', overwrite: 'auto', ...vars });
+    return gsap.to(this.rig, { ...r, duration: reduce ? 0 : 1.4, ease: 'expo.inOut', overwrite: 'auto', ...vars });
   }
   private updateHotspots() {
     if (!this.hs.length || !this.hsEl) return;

@@ -2,10 +2,11 @@
 // puis une passe plein écran la fait voir à travers des colonnes de verre (réfraction, dispersion, reflets).
 import * as THREE from 'three';
 import { GLASS_GLSL } from './glass-glsl';
+import { hexToRgb } from '../lib/color';
 import type { Viewer } from './viewer';
 
 export type WallLayout = { x0: number; x1: number; top: number; bottom: number; colW: number }; // px CSS, y depuis le bas
-const hex = (h: string) => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
+const hex = (h: string) => new THREE.Vector3(...hexToRgb(h));
 
 export function glassWall(v: Viewer, layout: () => WallLayout, bg = { c0: '#F6F5F2', c1: '#D9D8D4', at: [0.62, 0.38] as [number, number] }) {
   const r = v.renderer;

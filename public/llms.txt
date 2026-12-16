@@ -5,7 +5,7 @@
 ## Pages
 
 - [Accueil](/): la chaise et le sac, vus ensemble en 3D, comparatif des deux pièces, les deux ateliers.
-- [L'atelier](/atelier): les deux artisans, les gestes, le nuancier des cuirs et finitions.
+- [Les artisans](/artisans): les deux artisans, les gestes, le nuancier des cuirs et finitions.
 - [Prendre rendez-vous](/contact): question, devis ou rendez-vous à l'atelier.
 
 ## Pièces

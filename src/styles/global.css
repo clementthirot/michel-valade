@@ -2,7 +2,7 @@
   /* Tokens issus de la direction artistique v1 (« Le froid tient le chaud ») */
   /* v6 : thème clair uniquement. --ink = fond, --bone = encre du texte */
   --ink: #EDECE9;          /* blanc grisé (fond) */
-  --ink-2: #E2E1DD;
+  --ink-2: #E2E1DD;         /* fond des images en attente de chargement */
   --bone: #141414;         /* texte */
   --bone-dim: rgba(20, 20, 20, 0.56);
   --line: #CFCDC8;
@@ -12,7 +12,6 @@
   --filet: #D6CFC3;
   --cognac: #8B5A36;
   --laiton: #B59A6A;
-  --steel: #9BA1A6;
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Geist', system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, monospace;
@@ -24,7 +23,7 @@ html { background: var(--ink); color: var(--bone); -webkit-font-smoothing: antia
 body { margin: 0; font-family: var(--sans); font-weight: 300; font-size: 15px; line-height: 1.6; letter-spacing: 0.01em; background: var(--ink); overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
-::selection { background: #141414; color: #F3F2EF; }
+::selection { background: #141414; color: var(--ivoire); }
 
 .serif { font-family: var(--serif); font-weight: 300; }
 .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone-dim); }
@@ -40,7 +39,10 @@ img { max-width: 100%; display: block; }
 .link-line:hover::after { transform: scaleX(0); }
 
 .btn { display: inline-flex; align-items: center; gap: 14px; border: 1px solid var(--line); padding: 18px 28px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; transition: background 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s; background: transparent; color: var(--bone); cursor: pointer; font-family: var(--sans); }
-.btn:hover { background: var(--bone); color: #F3F2EF; border-color: var(--bone); }
+.btn:hover { background: var(--bone); color: var(--ivoire); border-color: var(--bone); }
+/* bouton plein (action principale) */
+.btn.solid { background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
+.btn.solid:hover { background: transparent; color: var(--encre); }
 
 .js .reveal { opacity: 0; transform: translateY(28px); }
 .grain { pointer-events: none; position: fixed; inset: 0; z-index: 100; opacity: 0.07; mix-blend-mode: overlay;
@@ -50,9 +52,9 @@ img { max-width: 100%; display: block; }
 
 .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 .signed { font-family: var(--serif); font-style: italic; }
-/* sections chaudes (ivoire) alternées avec les moments objet (graphite) */
+/* sections ivoire (comparatif, panneau de fiche, invitation) : encre et filets plus chauds */
 .warm { background: var(--ivoire); color: var(--encre); --bone: var(--encre); --bone-dim: var(--pierre); --line: var(--filet); }
-.skip { position: absolute; left: -9999px; top: 8px; z-index: 200; background: var(--bone); color: #F3F2EF; padding: 8px 12px; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 200; background: var(--bone); color: var(--ivoire); padding: 8px 12px; }
 .skip:focus { left: 8px; }
 
 /* ---------- Recettes de texte ---------- */
@@ -89,7 +91,6 @@ img { max-width: 100%; display: block; }
 #fx-veil { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99; pointer-events: none; mix-blend-mode: soft-light; }
 .has-veil .grain { opacity: 0.035; }
 .fx-ch { display: inline-block; will-change: transform, filter, opacity; }
-.fx-w { transition: none; }
 canvas[data-leather] { display: block; width: 100%; height: 100%; }
 /* plans d'architecte */
 .bp { width: 100%; height: auto; overflow: visible; color: var(--bone); }
@@ -100,9 +101,8 @@ canvas[data-leather] { display: block; width: 100%; height: 100%; }
 .bp text.c { fill: var(--cognac); }
 
 /* ---------- v5 · blanc et gris : sections claires où les objets 3D et les matières dominent ---------- */
+/* .light remet les tokens de base (utile si une section .light est imbriquée dans une .warm) */
 .light { background: #E9E8E5; color: #141414; --bone: #141414; --bone-dim: rgba(20, 20, 20, 0.56); --line: #CFCDC8; }
-.light .btn:hover { color: #F3F2EF; }
-.light .link-line::after { background: currentColor; }
 /* reflet métallique sur les boutons : un balayage d'acier poli */
 .btn { position: relative; overflow: hidden; isolation: isolate; }
 .btn::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(190,195,200,.35) 52%, transparent 65%); transform: translateX(-120%); transition: transform 1.1s var(--ease); }
