@@ -38,7 +38,7 @@ src/
   pages/            Accueil, pieces/[slug], commande/[slug], commande/merci, artisans, contact,
                     mentions-legales, 404, r/[code] (QR codes), sw.js.
 functions/          Exemple de fonction serveur Stripe (hors build, non branchée).
-public/             models/ (GLB), draco/, snaps/ (rendus 3D en attendant les photos), llms.txt.
+public/             models/ (GLB), draco/, photos/ (catalogue photo AVIF + WebP), snaps/og.jpg, llms.txt.
 assets/models-source/  GLB d'origine, non compressés (archive ; ne pas servir).
 docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport et captures.
 ```
@@ -99,7 +99,16 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 - Un seul `WebGLRenderer` par page, créé par `Viewer`. Le verre du header le réutilise (`v.post`) : ne pas créer de second contexte pour la même scène.
 - Modèles : `public/models/*.glb`, compressés (Draco + WebP). Garder l'original dans `assets/models-source/`. Le chargement passe par `Viewer.loadNormalized()` (échelle, pose au sol, plan de coupe, ombres) ; seule la matière change d'une pièce à l'autre.
 - Les replis procéduraux (`buildChair`, `buildBag`) ne servent que si le GLB ne charge pas. Ne pas les faire évoluer : remplacer le GLB.
-- Snapshots (`public/snaps/`) : refaits depuis la fiche avec `?debug=1` (objet `__fiche.v.rig`) sur fond clair, en attendant les photos.
+- Les rendus 3D fixes (`public/snaps/`) ont été remplacés par les photos (§7 bis). Ne reste que `og.jpg`.
+
+## 7 bis. Photos
+
+- Les photos sont dans `public/photos/<nom>-<largeur>.<avif|webp>` (largeurs 640, 1080, 1600, format 4:5). Liste et textes alternatifs : `src/data/photos.ts` (source unique).
+- Toujours passer par le composant `<Photo name="…" sizes="…" />` : il sert l'AVIF puis le WebP avec `srcset`. Indiquer un `sizes` juste (la largeur réelle à l'écran) pour que le navigateur prenne la bonne taille.
+- Le `<picture>` est en `display: contents` : dans un `<style>` de page, viser l'image avec `:global(img)` (ex. `.tile :global(img)`), car elle appartient au composant.
+- Compatible `data-glass` : l'effet enveloppe le `<picture>` entier.
+- Photo principale et galerie d'une pièce : champs `photo` et `gallery` dans `pieces.ts`.
+- Pour ajouter une photo : partir d'un master 2400 × 3000 (détourage, fond béton, ombre), exporter les 3 largeurs dans les 2 formats, ajouter une entrée dans `photos.ts`. La chaîne de traitement est décrite dans `docs/photos.md`.
 
 ## 8. Commande et paiement
 

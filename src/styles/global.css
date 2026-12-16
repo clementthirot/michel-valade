@@ -110,4 +110,5 @@ canvas[data-leather] { display: block; width: 100%; height: 100%; }
 /* images vues à travers le verre cannelé (fx.ts, data-glass) */
 .gl-wrap { position: relative; display: block; }
 .gl-wrap > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.gl-wrap.is-gl > img { visibility: hidden; }
+.gl-wrap.is-gl > img, .gl-wrap.is-gl > picture { visibility: hidden; }
+picture { display: contents; }
