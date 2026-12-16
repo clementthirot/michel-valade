@@ -1,10 +1,11 @@
 ---
-import { u } from '../lib/url';
+import { u, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
+import { SITE_NAME } from '../data/site';
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Metal Nature × Brunette Paris',
+  name: SITE_NAME,
   description: 'Deux artisans français : Michel (Metal Nature) travaille le métal, Harmonie (Brunette Paris) le cuir.',
   member: [
     { '@type': 'Person', name: 'Michel', affiliation: 'Metal Nature' },
@@ -118,7 +119,7 @@ const jsonld = {
       </div>
     </div>
     <p class="signed nu-foot reveal">D’autres cuirs et finitions sont possibles, parlons-en à l’atelier.</p>
-    <a class="btn solid reveal" href={u("/contact?motif=rendez-vous")}>Prendre rendez-vous</a>
+    <a class="btn solid reveal" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
   </section>
 </Base>
 
@@ -127,7 +128,7 @@ const jsonld = {
   .chapo { max-width: 34ch; margin: clamp(40px, 7vh, 80px) 0 0 auto; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 10vw, 180px); padding-block: clamp(48px, 8vh, 120px); }
   .person:nth-child(2) { margin-top: clamp(80px, 16vh, 220px); }
-  .portrait { aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 36px; background: #E2E1DD; }
+  .portrait { aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 36px; background: var(--ink-2); }
   .portrait img { width: 100%; height: 100%; object-fit: cover; }
   .facts { display: grid; gap: 0; margin: 32px 0 0; border-top: 1px solid var(--line); max-width: 46ch; }
   .facts div { display: grid; grid-template-columns: 110px 1fr; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -136,7 +137,7 @@ const jsonld = {
   .cuir-band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .pc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin-top: 56px; }
   .pc-item { display: grid; gap: 8px; }
-  .pc-img { aspect-ratio: 4 / 5; overflow: hidden; background: #E2E1DD; margin-bottom: 16px; }
+  .pc-img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); margin-bottom: 16px; }
   .pc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
   .pc-item:hover .pc-img img { transform: scale(1.03); }
   .pc-item p { margin: 0; }
@@ -145,10 +146,6 @@ const jsonld = {
   .sv li { display: grid; gap: 8px; padding-top: 24px; }
   .sv .serif { font-size: 28px; }
   @media (max-width: 760px) { .pc, .sv { grid-template-columns: 1fr; } }
-  .swatch { aspect-ratio: 3 / 4; margin-bottom: 36px; position: relative; }
-  .swatch.metal { background: linear-gradient(115deg, #2a2927 0%, #8d8a85 45%, #c9c6c0 50%, #5d5b57 56%, #1a1918 100%); opacity: 0.85; }
-  .swatch.cuir { background: radial-gradient(ellipse at 40% 30%, #8a5634, #4a2a18 55%, #1a110c); }
-  .swatch.cuir::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 14%; border-top: 1px dashed rgba(236,230,220,0.35); }
   .person .eyebrow { margin: 0 0 12px; }
   .person .h2 { margin-bottom: 24px; }
   .person > p.muted { max-width: 42ch; }
@@ -171,7 +168,5 @@ const jsonld = {
   .nu .serif { font-size: 24px; }
   .nu-foot { font-size: 22px; margin: 0; }
   .nuancier .btn { justify-self: start; }
-  .btn.solid { background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
-  .btn.solid:hover { background: transparent; color: var(--encre); }
   @media (max-width: 760px) { .nu-cols { grid-template-columns: 1fr; } .nu li { grid-template-columns: 48px 1fr; } .nu li .mono { grid-column: 2; } .sw { width: 48px; height: 48px; } }
 </style>

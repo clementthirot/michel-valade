@@ -81,7 +81,7 @@ import Base from '../layouts/Base.astro';
   .motifs label { cursor: pointer; }
   .motifs input { position: absolute; opacity: 0; pointer-events: none; }
   .motifs span { display: inline-block; padding: 12px 20px; border: 1px solid var(--line); font-size: 12px; letter-spacing: 0.12em; transition: all 0.4s var(--ease); }
-  .motifs input:checked + span { border-color: var(--bone); background: var(--bone); color: #F3F2EF; }
+  .motifs input:checked + span { border-color: var(--bone); background: var(--bone); color: var(--ivoire); }
   .motifs input:focus-visible + span { outline: 1px solid var(--cognac); outline-offset: 3px; }
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 32px; margin-bottom: 56px; }
   .field { display: flex; flex-direction: column; gap: 8px; }
@@ -89,9 +89,9 @@ import Base from '../layouts/Base.astro';
   .field.full { grid-column: 1 / -1; }
   .field span { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--bone-dim); }
   .field em { text-transform: none; letter-spacing: 0.02em; font-style: italic; }
-  .field select { appearance: none; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--bone); font-family: var(--serif); font-size: 22px; font-weight: 300; padding: 8px 0 10px; border-radius: 0; outline: none; color-scheme: dark; cursor: pointer; }
+  .field select { appearance: none; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--bone); font-family: var(--serif); font-size: 22px; font-weight: 300; padding: 8px 0 10px; border-radius: 0; outline: none; color-scheme: light; cursor: pointer; }
   .field select:focus { border-bottom-color: var(--bone); }
-  .field input, .field textarea { background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--bone); font-family: var(--serif); font-size: 22px; font-weight: 300; padding: 8px 0 10px; border-radius: 0; outline: none; transition: border-color 0.4s var(--ease); resize: vertical; color-scheme: dark; }
+  .field input, .field textarea { background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--bone); font-family: var(--serif); font-size: 22px; font-weight: 300; padding: 8px 0 10px; border-radius: 0; outline: none; transition: border-color 0.4s var(--ease); resize: vertical; color-scheme: light; }
   .field input:focus, .field textarea:focus { border-bottom-color: var(--bone); }
   .hint { font-size: 12px; margin-top: 20px; }
   .thanks { opacity: 0; transform: translateY(16px); transition: opacity 1s var(--ease), transform 1s var(--ease); align-self: center; }

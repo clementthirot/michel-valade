@@ -1,11 +1,7 @@
 // Recettes de texte R1–R4 (brief product design §4).
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-gsap.registerPlugin(ScrollTrigger, SplitText);
-
-export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fontsReady = (document as any).fonts?.ready ?? Promise.resolve();
+import { gsap, ScrollTrigger, SplitText } from './gsap';
+import { reduce, fontsReady } from './env';
+export { reduce }; // compatibilité : préférer l'import depuis ./env
 
 /** R1 — lignes masquées. `manual` : l'animation attend play() (ouverture de la home). */
 export function lines(el: HTMLElement, opts: { manual?: boolean; delay?: number; start?: string } = {}) {

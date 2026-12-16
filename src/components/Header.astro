@@ -1,17 +1,17 @@
 ---
-import { u } from '../lib/url';
+import { u, contactHref } from '../lib/url';
 const links = [
   { href: u('/pieces/aplomb'), label: 'Aplomb, la chaise' },
   { href: u('/pieces/fermoir'), label: 'Fermoir, le sac' },
   { href: u('/artisans'), label: 'Les artisans' },
-  { href: u('/contact?motif=rendez-vous'), label: 'Prendre rendez-vous' },
+  { href: contactHref('rendez-vous'), label: 'Prendre rendez-vous' },
 ];
 ---
 <header class="hdr wrap">
   <a href={u("/")} class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
     <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
   </a>
-  <div class="right"><a class="caps" href={u("/contact?motif=rendez-vous")}>Rendez-vous</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
+  <div class="right"><a class="caps" href={contactHref('rendez-vous')}>Rendez-vous</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
 </header>
 <nav id="menu" class="menu" aria-hidden="true">
   <ul>
@@ -20,7 +20,7 @@ const links = [
   <p class="eyebrow">Collection 01 · acier poli et cuir pleine fleur</p>
 </nav>
 <style>
-  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; color: #F3F2EF; }
+  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; color: var(--ivoire); }
   .hdr { transition: transform .8s var(--ease); }
   .hdr.hide { transform: translateY(-100%); }
   .mark { font-size: 17px; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: baseline; }
