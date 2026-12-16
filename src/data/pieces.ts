@@ -39,7 +39,7 @@ export type Piece = {
 export const pieces: Piece[] = [
   {
     slug: 'aplomb',
-    model: u('/models/chair.glb'), // modèle fourni (Draco + WebP, 324 Ko) ; métal chromé dans le shader
+    model: u('/models/chair.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 235 Ko) ; acier chromé et sangles de cuir séparés
     name: 'Aplomb',
     kind: 'chaise',
     kindLabel: 'Chaise',
@@ -53,9 +53,9 @@ export const pieces: Piece[] = [
     madeIn: 'Fabriquée à l’atelier, France',
     palette: { leather: '#6b3a22', metal: '#d9d9db' },
     hotspots: [
-      { label: 'Soudure', text: 'Chaque jonction est soudée, reprise à la lime, puis polie jusqu’à disparaître.', position: [0.232, 0.485, 0.322] },
-      { label: 'Tressage', text: 'Les sangles de veau sont croisées et tendues à la main, une à une.', position: [0.05, 1.05, -0.285] },
-      { label: 'Numéro gravé', text: 'Le numéro de la chaise est gravé sous l’assise, sur la traverse.', position: [0, 0.465, 0.322] },
+      { label: 'Soudure', text: 'Chaque jonction est soudée, reprise à la lime, puis polie jusqu’à disparaître.', position: [0.303, 0.144, 0.329] },
+      { label: 'Tressage', text: 'Les sangles de veau sont croisées et tendues à la main, une à une.', position: [0.05, 1.025, -0.314] },
+      { label: 'Numéro gravé', text: 'Le numéro de la chaise est gravé sous l’assise, sur la traverse.', position: [0, 0.645, 0.329] },
     ],
     description: 'Chaise en acier poli miroir, assise et dossier en sangles de veau pleine fleur tressées à la main. Édition numérotée de douze, faite en France.',
     meta: 'Chaise Aplomb : acier poli miroir et sangles de veau pleine fleur tressées à la main. Édition de douze, 250 € la pièce, réalisée à la commande en France.',
