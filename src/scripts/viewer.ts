@@ -136,27 +136,6 @@ function studioScene() {
   return sc;
 }
 
-/* Le GLB de la chaise est un seul mesh à texture cuite (Tripo, métal mat).
-   On isole le tube métallique dans le shader (clair et peu saturé = métal, sombre/brun = cuir)
-   et on lui donne un vrai PBR chromé : metalness 1, rugosité faible, reflets du studio. */
-export function chromeFromBaked(mat: THREE.MeshStandardMaterial) {
-  mat.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        float mxc = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
-        float mnc = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
-        float lumc = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-        float metalMask = smoothstep(0.18, 0.38, lumc) * (1.0 - smoothstep(0.10, 0.22, (mxc - mnc) / max(mxc, 1e-3)));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.86, 0.87), metalMask);`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.07, metalMask);`)
-      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-        metalnessFactor = mix(metalnessFactor, 1.0, metalMask);`);
-  };
-  mat.customProgramCacheKey = () => 'chrome-baked';
-  mat.needsUpdate = true;
-}
-
 /* ---------- viewer ---------- */
 type HsItem = { obj: THREE.Object3D; h: Hotspot; dot: HTMLButtonElement; group: number };
 
@@ -257,10 +236,11 @@ export class Viewer {
     return obj;
   }
 
+  /** Chaise : GLB modélisé d'après les photos (assets/models-source/chair-blender.py). Matières : `metal` (chromé), `cuir`, `patin`. */
   async loadChair(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
     if (p.model) {
       try {
-        const obj = await this.loadNormalized(p.model, CHAIR_H, timeout, (o: any) => { o.material.envMapIntensity = 1.6; chromeFromBaked(o.material); });
+        const obj = await this.loadNormalized(p.model, CHAIR_H, timeout, (o: any) => { const m = o.material; if (m.name === 'metal') { m.envMapIntensity = 2.6; m.roughness = 0.3; } else m.envMapIntensity = 0.9; });
         const wrap = new THREE.Group(); wrap.add(obj); wrap.position.y = FLOOR; wrap.name = 'chair'; return wrap;
       } catch (e) { console.warn('GLB indisponible, rendu procédural', e); }
     }
