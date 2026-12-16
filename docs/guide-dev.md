@@ -99,7 +99,10 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 - Un seul `WebGLRenderer` par page, créé par `Viewer`. Le verre du header le réutilise (`v.post`) : ne pas créer de second contexte pour la même scène.
 - Modèles : `public/models/*.glb`, compressés (Draco + WebP). Garder l'original dans `assets/models-source/`. Le chargement passe par `Viewer.loadNormalized()` (échelle, pose au sol, plan de coupe, ombres) ; seule la matière change d'une pièce à l'autre.
 - Les replis procéduraux (`buildChair`, `buildBag`) ne servent que si le GLB ne charge pas. Ne pas les faire évoluer : remplacer le GLB.
-- Snapshots (`public/snaps/`) : refaits depuis la fiche avec `?debug=1` (objet `__fiche.v.rig`) sur fond clair, en attendant les photos.
+- Les deux modèles sont **modélisés dans Blender par script**, d'après les photos de Clément : `assets/models-source/chair-blender.py` et `bag-blender.py` (textures : `bag-textures.py`). Pour les reconstruire : `pip install bpy==4.2.0` (Python 3.11), exécuter le script puis exporter en GLB, et compresser avec `gltf-transform webp` puis `gltf-transform draco`.
+- Matières nommées, lues par `viewer.ts` : `metal` (acier, rugosité réglée dans `loadChair`), `cuir` (le coloris du sac change sa couleur), `tranche`, `doublure`, `patin`. Ne pas les renommer sans mettre à jour le viewer.
+- Le couvercle du sac est le nœud `couvercle`, pivot sur la charnière : `Viewer.setBagOpen(true|false)` l'anime (bouton « Ouvrir le sac » de la fiche).
+- Snapshots (`public/snaps/`) : rendus studio Cycles des GLB source (`assets/models-source/snaps-cycles.py`), posés sur le dégradé clair du site, en attendant les photos.
 
 ## 8. Commande et paiement
 
