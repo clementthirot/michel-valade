@@ -168,14 +168,14 @@ export class Viewer {
     this.scene.environmentIntensity = 0.55;
     // éclairage de studio contrasté : une clé chaude et dure (ombres portées), un contre froid qui détache les volumes,
     // très peu d'ambiance pour garder des noirs profonds
-    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.VSMShadowMap; // ombre très douce, façon boîte à lumière de studio
     this.key = new THREE.SpotLight('#FFD8B0', 70, 16, 0.55, 0.45, 1.2); this.key.position.set(2.5, 4, 2.5);
-    this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.02; this.key.shadow.radius = 4;
+    this.key.castShadow = true; this.key.shadow.mapSize.set(1024, 1024); this.key.shadow.bias = -0.0006; this.key.shadow.normalBias = 0.02; this.key.shadow.radius = 22; this.key.shadow.blurSamples = 32;
     this.scene.add(this.key, this.key.target);
     this.rim = new THREE.DirectionalLight('#DDE8FF', 4); this.rim.position.set(-3, 2.5, -3); this.scene.add(this.rim);
     const top = new THREE.DirectionalLight('#fff1e0', 1.2); top.position.set(0, 5, 0.5); this.scene.add(top);
     this.scene.add(new THREE.HemisphereLight('#fff4e6', '#1a1714', 0.12));
-    const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.55 }));
+    const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.32 }));
     floorShadow.rotation.x = -Math.PI / 2; floorShadow.position.y = FLOOR; floorShadow.receiveShadow = true; this.scene.add(floorShadow);
     // ombre de contact douce
     const sc = document.createElement('canvas'); sc.width = sc.height = 256;
@@ -252,7 +252,7 @@ export class Viewer {
   }
   /**
    * Sac : GLB modélisé d'après les photos (assets/models-source/bag-blender.py). Matières nommées :
-   * `cuir` (grain photo + teinte), `tranche`, `doublure`, `metal`, `laiton` (pieds). Le couvercle est le nœud `couvercle`, pivot sur la charnière.
+   * `cuir` (net, sans grain, teintable), `tranche`, `doublure`, `metal`, `laiton` (pieds). Le couvercle est le nœud `couvercle`, pivot sur la charnière.
    * Repli : sac procédural.
    */
   async loadBag(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
@@ -262,7 +262,7 @@ export class Viewer {
         const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => {
           const m = o.material as THREE.MeshStandardMaterial;
           m.envMapIntensity = m.name === 'metal' || m.name === 'laiton' ? 1.6 : 0.8;
-          if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(1.0); }
+          if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalMap = null; m.map = null; m.roughness = 0.5; m.needsUpdate = true; }
         });
         this.bagLeather = leather.map((m) => ({ m, base: m.color.clone() }));
         this.bagLid = obj.getObjectByName('couvercle') ?? undefined;

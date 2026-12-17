@@ -44,7 +44,7 @@ def srgb(h):
     h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     return tuple(((v+0.055)/1.055)**2.4 if v>0.04045 else v/12.92 for v in c)
 M={
- 'cuir': mat('cuir',srgb('#b7aee0'),0.55,normal='cuir_n.png',img='cuir_albedo.png',tint=True),
+ 'cuir': mat('cuir',srgb('#b7aee0'),0.5),  # cuir net, sans grain (demande de Clément)
  'tranche': mat('tranche',srgb('#3a3546'),0.38),
  'doublure': mat('doublure',(0.6,0.56,0.56),0.8,img='doublure.png',tint=True),  # assombrie : dans le sac, la doublure est à l'ombre (photos)
  'metal': mat('metal',srgb('#d8d6d2'),0.22,1.0),
