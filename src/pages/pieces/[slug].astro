@@ -185,7 +185,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     const obj = await v.showSingle(data.spec);
     const c = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
     const home = isBag
-      ? { theta: 20, phi: 10, r: 2.35, tx: c.x, ty: c.y + 0.02, tz: c.z, fov: 30 }
+      ? { theta: 20, phi: 16, r: 1.55, tx: c.x, ty: c.y - 0.03, tz: c.z + 0.08, fov: 30 }
       : { theta: 30, phi: 10, r: 3.5, tx: 0, ty: 0.05, tz: 0, fov: 30 };
     Object.assign(v.rig, home);
     if (!reduce) { v.drift = 4; v.reveal(obj, 1.2); }
@@ -210,7 +210,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       openBtn.setAttribute('aria-pressed', String(open));
       openBtn.textContent = open ? 'Fermer le sac' : 'Ouvrir le sac';
       v.setBagOpen(open);
-      if (open) v.to({ ...home, phi: 26, r: home.r * 0.92 }); else v.to(home);
+      if (open) v.to({ ...home, phi: 24, r: home.r * 1.08, ty: home.ty + 0.06 }); else v.to(home);
     });
 
     // F3 : points d'intérêt, chapitres et boutons

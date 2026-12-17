@@ -44,7 +44,7 @@ export const pieces: Piece[] = [
     slug: 'aplomb',
     photo: 'chaise-face',
     gallery: ['chaise-face', 'chaise-detail-tressage', 'chaise-trois-quarts', 'chaise-dossier', 'chaise-detail-acier', 'chaise-dos-trois-quarts', 'chaise-trois-quarts-droite', 'chaise-dos'],
-    model: u('/models/chair.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 235 Ko) ; acier chromé et sangles de cuir séparés
+    model: u('/models/chair.glb'), // modèle Tripo de Clément, acier et cuir séparés (tripo-separer-metal.py), Draco + WebP 2K, 520 Ko
     name: 'Aplomb',
     kind: 'chaise',
     kindLabel: 'Chaise',
@@ -58,9 +58,9 @@ export const pieces: Piece[] = [
     madeIn: 'Fabriquée à l’atelier, France',
     palette: { leather: '#6b3a22', metal: '#d9d9db' },
     hotspots: [
-      { label: 'Soudure', text: 'Chaque jonction est soudée, reprise à la lime, puis polie jusqu’à disparaître.', position: [0.256, 0.128, 0.277] },
-      { label: 'Tressage', text: 'Les sangles de veau sont croisées et tendues à la main, une à une.', position: [0.058, 1.059, -0.264] },
-      { label: 'Numéro gravé', text: 'Le numéro de la chaise est gravé sous l’assise, sur la traverse.', position: [0, 0.52, 0.277] },
+      { label: 'Soudure', text: 'Chaque jonction est soudée, reprise à la lime, puis polie jusqu’à disparaître.', position: [0.252, 0.132, 0.324] },
+      { label: 'Tressage', text: 'Les sangles de veau sont croisées et tendues à la main, une à une.', position: [0.06, 1.08, -0.29] },
+      { label: 'Numéro gravé', text: 'Le numéro de la chaise est gravé sous l’assise, sur la traverse.', position: [0, 0.54, 0.324] },
     ],
     description: 'Chaise en acier poli miroir, assise et dossier en sangles de veau pleine fleur tressées à la main. Édition numérotée de douze, faite en France.',
     meta: 'Chaise Aplomb : acier poli miroir et sangles de veau pleine fleur tressées à la main. Édition de douze, 250 € la pièce, réalisée à la commande en France.',
@@ -77,8 +77,8 @@ export const pieces: Piece[] = [
     slug: 'fermoir',
     photo: 'sac-anse-nouee',
     gallery: ['sac-anse-nouee', 'sac-ouvert', 'sac-face', 'sac-detail-grain', 'sac-ouvert-cote', 'sac-profil', 'sac-detail-doublure', 'sac-fond', 'sac-porte-face'],
-    model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 370 Ko) ; couvercle articulé, coloris = couleur du cuir
-    height: 65, // bandoulière comprise
+    model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 370 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
+    height: 22.3, // corps et couvercle ; la bandoulière est simulée à part (src/scripts/strap.ts)
     name: 'Fermoir',
     kind: 'sac',
     kindLabel: 'Sac',
@@ -94,9 +94,9 @@ export const pieces: Piece[] = [
     // le premier coloris (lavande) est la couleur du cuir dans le GLB : pas de teinte à appliquer
     variants: catalog.fermoir.variants.map((v, i) => ({ name: v.name, hex: i === 0 ? null : v.swatch, swatch: v.swatch })),
     hotspots: [
-      { label: 'Couvercle', text: 'Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières.', position: [0.055, 0.223, 0.019] },
-      { label: 'Bandoulière', text: 'Une sangle de cuir nouée, que l’on règle à sa hauteur.', position: [0.117, 0.618, 0.0] },
-      { label: 'Tranche', text: 'Teintée, poncée puis lissée à l’os, en sept passes.', position: [0.0, 0.218, 0.077] },
+      { label: 'Couvercle', text: 'Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières.', position: [0.054, 0.223, 0.02] },
+      { label: 'Bandoulière', text: 'Une sangle de cuir nouée, que l’on règle à sa hauteur.', position: [0.182, 0.166, 0.009] },
+      { label: 'Tranche', text: 'Teintée, poncée puis lissée à l’os, en sept passes.', position: [0.0, 0.219, 0.076] },
     ],
     description: 'Sac en veau pleine fleur, corps ovale, couvercle ajusté et bandoulière nouée. Coloris pastel. Édition numérotée de huit, faite en France.',
     meta: 'Sac Fermoir : veau pleine fleur, couvercle ajusté, bandoulière nouée, en coloris pastel. Édition de huit, 600 €. Metal Nature × Brunette Paris.',

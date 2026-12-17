@@ -183,28 +183,10 @@ def strap_path(sign,x0,y0):
 for sign,x0,y0,nm in ((1,xe,ye,'d'),(-1,xs,ys,'g')):
     tabp=[(x0+sign*0.002,y0,z) for z in np.linspace(0.095,H+0.025,8)]
     ribbon('patte_bandouliere_'+nm,tabp,0.024,0.003,M['cuir'])
-# arche de la bandoulière : courbe lisse d'un côté à l'autre
-arch=[]
-for u in np.linspace(0,1,90):
-    a=math.pi*u
-    x=-(xe+0.006)*math.cos(a)*(1+0.10*math.sin(a))
-    z=H+0.02+(TOPZ-H-0.02-ST)*math.sin(a)**0.85
-    arch.append((x, ye, z))
-# départ vertical : raccord avec les pattes
-arch=[(xs-0.006,ys,0.12)]+[(xs-0.006,ys,z) for z in np.linspace(0.15,H,4)]+arch+[(xe+0.006,ye,z) for z in np.linspace(H,0.15,4)]+[(xe+0.006,ye,0.12)]
-# lissage
-arr=np.array(arch)
-from scipy.ndimage import gaussian_filter1d
-arr[1:-1]=gaussian_filter1d(arr,2,axis=0,mode='nearest')[1:-1]
-ribbon('bandouliere',arr,SW,ST,M['cuir'])
-# boucle métal + passant sur le brin gauche, orientés sur la sangle
-from mathutils import Matrix
-k=int(len(arr)*0.20); p=Vector(arr[k]); tg=Vector(arr[k+1]-arr[k-1]).normalized(); side=Vector((0,1,0)); nrm=tg.cross(side).normalized()
-R3=Matrix((tg,side,nrm)).transposed()
-bk=bpy.data.objects.new('boucle',None); bpy.context.collection.objects.link(bk); bk.matrix_world=Matrix.Translation(p)@R3.to_4x4()
-for nm,c,sz in (('b1',(0,0.0125,0),(0.004,0.0022,0.009)),('b2',(0,-0.0125,0),(0.004,0.0022,0.009)),('b3',(0,0,0.0045),(0.004,0.027,0.0022)),('b4',(0,0,-0.0045),(0.004,0.027,0.0022)),('ardillon',(0.008,0,0.0035),(0.016,0.0018,0.0012))):
-    box('boucle_'+nm,c,sz,M['metal'],parent=bk)
-o=box('passant',(0.03,0,0),(0.008,0.024,0.0075),M['cuir'],parent=bk)
+# bandoulière : simulée dans le navigateur (strap.ts). On exporte seulement ses deux points d'attache,
+# en haut des pattes cousues sur les côtés.
+for nm,x,y in (('attache_g',xs-0.006,ys),('attache_d',xe+0.006,ye)):
+    e=bpy.data.objects.new(nm,None); bpy.context.collection.objects.link(e); e.location=(x,y,H+0.022)
 bpy.context.view_layer.update()
 result={'objects':len(bpy.data.objects)}
 print(result)
@@ -219,10 +201,6 @@ def join(objs,name):
     objs[0].name=name; return objs[0]
 lid=bpy.data.objects['couvercle']
 # appliquer les parents non-couvercle (boucle) pour ne garder que la hiérarchie utile
-for o in list(bpy.data.objects):
-    if o.parent and o.parent.name=='boucle':
-        mw=o.matrix_world.copy(); o.parent=None; o.matrix_world=mw
-bpy.data.objects.remove(bpy.data.objects['boucle'])
 bpy.context.view_layer.update()
 for o in bpy.data.objects:
     if o.type=='MESH' and o.parent is None:

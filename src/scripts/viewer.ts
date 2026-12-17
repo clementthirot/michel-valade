@@ -1,3 +1,4 @@
+import { Strap } from './strap';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
@@ -191,9 +192,12 @@ export class Viewer {
     this.loader = new GLTFLoader(); this.loader.setDRACOLoader(draco);
     new ResizeObserver(() => this.resize()).observe(el); this.resize();
     new IntersectionObserver(([e]) => (this.visible = e.isIntersecting)).observe(el);
+    let last = performance.now();
     const loop = () => {
       requestAnimationFrame(loop);
+      const now = performance.now(); const dt = (now - last) / 1000; last = now;
       if (!this.visible) return;
+      this.strap?.update(dt);
       this.applyRig(); if (this.post) this.post.render(); else this.renderer.render(this.scene, this.camera); this.updateHotspots(); this.onFrame?.();
     };
     loop();
@@ -236,11 +240,11 @@ export class Viewer {
     return obj;
   }
 
-  /** Chaise : GLB modélisé d'après les photos (assets/models-source/chair-blender.py). Matières : `metal` (chromé), `cuir`, `patin`. */
+  /** Chaise : GLB Tripo, acier séparé du cuir (assets/models-source/tripo-separer-metal.py). Matières : `metal` (chromé), `cuir`. */
   async loadChair(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
     if (p.model) {
       try {
-        const obj = await this.loadNormalized(p.model, CHAIR_H, timeout, (o: any) => { const m = o.material; if (m.name === 'metal') { m.envMapIntensity = 2.6; m.roughness = 0.3; } else m.envMapIntensity = 0.9; });
+        const obj = await this.loadNormalized(p.model, CHAIR_H, timeout, (o: any) => { const m = o.material; if (m.name === 'metal') { m.envMapIntensity = 2.4; m.roughness = 0.14; } else m.envMapIntensity = 0.9; });
         const wrap = new THREE.Group(); wrap.add(obj); wrap.position.y = FLOOR; wrap.name = 'chair'; return wrap;
       } catch (e) { console.warn('GLB indisponible, rendu procédural', e); }
     }
@@ -270,6 +274,21 @@ export class Viewer {
   }
   bagLeather: { m: THREE.MeshStandardMaterial; base: THREE.Color }[] = [];
   bagLid?: THREE.Object3D;
+  /** Bandoulière souple (physique), accrochée aux nœuds `attache_g` / `attache_d` du sac. */
+  strap?: Strap;
+  /** Accroche la bandoulière au sac une fois celui-ci posé. `boxes` : obstacles (assise de la chaise). */
+  attachStrap(bag: THREE.Object3D, boxes: { min: THREE.Vector3; max: THREE.Vector3 }[] = []) {
+    const ag = bag.getObjectByName('attache_g'), ad = bag.getObjectByName('attache_d');
+    if (!ag || !ad || !this.bagLeather.length) return;
+    let metal: THREE.Material | undefined;
+    bag.traverse((o: any) => { if (o.isMesh && o.material.name === 'metal') metal = o.material; });
+    if (this.strap) { this.scene.remove(this.strap.mesh, this.strap.buckle); }
+    const st = new Strap(ag.parent!, ag, ad, this.bagLeather[0].m, metal ?? this.bagLeather[0].m);
+    st.floorY = FLOOR; st.boxes = boxes; st.reset();
+    this.scene.add(st.mesh, st.buckle); this.strap = st;
+    // sans animation (ou en capture figée) : la sangle est déjà posée
+    if (reduce || params.has('introAt') || params.has('poster')) st.settle(5); else st.settle(0.25);
+  }
   /** Coloris du sac : hex, ou null pour la couleur d'origine (lavande du modèle). */
   setBagTint(hex: string | null, duration = 0.8) {
     for (const { m, base } of this.bagLeather) {
@@ -289,6 +308,8 @@ export class Viewer {
     const tl = gsap.timeline();
     if (open) tl.to(r, { x: -109 * d2r, duration: 1.35, ease: 'power2.inOut' }).to(r, { x: -104 * d2r, duration: 0.6, ease: 'sine.out' });
     else tl.to(r, { x: -1.5 * d2r, duration: 1.0, ease: 'power2.in' }).to(r, { x: 0, duration: 0.28, ease: 'power1.out' });
+    // le claquement du couvercle fait bouger la sangle
+    tl.call(() => this.strap?.nudge(open ? 0.35 : 0.8), [], open ? 0.15 : 1.0);
     return tl;
   }
   makeBag(p: PieceSpec, scale: number) {
@@ -318,6 +339,8 @@ export class Viewer {
     const ready = Promise.all([this.loadChair(chairSpec), bagReady]).then(([chair, bag]) => {
       this.chair = chair; this.scene.add(chair);
       this.seatY = this.findSeat(chair); bag.position.y = this.seatY;
+      const cb = new THREE.Box3().setFromObject(chair);
+      this.attachStrap(bag, [{ min: new THREE.Vector3(cb.min.x, this.seatY - 0.06, cb.min.z), max: new THREE.Vector3(cb.max.x, this.seatY, cb.max.z) }]);
       return chair;
     });
     return { bagReady, ready };
@@ -328,7 +351,9 @@ export class Viewer {
     if (spec.kind === 'sac') { obj = await this.loadBag(spec); obj.position.y = FLOOR; obj.rotation.y = -0.35; this.shadow.scale.setScalar(0.5); }
     else { obj = await this.loadChair(spec); this.shadow.scale.setScalar(0.75); }
     obj.traverse((o: any) => { if (o.isMesh) o.material.clippingPlanes = [this.clip]; });
-    this.current = obj; this.scene.add(obj); return obj;
+    this.current = obj; this.scene.add(obj);
+    if (spec.kind === 'sac') this.attachStrap(obj);
+    return obj;
   }
   /** Révélation de bas en haut par plan de coupe (+ anneau laiton). */
   reveal(obj: THREE.Object3D, duration = 1.2) {
