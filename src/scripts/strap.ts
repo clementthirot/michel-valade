@@ -23,11 +23,6 @@ export class Strap {
   private inv = new THREE.Matrix4();
   private pos: Float32Array; private geo: THREE.BufferGeometry;
   private acc = 0;
-  private still = 0; private lastA = new THREE.Vector3(); private lastB = new THREE.Vector3();
-  /** Au repos : la sangle ne bouge plus tant que le sac ne bouge pas (plus de frémissement). */
-  asleep = false;
-  private awake = 0; // secondes simulées depuis le dernier réveil : au-delà de 4 s, on fige (reste une reptation imperceptible)
-  private snap: THREE.Vector3[] = Array.from({ length: N + 1 }, () => new THREE.Vector3());
   private touch = new Float32Array(N + 1);
 
   /**
@@ -85,28 +80,12 @@ export class Strap {
 
   /** Petite impulsion (le sac bouge, le couvercle claque). */
   nudge(strength = 0.6) {
-    this.asleep = false; this.still = 0; this.awake = 0;
     for (let i = 1; i < N; i++) { const k = Math.sin((Math.PI * i) / N) * strength * this.s * (1 / 120); this.q[i].x -= k * 0.6; this.q[i].z += k; }
   }
 
   update(dt: number) {
-    this.anchors();
-    const eps = 2e-5 * this.s;
-    if (this.a.distanceToSquared(this.lastA) > eps * eps || this.b.distanceToSquared(this.lastB) > eps * eps) { this.asleep = false; this.still = 0; this.awake = 0; }
-    this.lastA.copy(this.a); this.lastB.copy(this.b);
-    if (this.asleep) return;
     this.acc = Math.min(this.acc + dt, 1 / 20);
-    while (this.acc >= 1 / 120) {
-      this.sub(1 / 120); this.acc -= 1 / 120;
-      // toutes les demi-secondes : si plus aucun point ne s'est déplacé de plus de 3 mm, la sangle s'endort
-      if (++this.still >= 60) {
-        this.still = 0; let d = 0;
-        for (let i = 1; i < N; i++) d = Math.max(d, this.p[i].distanceToSquared(this.snap[i]));
-        this.awake += 0.5;
-        if (d < (0.003 * this.s) ** 2 || this.awake > 4) { this.asleep = true; for (let i = 0; i <= N; i++) this.q[i].copy(this.p[i]); break; }
-        for (let i = 0; i <= N; i++) this.snap[i].copy(this.p[i]);
-      }
-    }
+    while (this.acc >= 1 / 120) { this.sub(1 / 120); this.acc -= 1 / 120; }
     this.write();
   }
 
@@ -115,7 +94,7 @@ export class Strap {
     const g = GRAV * this.s * h * h;
     for (let i = 1; i < N; i++) {
       const p = this.p[i], q = this.q[i];
-      const vx = (p.x - q.x) * 0.95, vy = (p.y - q.y) * 0.95, vz = (p.z - q.z) * 0.95;
+      const vx = (p.x - q.x) * 0.985, vy = (p.y - q.y) * 0.985, vz = (p.z - q.z) * 0.985;
       q.copy(p); p.x += vx; p.y += vy + g; p.z += vz;
     }
     this.p[0].copy(this.a); this.p[N].copy(this.b);
@@ -131,7 +110,7 @@ export class Strap {
         p1.x -= dx * k * f1; p1.y -= dy * k * f1; p1.z -= dz * k * f1;
       }
       // raideur en flexion : le cuir épais ne se plie pas à angle vif (distance minimale entre points i et i+2, puis lissage)
-      const r2 = 1.97 * r; // cuir épais : presque aucun pli entre deux segments
+      const r2 = 1.94 * r;
       for (let i = 0; i < N - 1; i++) {
         const p0 = this.p[i], p2 = this.p[i + 2];
         const dx = p2.x - p0.x, dy = p2.y - p0.y, dz = p2.z - p0.z; const d = Math.hypot(dx, dy, dz) || 1e-6;
@@ -142,15 +121,9 @@ export class Strap {
       }
       for (let i = 1; i < N - 1; i++) {
         const a = this.p[i - 1], m = this.p[i], b = this.p[i + 1];
-        m.x += ((a.x + b.x) / 2 - m.x) * 0.2; m.y += ((a.y + b.y) / 2 - m.y) * 0.2; m.z += ((a.z + b.z) / 2 - m.z) * 0.2;
+        m.x += ((a.x + b.x) / 2 - m.x) * 0.14; m.y += ((a.y + b.y) / 2 - m.y) * 0.14; m.z += ((a.z + b.z) / 2 - m.z) * 0.14;
       }
       this.collide();
-    }
-    // frottement statique : un point posé qui ne glisse que d'un rien reste où il est (pas de reptation)
-    const st = 4e-4 * this.s;
-    for (let i = 1; i < N; i++) if (this.touch[i]) {
-      const p = this.p[i], q = this.q[i];
-      if (Math.hypot(p.x - q.x, p.z - q.z) < st) { p.x = q.x; p.z = q.z; }
     }
   }
 
@@ -161,14 +134,14 @@ export class Strap {
     for (let i = 1; i < N; i++) {
       const p = this.p[i];
       // sol (avec frottement : le point posé ne glisse presque plus)
-      if (p.y < this.floorY + half + 1e-4) { p.y = Math.max(p.y, this.floorY + half); const q = this.q[i]; q.x += (p.x - q.x) * 0.9; q.z += (p.z - q.z) * 0.9; this.touch[i] = 1; }
+      if (p.y < this.floorY + half + 1e-4) { p.y = Math.max(p.y, this.floorY + half); const q = this.q[i]; q.x += (p.x - q.x) * 0.35; q.z += (p.z - q.z) * 0.35; this.touch[i] = 1; }
       // boîtes (assise de la chaise)
       for (const bx of this.boxes) {
         if (p.x > bx.min.x && p.x < bx.max.x && p.z > bx.min.z && p.z < bx.max.z && p.y < bx.max.y + half && p.y > bx.min.y) {
           const dTop = bx.max.y + half - p.y;
           const dx0 = p.x - bx.min.x, dx1 = bx.max.x - p.x, dz0 = p.z - bx.min.z, dz1 = bx.max.z - p.z;
           const m = Math.min(dTop, dx0, dx1, dz0, dz1);
-          if (m === dTop) { p.y = bx.max.y + half; const q = this.q[i]; q.x += (p.x - q.x) * 0.9; q.z += (p.z - q.z) * 0.9; this.touch[i] = 1; }
+          if (m === dTop) { p.y = bx.max.y + half; const q = this.q[i]; q.x += (p.x - q.x) * 0.35; q.z += (p.z - q.z) * 0.35; this.touch[i] = 1; }
           else if (m === dx0) p.x = bx.min.x; else if (m === dx1) p.x = bx.max.x; else if (m === dz0) p.z = bx.min.z; else p.z = bx.max.z;
         }
       }
