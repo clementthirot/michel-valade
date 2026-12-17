@@ -50,6 +50,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
             ))}
           </div>
           {piece.kind === 'sac' && <button type="button" class="mono open-btn link-line" id="open-btn" aria-pressed="false">Ouvrir le sac</button>}
+          {piece.kind === 'sac' && <button type="button" class="mono open-btn link-line" id="under-btn" aria-pressed="false">Voir le dessous</button>}
         </div>
       )}
     </div>
@@ -209,8 +210,22 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       const open = openBtn.getAttribute('aria-pressed') !== 'true';
       openBtn.setAttribute('aria-pressed', String(open));
       openBtn.textContent = open ? 'Fermer le sac' : 'Ouvrir le sac';
+      if (open && underBtn?.getAttribute('aria-pressed') === 'true') setUnder(false);
       v.setBagOpen(open);
       if (open) v.to({ ...home, phi: 24, r: home.r * 1.08, ty: home.ty + 0.06 }); else v.to(home);
+    });
+    // le dessous : le sac se soulève et bascule vers nous (fond plat, cinq pieds de maintien en laiton)
+    const underBtn = document.getElementById('under-btn');
+    const setUnder = (under: boolean) => {
+      underBtn!.setAttribute('aria-pressed', String(under));
+      underBtn!.textContent = under ? 'Reposer le sac' : 'Voir le dessous';
+      v.setBagBottom(under);
+      if (under) v.to({ ...home, phi: 4, ty: home.ty + 0.3 }); else v.to(home);
+    };
+    underBtn?.addEventListener('click', () => {
+      const under = underBtn.getAttribute('aria-pressed') !== 'true';
+      if (under && openBtn?.getAttribute('aria-pressed') === 'true') { openBtn.setAttribute('aria-pressed', 'false'); openBtn.textContent = 'Ouvrir le sac'; v.setBagOpen(false); }
+      setUnder(under);
     });
 
     // F3 : points d'intérêt, chapitres et boutons

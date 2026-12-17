@@ -78,7 +78,7 @@ export const pieces: Piece[] = [
     photo: 'sac-anse-nouee',
     gallery: ['sac-anse-nouee', 'sac-ouvert', 'sac-face', 'sac-detail-grain', 'sac-ouvert-cote', 'sac-profil', 'sac-detail-doublure', 'sac-fond', 'sac-porte-face'],
     model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 370 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
-    height: 22.3, // corps et couvercle ; la bandoulière est simulée à part (src/scripts/strap.ts)
+    height: 22.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/strap.ts)
     name: 'Fermoir',
     kind: 'sac',
     kindLabel: 'Sac',

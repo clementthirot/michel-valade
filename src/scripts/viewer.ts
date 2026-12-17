@@ -252,7 +252,7 @@ export class Viewer {
   }
   /**
    * Sac : GLB modélisé d'après les photos (assets/models-source/bag-blender.py). Matières nommées :
-   * `cuir` (teintable), `tranche`, `doublure`, `metal`. Le couvercle est le nœud `couvercle`, pivot sur la charnière.
+   * `cuir` (grain photo + teinte), `tranche`, `doublure`, `metal`, `laiton` (pieds). Le couvercle est le nœud `couvercle`, pivot sur la charnière.
    * Repli : sac procédural.
    */
   async loadBag(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
@@ -261,7 +261,7 @@ export class Viewer {
         const leather: THREE.MeshStandardMaterial[] = [];
         const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => {
           const m = o.material as THREE.MeshStandardMaterial;
-          m.envMapIntensity = m.name === 'metal' ? 1.6 : 0.8;
+          m.envMapIntensity = m.name === 'metal' || m.name === 'laiton' ? 1.6 : 0.8;
           if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(0.6); }
         });
         this.bagLeather = leather.map((m) => ({ m, base: m.color.clone() }));
@@ -310,6 +310,18 @@ export class Viewer {
     else tl.to(r, { x: -1.5 * d2r, duration: 1.0, ease: 'power2.in' }).to(r, { x: 0, duration: 0.28, ease: 'power1.out' });
     // le claquement du couvercle fait bouger la sangle
     tl.call(() => this.strap?.nudge(open ? 0.35 : 0.8), [], open ? 0.15 : 1.0);
+    return tl;
+  }
+  private bagRestY?: number;
+  /** Montre le dessous du sac : il se soulève et bascule vers la caméra (fond, pieds de maintien), puis se repose. */
+  setBagBottom(show: boolean) {
+    const b = this.current?.name === 'bag' ? this.current : this.bag; if (!b) return gsap.timeline();
+    const d2r = Math.PI / 180; this.bagRestY ??= b.position.y; const y0 = this.bagRestY;
+    gsap.killTweensOf([b.position, b.rotation]);
+    const tl = gsap.timeline();
+    if (show) tl.to(b.position, { y: y0 + 0.34, duration: 1.1, ease: 'power2.inOut' }, 0).to(b.rotation, { x: -105 * d2r, duration: 1.3, ease: 'power2.inOut' }, 0.15);
+    else tl.to(b.rotation, { x: 0, duration: 1.1, ease: 'power2.inOut' }, 0).to(b.position, { y: y0, duration: 1.0, ease: 'power2.inOut' }, 0.25);
+    if (reduce) tl.progress(1);
     return tl;
   }
   makeBag(p: PieceSpec, scale: number) {

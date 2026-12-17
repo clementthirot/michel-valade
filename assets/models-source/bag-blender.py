@@ -24,10 +24,16 @@ def outline(off=0.0, n=N):
 def arclen(P):
     s=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(np.vstack([P,P[:1]]),axis=0),axis=1))])
     return s
-def mat(name,col,rough=0.5,metal=0.0,normal=None,img=None,uvscale=1):
+def mat(name,col,rough=0.5,metal=0.0,normal=None,img=None,uvscale=1,tint=False):
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value=(*col,1); b.inputs['Roughness'].default_value=rough; b.inputs['Metallic'].default_value=metal
-    if img:
+    if img and tint:
+        # texture neutre x couleur : exportée en baseColorTexture + baseColorFactor (coloris teintable dans le site)
+        t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(TEX+img)
+        mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1.0
+        mx.inputs[7].default_value=(*col,1)
+        nt.links.new(t.outputs['Color'],mx.inputs[6]); nt.links.new(mx.outputs[2],b.inputs['Base Color'])
+    elif img:
         t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(TEX+img); nt.links.new(t.outputs['Color'],b.inputs['Base Color'])
     if normal:
         t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(TEX+normal); t.image.colorspace_settings.name='Non-Color'
@@ -38,10 +44,11 @@ def srgb(h):
     h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     return tuple(((v+0.055)/1.055)**2.4 if v>0.04045 else v/12.92 for v in c)
 M={
- 'cuir': mat('cuir',srgb('#b7aee0'),0.55,normal='cuir_n.png'),
+ 'cuir': mat('cuir',srgb('#b7aee0'),0.55,normal='cuir_n.png',img='cuir_albedo.png',tint=True),
  'tranche': mat('tranche',srgb('#3a3546'),0.38),
- 'doublure': mat('doublure',(1,1,1),0.8,img='doublure.png'),
+ 'doublure': mat('doublure',(0.6,0.56,0.56),0.8,img='doublure.png',tint=True),  # assombrie : dans le sac, la doublure est à l'ombre (photos)
  'metal': mat('metal',srgb('#d8d6d2'),0.22,1.0),
+ 'laiton': mat('laiton',srgb('#b98a5e'),0.3,1.0),
 }
 def mesh(name,verts,faces,uvs,material,smooth=True,parent=None):
     me=bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in verts],[],faces); me.update()
@@ -71,7 +78,7 @@ def cap(P,z,flip,uvs_scale,inset_rows=None):
 
 TILE=0.07   # une tuile de grain = 7 cm
 # ---------- corps : fond arrondi + paroi extérieure
-R=0.014
+R=0.0045
 P0=outline(); s=arclen(P0); per=s[-1]
 rows=[];uvr=[]
 prof=[(R*(1-math.cos(a)), R*(1-math.sin(a))) for a in np.linspace(0,math.pi/2,9)]  # (inset, z) du bas vers le côté
@@ -95,13 +102,25 @@ F=[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]
 UV=[(0,0)]*len(V)
 mesh('tranche_corps',V,F,UV,M['tranche'],smooth=False)
 # ---------- doublure (paroi intérieure + fond)
-rows=[];uvr=[]; s2=arclen(Pi); LT=0.085
-for z in np.linspace(H,0.008,10):
+rows=[];uvr=[]; s2=arclen(Pi); LT=0.05
+BAND=0.026
+for z in np.linspace(H-BAND,0.008,10):
     rows.append(np.c_[Pi,np.full(n,z)]); uvr.append(np.c_[s2[:-1]/LT,np.full(n,(H-z)/LT)])
 V,UV,F=ring_strip(rows,uvr)
 cv,cuv,cf=cap(Pi,0.008,False,LT)
 off=len(V); V+=cv; UV+=cuv; F+=[tuple(i+off for i in f) for f in cf]
 mesh('doublure',V,[f[::-1] for f in F],UV,M['doublure'])
+# bande de cuir à l'intérieur, en haut de la paroi (comme sur les photos sac ouvert)
+rows=[np.c_[Pi,np.full(n,z)] for z in np.linspace(H,H-BAND-0.001,4)]
+uvr=[np.c_[s2[:-1]/TILE,np.full(n,(H-z)/TILE)] for z in np.linspace(H,H-BAND-0.001,4)]
+V,UV,F=ring_strip(rows,uvr)
+mesh('bande_interieure',V,[f[::-1] for f in F],UV,M['cuir'])
+# jonc du fond : petit bourrelet sombre sur l'arête du bas
+Pw=outline(0.0006); rows=[];
+for a in np.linspace(-math.pi/2,math.pi/2,7):
+    Pa=outline(0.0006+0.0016*math.cos(a)); rows.append(np.c_[Pa,np.full(len(Pa),R*0.6+0.0018*math.sin(a))])
+V,UV,F=ring_strip(rows,[np.zeros((len(Pw),2))]*len(rows))
+mesh('jonc_fond',V,F,UV,M['tranche'])
 # ---------- couvercle (pivot sur la charnière, au dos)
 LH=0.0065
 Pl=outline(0.0012)
@@ -144,8 +163,14 @@ def cyl(name,x,y,z,r,h,m,seg=24,parent=None,rot=None):
     for p in me.polygons: p.use_smooth=True
     if parent: ob.parent=parent
     return ob
-for i,(x,y) in enumerate([(-0.105,0.03),(-0.105,-0.035),(0,0.045),(0.105,0.03),(0.105,-0.035)]):
-    cyl(f'pied_{i}',x,y,-0.0015,0.0065,0.003,M['metal'])
+# pieds de maintien : 5 plots en laiton (2 par lobe, 1 au centre), ~12 mm de diamètre, 7 mm de haut
+FOOT=0.007
+for i,(x,y) in enumerate([(-0.108,0.03),(-0.108,-0.032),(0.0,0.03),(0.108,0.03),(0.108,-0.032)]):
+    cyl(f'pied_{i}',x,y,-FOOT/2,0.006,FOOT,M['laiton'],seg=32)
+    # tête légèrement bombée
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=8,radius=0.0056,location=(x,y,-FOOT))
+    sp=bpy.context.active_object; sp.scale=(1,1,0.22); sp.name=f'pied_tete_{i}'; sp.data.materials.append(M['laiton'])
+    for p in sp.data.polygons: p.use_smooth=True
 def box(name,c,size,m,parent=None):
     bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); me=bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob); ob.data.materials.append(m)
@@ -207,6 +232,6 @@ for o in bpy.data.objects:
         o.data.transform(o.matrix_basis); o.matrix_basis.identity()
 for o in lid.children:
     o.data.transform(o.matrix_basis); o.matrix_basis.identity()
-for mname in ('cuir','tranche','doublure','metal'):
+for mname in ('cuir','tranche','doublure','metal','laiton'):
     join([o for o in bpy.data.objects if o.parent is None and o.type=='MESH' and o.data.materials[0].name==mname],'sac_'+mname)
     join([o for o in lid.children if o.data.materials[0].name==mname],'couvercle_'+mname)
