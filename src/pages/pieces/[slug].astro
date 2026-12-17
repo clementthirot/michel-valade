@@ -99,7 +99,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   <!-- F4b · Matière et structure -->
   <section class="f-mat" data-curtain data-leather-host>
-    <canvas class="f-mat-canvas" data-leather={leatherHex} data-scale={piece.kind === 'sac' ? '5' : '7'} data-stitch={piece.kind === 'sac' ? '1' : undefined} aria-hidden="true"></canvas>
+    <canvas class="f-mat-canvas" data-leather={leatherHex} data-stitch={piece.kind === 'sac' ? '1' : undefined} aria-hidden="true"></canvas>
     <div class={`wrap f-mat-body ${piece.variants ? 'is-light' : ''}`}>
       <p class="eyebrow">Matière</p>
       <h2 class="display f-mat-title" data-chars>{piece.kind === 'sac' ? 'Veau pleine fleur.' : 'Sangles tressées.'}</h2>

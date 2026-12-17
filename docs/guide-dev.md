@@ -87,7 +87,7 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 | `data-curtain` | la section monte par-dessus la précédente | `fx.ts` |
 | `svg[data-blueprint]` | plan d'architecte qui se dessine | `fx.ts` |
 | `data-glass` | image vue à travers le verre cannelé, en arche | `fx.ts` |
-| `canvas[data-leather="#hex"]` (+ `data-scale`, `data-stitch`, hôte `data-leather-host`) | cuir procédural temps réel | `fx.ts` |
+| `canvas[data-leather="#hex"]` (+ `data-tile`, `data-bump`, `data-sheen`, `data-flat`, `data-emboss`, `data-stitch`, `data-light-x/y`, hôte `data-leather-host`) | cuir photographié éclairé à la souris (carte de relief `public/textures/`, générée par `tools/textures/relief.py`) ; tactile : la lumière glisse au scroll ; mouvement réduit : image fixe | `fx.ts` |
 
 - Changer la teinte d'un cuir depuis une page : `leatherOf(canvas)?.setColor(hex)` (import depuis `scripts/fx`). `window.__leather` n'existe que pour l'inspection.
 - Un nouvel effet ajouté à `fx.ts` doit : couper son rendu hors écran (`IntersectionObserver`) et quand l'onglet est caché, plafonner sa résolution (`devicePixelRatio` ≤ 1,5–2), avoir un état fixe en mouvement réduit, et ne rien casser si WebGL est absent (`makeGl` renvoie `null`).

@@ -1,4 +1,4 @@
-// Effets « creative coding » v4 : voile de bruit fractal, cuir procédural, reveals de texte,
+// Effets « creative coding » v4 : voile de bruit fractal, cuir éclairé à la souris, reveals de texte,
 // transitions de sections et plans d'architecte. WebGL brut (pas de three.js) pour rester léger.
 // Règles de perf : résolution plafonnée, rendu coupé hors écran / onglet caché,
 // une seule image fixe en prefers-reduced-motion.
@@ -6,6 +6,7 @@ import { gsap, SplitText } from './gsap';
 import { reduce, coarse, fontsReady } from './env';
 import { hexToRgb } from '../lib/color';
 import { GLASS_GLSL } from './glass-glsl';
+import { u } from '../lib/url';
 
 /* ---------- mini moteur WebGL ---------- */
 const VERT = `attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
@@ -87,83 +88,125 @@ export function initVeil() {
   start();
 }
 
-/* ---------- 2 · Cuir procédural : grain cellulaire, relief, reflet doux qui suit le pointeur ---------- */
+/* ---------- 2 · Cuir : grain photographié (carte de relief), lumière qui suit le pointeur ---------- */
+// La texture vient des photos de Clément (tools/textures/relief.py) : R,G = normale, B = détail de teinte.
+// Le drapé (grandes ondulations) et les marquages à chaud (arches) sont calculés dans le shader.
 const LEATHER = NOISE + `
-varying vec2 vUv; uniform vec2 uRes, uLight; uniform vec3 uColor; uniform float uTime, uScale, uSheen, uStitch, uSweep;
-// Voronoi : distance aux deux cellules les plus proches -> plis du grain pleine fleur
-vec2 vor(vec2 p){ vec2 i = floor(p), f = fract(p); float d1 = 8., d2 = 8.;
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){ vec2 g = vec2(x, y); vec2 o = h22(i + g); vec2 r = g + o - f; float d = dot(r, r);
-    if (d < d1){ d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
-  return vec2(sqrt(d1), sqrt(d2)); }
-// grain fin : plis cellulaires minuscules, à peine en relief (pleine fleur, pas croco)
-float grain(vec2 p){
-  vec2 w = p + .25 * vec2(vnoise(p * .5), vnoise(p * .5 + 7.1));
-  vec2 v = vor(w); float crease = smoothstep(0., .3, v.y - v.x);
-  return crease + vnoise(p * 3.1) * .35;
-}
-// drapé : grandes ondulations douces de la peau
+varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uRes, uLight; uniform vec3 uColor;
+uniform float uTile, uBump, uSheen, uStitch, uSweep, uEmboss, uDrape;
 float drape(vec2 p){ vec2 q = p + .6 * vec2(fbm(p * .5), fbm(p * .5 + 3.7)); return fbm(q * .7) + .35 * sin(q.x * 1.3 + q.y * .6); }
+// arche (motif du site) : fût droit + demi-cercle, distance signée en pixels
+float archSd(vec2 q, float r){ return q.y > 0. ? length(q) - r : max(abs(q.x) - r, -q.y - 4000.); }
+// marquage à chaud : une arche creusée (sillon), une arche « à blanc » légèrement bombée
+vec2 emboss(vec2 px){
+  float H = uRes.y, W = uRes.x; bool narrow = W < H * 1.1;
+  float r = H * (narrow ? .26 : .3);
+  vec2 c1 = vec2(W * (narrow ? .5 : .56), H * .38), c2 = vec2(W * .8, H * .38);
+  float d1 = archSd(px - c1, r), d2 = archSd(px - c2, r);
+  float w = H * .012;
+  float groove = exp(-pow(d1 / w, 2.)) + .55 * exp(-pow((d1 + w * 3.2) / (w * .7), 2.));
+  float plate = narrow ? 0. : smoothstep(w * 1.2, -w * 1.2, d2) * .55;
+  return vec2(plate - groove, groove);
+}
 void main(){
-  vec2 asp = vec2(uRes.x / uRes.y, 1.);
-  vec2 p = vUv * asp * 2.2;
-  vec2 gp = vUv * asp * uScale * 15.;
-  float E = .03, e = .015;
-  vec2 dM = vec2(drape(p + vec2(E, 0.)) - drape(p - vec2(E, 0.)), drape(p + vec2(0., E)) - drape(p - vec2(0., E))) / (2. * E);
-  float g0 = grain(gp);
-  vec2 dG = vec2(grain(gp + vec2(e, 0.)) - grain(gp - vec2(e, 0.)), grain(gp + vec2(0., e)) - grain(gp - vec2(0., e))) / (2. * e);
-  vec3 n = normalize(vec3(-dM * .32 - dG * .0035, 1.));
-  float h = drape(p) * .5 + g0 * .08;
-  vec3 L = normalize(vec3((uLight - vUv) * asp * 1.4, .9));
-  vec3 V = vec3(0., 0., 1.); vec3 H = normalize(L + V);
-  float diff = clamp(dot(n, L), 0., 1.);
-  float spec = pow(clamp(dot(n, H), 0., 1.), 10.) * .14 * (1.1 - dot(uColor, vec3(.33)));               // satiné, jamais brillant
-  float fres = pow(1. - clamp(dot(n, V), 0., 1.), 3.);
-  // balayage de lumière lié au scroll
-  float sweep = exp(-pow((vUv.x + vUv.y * .4 - uSweep) * 3.2, 2.)) * .35;
-  vec3 base = uColor * (.78 + .22 * h) * (1. - (1. - g0) * .035);
-  vec3 col = base * (.45 + .65 * diff) + vec3(1., .96, .9) * (spec + sweep * spec * 4.) + uColor * fres * uSheen;
-  col += sweep * .06;
+  vec2 px = vUv * uRes; vec2 asp = vec2(uRes.x / uRes.y, 1.);
+  vec3 t = texture2D(tMap, px / uTile).rgb;
+  vec2 nm = t.xy * 2. - 1.;
+  // drapé : gradient du bruit fractal (amplitude réglable, nulle pour un panneau tendu)
+  vec2 dM = vec2(0.);
+  if (uDrape > 0.){ vec2 p = vUv * asp * 2.2; float E = .03;
+    dM = vec2(drape(p + vec2(E, 0.)) - drape(p - vec2(E, 0.)), drape(p + vec2(0., E)) - drape(p - vec2(0., E))) / (2. * E) * uDrape; }
+  vec2 dE = vec2(0.); float pressed = 0.;
+  if (uEmboss > .5){ float e = uRes.y * .003; vec2 m = emboss(px); pressed = m.y;
+    dE = vec2(emboss(px + vec2(e, 0.)).x - emboss(px - vec2(e, 0.)).x, emboss(px + vec2(0., e)).x - emboss(px - vec2(0., e)).x) / (2. * e) * uRes.y * .018; }
+  // le cuir pressé au fer est plus lisse : le grain s'efface au fond du sillon
+  vec3 n = normalize(vec3(nm * uBump * (1. - pressed * .7) - dM * .16 - dE, 1.));
+  // lumière ponctuelle au-dessus du cuir, à la position du pointeur
+  vec3 Lp = vec3(uLight * uRes, uRes.y * .55); vec3 Lv = Lp - vec3(px, 0.);
+  float dist = length(Lv.xy) / uRes.y; vec3 L = normalize(Lv);
+  float att = 1. / (1. + dist * dist * 1.6);
+  vec3 H = normalize(L + vec3(0., 0., 1.));
+  float diff = max(dot(n, L), 0.);
+  float spec = pow(max(dot(n, H), 0.), 36.) * uSheen;                       // satiné, jamais brillant
+  float sweep = exp(-pow((vUv.x + vUv.y * .4 - uSweep) * 3.2, 2.)) * .25;  // balayage lié au scroll
+  vec3 base = pow(uColor, vec3(2.2)) * (1. + (t.b - .5) * .9) * (1. - pressed * .12);
+  vec3 lin = base * (.5 + .72 * diff * att - .12 * (1. - att)) + mix(vec3(1., .97, .92), base * 2., .35) * spec * (att * att + sweep);
+  vec3 col = pow(lin, vec3(1. / 2.2));
   // couture sellier optionnelle (points obliques en bas)
   if (uStitch > .5){ float y = vUv.y - .14; float line = smoothstep(.006, .0, abs(y));
     float dash = step(.45, fract((vUv.x * asp.x) * 26. + y * 40.)); col = mix(col, uColor * 1.25 + .08, line * dash * .9);
     col *= 1. - smoothstep(.02, .0, abs(y - .012)) * .12; }
-  float vig = smoothstep(1.25, .25, length((vUv - .5) * vec2(1.2, 1.)));
-  gl_FragColor = vec4(col * (.75 + .25 * vig), 1.);
+  float vig = smoothstep(1.3, .3, length((vUv - .5) * vec2(1.2, 1.)));
+  gl_FragColor = vec4(col * (.84 + .16 * vig), 1.);
 }`;
 
+/** Cartes de relief : une image par matière, chargée une fois et partagée. Petite version sur mobile. */
+const RELIEF: Record<string, string> = { 'pleine-fleur': 'grain-pleine-fleur' };
+const reliefImg = new Map<string, Promise<HTMLImageElement>>();
+function loadRelief(name: string) {
+  const file = `${RELIEF[name] || RELIEF['pleine-fleur']}-${coarse || innerWidth < 900 ? 512 : 1024}.webp`;
+  if (!reliefImg.has(file)) reliefImg.set(file, new Promise((ok, ko) => {
+    const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = ko; im.src = u(`/textures/${file}`); }));
+  return reliefImg.get(file)!;
+}
+
 export type LeatherHandle = { setColor: (hex: string, d?: number) => void; el: HTMLCanvasElement };
+/**
+ * Cuir éclairé à la souris. Markup : `<canvas data-leather="#hex">` dans un hôte `[data-leather-host]`.
+ * Options : data-tile (taille de la tuile en px CSS, 360 par défaut), data-emboss (arches marquées à chaud),
+ * data-flat (pas de drapé : panneau tendu), data-stitch (couture), data-relief (nom de la matière).
+ * Souris : la lumière suit le pointeur. Tactile : elle glisse avec le scroll (et suit le doigt au toucher).
+ * Mouvement réduit : une seule image, lumière fixe.
+ */
 export function leather(canvas: HTMLCanvasElement): LeatherHandle | null {
   const g = makeGl(canvas, LEATHER, { alpha: false }); if (!g) return null;
   const { gl, loc } = g;
-  const col = { v: hexToRgb(canvas.dataset.leather || '#8b5a36') };
-  const light = { x: 0.7, y: 0.75, tx: 0.7, ty: 0.75 };
-  const sweep = { v: -0.6 };
-  const scale = Number(canvas.dataset.scale || 7);
-  let visible = false, raf = 0, dirty = true;
+  const ds = canvas.dataset;
+  const col = { v: hexToRgb(ds.leather || '#8b5a36') };
+  const rest = { x: Number(ds.lightX ?? 0.3), y: Number(ds.lightY ?? 0.72) };
+  const light = { x: rest.x, y: rest.y, tx: rest.x, ty: rest.y };
+  const sweep = { v: reduce ? 0.7 : -0.6 };
+  const tile = Number(ds.tile || 360);
+  let visible = false, ready = false, raf = 0, dirty = true;
+  const tex = gl.createTexture();
+  loadRelief(ds.relief || 'pleine-fleur').then((im) => {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.uniform1i(loc('tMap'), 0); ready = true; canvas.classList.add('is-ready'); kick();
+  }).catch(() => {});
   const draw = () => {
-    const [w, h] = fit(canvas, gl, Math.min(devicePixelRatio, coarse ? 1.25 : 1.5));
-    light.x += (light.tx - light.x) * 0.06; light.y += (light.ty - light.y) * 0.06;
+    const k = Math.min(devicePixelRatio, coarse ? 1.25 : 1.5);
+    const [w, h] = fit(canvas, gl, k);
+    light.x += (light.tx - light.x) * 0.08; light.y += (light.ty - light.y) * 0.08;
     gl.uniform2f(loc('uRes'), w, h); gl.uniform2f(loc('uLight'), light.x, light.y);
-    gl.uniform3fv(loc('uColor'), col.v); gl.uniform1f(loc('uScale'), scale);
-    gl.uniform1f(loc('uSheen'), 0.35); gl.uniform1f(loc('uStitch'), canvas.dataset.stitch ? 1 : 0);
-    gl.uniform1f(loc('uSweep'), sweep.v); gl.uniform1f(loc('uTime'), performance.now() / 1000);
+    gl.uniform3fv(loc('uColor'), col.v); gl.uniform1f(loc('uTile'), tile * k);
+    gl.uniform1f(loc('uSheen'), Number(ds.sheen ?? 0.16)); gl.uniform1f(loc('uBump'), Number(ds.bump ?? 0.75)); gl.uniform1f(loc('uStitch'), ds.stitch ? 1 : 0);
+    gl.uniform1f(loc('uEmboss'), ds.emboss !== undefined ? 1 : 0); gl.uniform1f(loc('uDrape'), ds.flat !== undefined ? 0 : 1);
+    gl.uniform1f(loc('uSweep'), sweep.v);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const loop = () => {
-    raf = 0; if (!visible) return;
+    raf = 0; if (!visible || !ready) return;
     const moving = Math.abs(light.tx - light.x) + Math.abs(light.ty - light.y) > 0.001;
     if (moving || dirty) { draw(); dirty = false; }
-    raf = requestAnimationFrame(loop);
+    if (moving) raf = requestAnimationFrame(loop);
   };
-  const kick = () => { dirty = true; if (!raf && visible) raf = requestAnimationFrame(loop); };
+  function kick() { dirty = true; if (!raf && visible) raf = requestAnimationFrame(loop); }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }, { rootMargin: '100px' }).observe(canvas);
   new ResizeObserver(kick).observe(canvas);
   const host = (canvas.closest('[data-leather-host]') as HTMLElement) || canvas;
   if (!reduce) {
-    host.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); light.tx = (e.clientX - r.left) / r.width; light.ty = 1 - (e.clientY - r.top) / r.height; kick(); });
-    host.addEventListener('pointerleave', () => { light.tx = 0.7; light.ty = 0.75; kick(); });
-    gsap.fromTo(sweep, { v: -0.6 }, { v: 1.9, ease: 'none', onUpdate: kick, scrollTrigger: { trigger: canvas, start: 'top bottom', end: 'bottom top', scrub: true } });
-  } else sweep.v = 0.7;
+    const follow = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); light.tx = (e.clientX - r.left) / r.width; light.ty = 1 - (e.clientY - r.top) / r.height; kick(); };
+    host.addEventListener('pointermove', follow);
+    host.addEventListener('pointerdown', follow);
+    if (!coarse) host.addEventListener('pointerleave', () => { light.tx = rest.x; light.ty = rest.y; kick(); });
+    // la lumière balaie le cuir au scroll ; sur écran tactile, c'est elle qui fait vivre le relief
+    gsap.fromTo(sweep, { v: -0.6 }, { v: 1.9, ease: 'none', scrollTrigger: { trigger: canvas, start: 'top bottom', end: 'bottom top', scrub: true,
+      onUpdate: (st) => { if (coarse) { light.tx = 0.15 + 0.7 * st.progress; light.ty = 0.85 - 0.35 * st.progress; } kick(); } } });
+  }
   return {
     el: canvas,
     setColor: (hex, d = 0.9) => { const to = hexToRgb(hex); if (reduce) { col.v = to; kick(); return; }

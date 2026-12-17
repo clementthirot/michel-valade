@@ -3,7 +3,9 @@ import { u, contactHref } from '../lib/url';
 interface Props { cta?: boolean }
 const { cta = true } = Astro.props;
 ---
-<footer class="ftr wrap">
+<footer class="ftr" data-leather-host>
+  <canvas class="ftr-cuir" data-leather="#d6d1c9" data-emboss data-flat data-tile="250" data-bump="0.5" data-light-x="0.22" data-light-y="0.62" aria-hidden="true"></canvas>
+  <div class="ftr-in wrap">
   {cta && (
     <div>
       <p class="serif big">Les pièces se découvrent à l’atelier.</p>
@@ -15,11 +17,17 @@ const { cta = true } = Astro.props;
   </div>
   <a class="mono pro" href={contactHref('devis')}>Entreprises et séries sur mesure → demander un devis</a>
   <p class="eyebrow">Metal Nature × Brunette Paris · Fait en France · © 2026</p>
+  </div>
 </footer>
 <style>
-  .ftr { border-top: 1px solid var(--line); padding-block: 96px 40px; display: grid; gap: 48px; }
+  /* Pied de page en cuir tendu, marqué à chaud de deux arches ; la lumière suit le pointeur (fx.ts, leather). */
+  .ftr { position: relative; overflow: hidden; border-top: 1px solid var(--line); background: #d6d1c9; min-height: min(560px, 80svh); display: grid; }
+  .ftr-cuir { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--ease); }
+  .ftr-cuir.is-ready { opacity: 1; }
+  .ftr-in { position: relative; z-index: 1; padding-block: 96px 40px; display: grid; gap: 48px; align-content: space-between; color: #1d1a16; --bone-dim: rgba(29,26,22,.66); }
   .big { font-size: clamp(32px, 5vw, 64px); margin: 0 0 24px; line-height: 1.05; }
   .cols { display: flex; flex-wrap: wrap; gap: 32px; font-size: 13px; color: var(--bone-dim); }
   .cols a:hover, .pro:hover { color: var(--bone); }
-  .pro { color: var(--laiton); justify-self: start; }
+  .pro { color: #6e5326; justify-self: start; }
+  .ftr-in .eyebrow { color: rgba(29,26,22,.62); }
 </style>
