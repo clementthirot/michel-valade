@@ -228,6 +228,26 @@ export function chars(el: HTMLElement) {
   });
 }
 
+/**
+ * Apparition en flou + translation combinées. `data-blur` sur un texte : ligne par ligne ;
+ * `data-blur="el"` : l'élément entier (carte, image, bouton). `data-blur-delay` en secondes.
+ */
+export function blurIn(el: HTMLElement) {
+  if (reduce) return;
+  const delay = Number(el.dataset.blurDelay ?? 0);
+  const st = { trigger: el, start: 'top 88%', once: true };
+  if (el.dataset.blur === 'el') {
+    gsap.from(el, { opacity: 0, filter: 'blur(16px)', y: 40, duration: 1.4, delay, ease: 'expo.out', scrollTrigger: st, clearProps: 'filter' });
+    return;
+  }
+  el.style.visibility = 'hidden';
+  fontsReady.then(() => {
+    const s = SplitText.create(el, { type: 'lines', aria: 'auto', linesClass: 'fx-bl' });
+    el.style.visibility = '';
+    gsap.from(s.lines, { opacity: 0, filter: 'blur(12px)', yPercent: 60, duration: 1.3, delay, ease: 'expo.out', stagger: 0.09, scrollTrigger: st, clearProps: 'filter' });
+  });
+}
+
 /** Paragraphe qui se « remplit » mot à mot avec le scroll (lecture guidée). */
 export function wordsScrub(el: HTMLElement) {
   if (reduce) return;
@@ -326,6 +346,7 @@ export function initFx(root: ParentNode = document) {
   initVeil();
   root.querySelectorAll<HTMLElement>('[data-chars]').forEach(chars);
   root.querySelectorAll<HTMLElement>('[data-words]').forEach(wordsScrub);
+  root.querySelectorAll<HTMLElement>('[data-blur]').forEach(blurIn);
   root.querySelectorAll<HTMLElement>('[data-arch]').forEach(arch);
   root.querySelectorAll<HTMLElement>('[data-curtain]').forEach(curtain);
   root.querySelectorAll<SVGSVGElement>('svg[data-blueprint]').forEach(blueprint);

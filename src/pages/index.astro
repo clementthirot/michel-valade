@@ -1,9 +1,15 @@
 ---
-import { u, contactHref } from '../lib/url';
+// Accueil v7 (maquette de Clément, 2026-12-17) :
+// 1. hook : un cadre au centre, la chaise 3D dedans, le titre par-dessus ; au scroll le cadre grandit jusqu'aux bords
+//    de l'écran et la caméra tourne autour de la chaise ;
+// 2. deux cartes : la chaise, le sac ;
+// 3. texture du cuir (éclairée au pointeur) ;
+// 4. les artisans, deux images en arche ;
+// 5. pied de page.
+// Les textes apparaissent en flou + translation (fx.ts : data-chars, data-blur).
+import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
-import Blueprint from '../components/Blueprint.astro';
-import Band from '../components/Band.astro';
 import { SITE_NAME, COLLECTION } from '../data/site';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
@@ -16,496 +22,270 @@ const jsonld = {
     { '@type': 'WebSite', name: SITE_NAME, inLanguage: 'fr-FR' },
   ],
 };
-// visite au scroll : 3 points par pièce ; sur mobile, 4 arrêts (index globaux, alignés sur `plan` du script :
-// chaise Soudure + Numéro gravé, sac Bandoulière + Tranche)
-const MOBILE_STOPS = [0, 2, 4, 5];
-const tour = duo.flatMap((p) => p.hotspots.map((h, i) => ({ piece: p, h, i }))).map((t, k) => ({ ...t, mobile: MOBILE_STOPS.includes(k) }));
-const home = { aplomb: { spec: spec(aplomb), hotspots: aplomb.hotspots }, fermoir: { spec: spec(fermoir), hotspots: fermoir.hotspots } };
-const rows: [string, (p: typeof aplomb) => string][] = [
-  ['Matières', (p) => p.materials.join(' · ')],
-  ['Dimensions', (p) => p.dimensions ?? '—'],
-  ['Poids', (p) => p.weight ?? '—'],
-  ['Édition', (p) => `${p.serie.total} exemplaires numérotés`],
-  ['Statut', (p) => statusLabel[p.status]],
-  ['Délai', (p) => p.delay ?? '—'],
-  ['Prix', (p) => priceLabel(p)],
-];
-const bandText = ['Aplomb', 'Acier poli', 'Fermoir', 'Cuir pleine fleur'];
+const home = { aplomb: spec(aplomb) };
+const cardPhoto = { aplomb: 'chaise-trois-quarts', fermoir: 'sac-anse-nouee' } as const;
 ---
-<Base description="Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris." jsonld={jsonld} footerCta={false} preloadChair>
-  <script is:inline>
-    // l'ouverture ne joue qu'une fois par session, et jamais en mouvement réduit
-    try {
-      if (!sessionStorage.getItem('mnbp-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches && scrollY < 10) {
-        document.documentElement.classList.add('intro');
-        setTimeout(function () { document.documentElement.classList.remove('intro'); }, 7000); // filet de sécurité
-      }
-    } catch (e) {}
-  </script>
-
-  <!-- S1 · Scène : le sac posé sur la chaise -->
-  <section class="scene light" id="scene">
-    <div class="frame">
-      <div class="stage" id="stage" aria-hidden="true"></div>
-      <div class="hero-top wrap">
-        <p class="eyebrow kicker hero-anim">{SITE_NAME} · {COLLECTION}</p>
-        <h1 class="display" id="hero-title"><span class="hl">L’acier poli.</span> <em class="signed hl">Le cuir pleine fleur.</em></h1>
-        <p class="sub muted hero-anim">Une chaise et un sac en éditions numérotées. Le métal de Michel, le cuir d’Harmonie.</p>
-        <div class="ctas hero-anim">
-          <a class="btn" href={contactHref('rendez-vous')}>Rendez-vous à l’atelier</a>
-          <a class="link-line" href="#pieces">Découvrir la collection</a>
-        </div>
+<Base description="Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris." jsonld={jsonld} preloadChair>
+  <!-- 1 · Hook : le cadre, la chaise, le titre -->
+  <section class="hook" id="hook">
+    <div class="hook-in">
+      <div class="frame" id="frame">
+        <div class="stage" id="stage" aria-hidden="true"></div>
       </div>
-      <p class="mono cue hero-anim" aria-hidden="true">Faire défiler<span></span></p>
-    </div>
-
-    <!-- Visite : une liste lisible sans JS ; pilotée par le scroll sinon -->
-    <div class="tour wrap" id="tour">
-      <p class="mono tour-head" aria-hidden="true">
-        <span class="swap" id="swap"><span class="swap-w">La chaise</span><span class="swap-w alt">Le sac</span></span>
-        <span class="tour-count">— <span class="ctr" id="tour-n">01</span> / {pad(aplomb.hotspots.length)}</span>
-      </p>
-      <ol class="tour-list">
-        {tour.map((t, k) => (
-          <li data-k={k} data-mobile={String(t.mobile)} data-group={t.piece.slug}>
-            <button type="button" class="tour-btn"><span class="mono">{t.piece.name} — {pad(t.i + 1)} / {pad(t.piece.hotspots.length)}</span><span class="serif tour-label">{t.h.label}</span></button>
-            <p class="tour-text">{t.h.text}</p>
-          </li>
-        ))}
-      </ol>
-      <div class="tour-end">
-        <a class="link-line" href={u("/pieces/aplomb")}>{aplomb.linkLabel} →</a>
-        <a class="link-line" href={u("/pieces/fermoir")}>{fermoir.linkLabel} →</a>
+      <p class="eyebrow hook-kicker" id="hook-kicker">{SITE_NAME} · {COLLECTION}</p>
+      <h1 class="hook-title" id="hook-title"><span class="hl">L’acier</span> <em class="hl">tient le cuir.</em></h1>
+      <p class="mono hook-cue" id="hook-cue" aria-hidden="true">Faire défiler<span></span></p>
+      <div class="hook-end wrap" id="hook-end">
+        <p class="mono">{aplomb.kindLabel} · N° {pad(aplomb.serie.number)} / {pad(aplomb.serie.total)}</p>
+        <p class="hook-end-name serif">{aplomb.name}</p>
+        <p class="hook-end-line">{aplomb.line}</p>
+        <a class="link-line" href={u('/pieces/aplomb')}>{aplomb.linkLabel} →</a>
       </div>
     </div>
   </section>
 
-  <!-- S1b · Matière : cuir procédural en temps réel -->
-  <section class="matiere" id="matiere" data-curtain data-leather-host>
-    <canvas class="mat-canvas" data-leather="#6b3a22" aria-hidden="true"></canvas>
-    <div class="mat-body wrap">
-      <p class="eyebrow mat-eye">Matière · veau pleine fleur</p>
-      <h2 class="display mat-title" data-chars>Le cuir, au toucher.</h2>
-      <p class="lead mat-text" data-words>Harmonie choisit chaque peau à la main. Le grain reste visible, la tranche est teinte puis lissée en sept passes. Avec les années, le cuir prend la patine de celui qui s’en sert.</p>
-      <div class="mat-sw" role="radiogroup" aria-label="Teinte du cuir">
+  <!-- 2 · La collection : deux cartes -->
+  <section class="pieces section wrap" id="pieces">
+    <header class="sec-head">
+      <p class="eyebrow" data-blur>La collection</p>
+      <h2 class="h2" data-chars>Deux pièces, deux éditions.</h2>
+    </header>
+    <div class="cards">
+      {duo.map((p, i) => (
+        <a class="card" href={u(`/pieces/${p.slug}`)} data-blur="el" data-blur-delay={String(i * 0.12)}>
+          <div class="card-img"><Photo name={cardPhoto[p.slug]} sizes="(max-width: 900px) 100vw, 45vw" /></div>
+          <div class="card-txt">
+            <p class="mono muted">{p.kindLabel} · {statusLabel[p.status]} · {p.serie.total} exemplaires</p>
+            <h3 class="card-name">{p.name}</h3>
+            <p class="card-line">{p.line}</p>
+            <p class="card-foot"><span class="serif card-price">{priceLabel(p)}</span><span class="link-line">{p.linkLabel} →</span></p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3 · Texture du cuir -->
+  <section class="matiere wrap" id="matiere" data-leather-host>
+    <div class="mat-txt">
+      <p class="eyebrow" data-blur>Matière · veau pleine fleur</p>
+      <h2 class="h2" data-chars>Le cuir, au toucher.</h2>
+      <p class="lead" data-blur>Harmonie choisit chaque peau à la main. Le grain reste visible, la tranche est teinte puis lissée en sept passes.</p>
+      <p class="muted" data-blur>Avec les années, le cuir prend la patine de celui qui s’en sert.</p>
+      <div class="mat-sw" role="radiogroup" aria-label="Teinte du cuir" data-blur="el">
         {[['Cognac', '#6b3a22'], ...fermoir.variants!.map((v) => [v.name, v.swatch])].map(([n, h], i) => (
           <button type="button" class="mat-btn" role="radio" aria-checked={String(i === 0)} data-hex={h} style={`--sw:${h}`}><span class="mono">{n}</span></button>
         ))}
       </div>
+    </div>
+    <div class="mat-panel">
+      <canvas class="mat-canvas" data-leather="#6b3a22" aria-hidden="true"></canvas>
       <p class="mono mat-note">Rendu en temps réel · la lumière suit le geste</p>
     </div>
   </section>
 
-  <!-- S2 · Deux pièces : comparatif -->
-  <section class="cmp warm" id="pieces" data-arch>
-    <div class="wrap section">
-      <div class="cmp-grid" id="cmp">
-        <span class="cmp-rule" aria-hidden="true"></span>
-        <p class="eyebrow cmp-corner">La collection</p>
-        {duo.map((p, c) => (
-          <header class="cmp-head" data-col={c}>
-            <p class="mono muted">{p.kindLabel} · {statusLabel[p.status]} · N° <span class="ctr" data-auto>{pad(p.serie.number)}</span> / {pad(p.serie.total)}</p>
-            <h2 class={`cmp-name vt-name-${p.slug}`} data-r1>{p.name}</h2>
-            <p class="cmp-teaser">{p.teaser}</p>
-            {p.price && <p class="serif cmp-price">{priceLabel(p)}</p>}
-            <a class="link-line" href={u(`/pieces/${p.slug}`)}>{p.linkLabel} →</a>
-          </header>
-        ))}
-        {rows.map(([label, get]) => (
-          <div class="cmp-row">
-            <span class="mono cmp-lab">{label}</span>
-            {duo.map((p, c) => (
-              <span class="cmp-val" data-col={c}>
-                {label === 'Statut' && <i class={`dot ${p.status === 'disponible' ? 'full' : ''}`} aria-hidden="true"></i>}
-                {get(p)}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
+  <!-- 4 · Les artisans -->
+  <section class="artisans section wrap" id="artisans">
+    <div class="art-txt">
+      <p class="eyebrow" data-blur>Les artisans</p>
+      <h2 class="h2" data-chars>Deux ateliers, une collection.</h2>
+      <p class="muted" data-blur>Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
+      <a class="link-line" href={u('/artisans')} data-blur="el">Rencontrer les artisans</a>
     </div>
-  </section>
-
-  <!-- S2b · Plan : la chaise dessinée comme une structure -->
-  <section class="plan section wrap light" id="plan">
-    <div class="plan-grid">
-      <div class="plan-txt">
-        <p class="eyebrow">Structure · acier poli</p>
-        <h2 class="h2" data-r1>Une ligne d’acier, dessinée comme un plan.</h2>
-        <p class="muted plan-p" data-words>Un tube cintré sans rupture, soudé aux jonctions, poli jusqu’au miroir. La chaise se lit d’un trait : une ligne, une assise, un dossier.</p>
-        <a class="link-line" href={u('/pieces/aplomb')}>{aplomb.linkLabel} →</a>
-      </div>
-      <Blueprint />
+    <div class="arches">
+      <figure data-blur="el">
+        <div class="arch"><Photo name="chaise-detail-acier" sizes="(max-width: 900px) 50vw, 25vw" /></div>
+        <figcaption><span class="serif">Michel</span><span class="mono muted">Metal Nature · acier</span></figcaption>
+      </figure>
+      <figure data-blur="el" data-blur-delay="0.12">
+        <div class="arch"><Photo name="sac-detail-grain" sizes="(max-width: 900px) 50vw, 25vw" /></div>
+        <figcaption><span class="serif">Harmonie</span><span class="mono muted">Brunette Paris · cuir</span></figcaption>
+      </figure>
     </div>
-  </section>
-
-  <!-- S3 · Bande + Qui fait quoi -->
-  <section class="duo light">
-    <Band words={bandText} />
-    <div class="wrap duo-body">
-      <h2 class="h2" data-r1>Deux ateliers</h2>
-      <div class="duo-grid">
-        <article>
-          <div class="tile" data-glass><Photo name="chaise-detail-acier" class="tex shot" sizes="(max-width: 900px) 100vw, 45vw" /></div>
-          <h3 class="serif">Michel · Metal Nature</h3>
-          <p class="muted">Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir.</p>
-        </article>
-        <article>
-          <div class="tile" data-glass><Photo name="chaise-detail-tressage" class="tex shot" sizes="(max-width: 900px) 100vw, 45vw" /></div>
-          <h3 class="serif">Harmonie · Brunette Paris</h3>
-          <p class="muted">Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
-        </article>
-      </div>
-      <div class="duo-foot">
-        <p class="mono made">Fait en France</p>
-        <a class="link-line" href={u("/artisans")}>Rencontrer les artisans</a>
-      </div>
-      <p class="mono muted note">Rendus 3D · photographies à venir</p>
-    </div>
-  </section>
-
-  <!-- S4 · Rendez-vous -->
-  <section class="section wrap invite warm">
-    <p class="eyebrow">Rendez-vous privé</p>
-    <h2 class="display small-display" data-r1>Les pièces se découvrent à l’atelier.</h2>
-    <p class="muted invite-txt">Sur rendez-vous, pour voir le poli de l’acier, toucher le cuir et choisir un coloris.</p>
-    <a class="btn solid" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
   </section>
 </Base>
 
 <script define:vars={{ home }}>window.__HOME__ = home;</script>
 <script>
   import { gsap, ScrollTrigger, SplitText } from '../scripts/gsap';
-  import { reduce, mobile, params, debug } from '../scripts/env';
-  import { lines, counter, swap } from '../scripts/text';
+  import { reduce, mobile, debug, fontsReady } from '../scripts/env';
   import { leatherOf } from '../scripts/fx';
-  import { pad } from '../lib/format';
 
   const data = (window as any).__HOME__;
-  const html = document.documentElement;
-  const scene = document.getElementById('scene')!;
-  const stage = document.getElementById('stage')!;
-  const tourEl = document.getElementById('tour')!;
-  const playIntro = html.classList.contains('intro');
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
   const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
 
-  /* ---------- textes du hero ---------- */
-  const title = lines($('#hero-title'), { manual: true });
-  const heroBits = $$('.hero-anim');
+  const hook = $('#hook'), frame = $('#frame'), stage = $('#stage');
+  const title = $('#hook-title'), kicker = $('#hook-kicker'), cue = $('#hook-cue'), end = $('#hook-end');
 
-  /* ---------- visite : éléments du DOM ---------- */
-  const items = $$('.tour-list li').filter((li) => !mobile || li.dataset.mobile === 'true');
-  const allItems = $$('.tour-list li');
-  const tourN = $('#tour-n'); counter(tourN, { manual: true });
-  const setTourN = (n: number) => $$('.ctr-col', tourN).forEach((c, i) => { const d = Number(pad(n)[i]); gsap.to(c, { yPercent: -10 * d, duration: reduce ? 0 : 1.1, ease: 'expo.inOut' }); });
-  const swapEl = $('#swap');
+  /* ---------- le cadre : taille de départ, ouverture jusqu'aux bords ---------- */
+  // départ : un cadre portrait au centre, un peu sous le header
+  const startInset = () => {
+    const W = innerWidth, H = hook.querySelector<HTMLElement>('.hook-in')!.clientHeight;
+    const w = mobile ? W * 0.68 : Math.min(Math.max(W * 0.27, 300), 470);
+    const h = Math.min(w * 1.32, H * (mobile ? 0.56 : 0.66));
+    const top = (H - h) / 2 + H * 0.03;
+    return { t: top, r: (W - w) / 2, b: H - h - top, l: (W - w) / 2 };
+  };
+  let S = startInset();
+  const box = { k: 0, intro: reduce ? 1 : 0 }; // k : ouverture au scroll (0 → 1) ; intro : apparition du cadre
+  const setFrame = () => {
+    const f = 1 - box.k; const g = box.intro;
+    // à l'ouverture de page, le cadre se déplie depuis une ligne horizontale au centre
+    const midY = (S.t + (innerHeight - S.b)) / 2;
+    const t = (S.t * g + midY * (1 - g)) * f, b = (S.b * g + (innerHeight - midY) * (1 - g)) * f;
+    frame.style.clipPath = `inset(${t}px ${S.r * f}px ${b}px ${S.l * f}px)`;
+  };
+  setFrame();
+  addEventListener('resize', () => { S = startInset(); setFrame(); });
 
-  /* ---------- pin (créé tout de suite pour stabiliser la mise en page) ---------- */
-  let target = 0, cur = 0, introDone = !playIntro;
-  const OPEN_END = 0.16; // part du pin consacrée à l'ouverture de l'arche
+  /* ---------- pin ---------- */
+  let target = 0, cur = 0;
+  if (!reduce) ScrollTrigger.create({ trigger: hook, pin: true, start: 'top top', end: mobile ? '+=160%' : '+=220%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
+  else hook.classList.add('is-static');
+
+  /* ---------- ouverture de page : le cadre se déplie, le titre sort du flou lettre à lettre ---------- */
+  let introDone = reduce || scrollY > 10;
+  const intro = gsap.timeline({ paused: true, onComplete: () => (introDone = true) });
   if (!reduce) {
-    scene.classList.add('is-pinned');
-    ScrollTrigger.create({ trigger: scene, pin: true, start: 'top top', end: mobile ? '+=280%' : '+=380%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
-  } else {
-    scene.classList.add('is-static');
+    title.style.visibility = 'hidden';
+    fontsReady.then(() => {
+      const chars = SplitText.create(title, { type: 'chars,words', aria: 'auto', charsClass: 'fx-ch' }).chars;
+      title.style.visibility = '';
+      intro.to(box, { intro: 1, duration: 1.4, ease: 'expo.inOut', onUpdate: setFrame }, 0)
+        .fromTo(chars, { opacity: 0, filter: 'blur(14px)', yPercent: 40 }, { opacity: 1, filter: 'blur(0px)', yPercent: 0, duration: 1.5, ease: 'expo.out', stagger: 0.035 }, 0.6)
+        .fromTo([kicker, cue], { opacity: 0, filter: 'blur(8px)', y: 16 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 1, ease: 'expo.out', stagger: 0.1 }, 1.3);
+      if (introDone) intro.progress(1); else intro.play();
+    });
+    ['wheel', 'touchmove', 'keydown'].forEach((e) => addEventListener(e, () => intro.timeScale(3), { once: true, passive: true }));
   }
 
-  /* ---------- 3D ---------- */
+  /* ---------- 3D : la chaise seule, dans le cadre ---------- */
   import('../scripts/viewer').then(async ({ Viewer }) => {
-    const THREE = await import('three');
     const v = new Viewer(stage);
-    // mur de verre cannelé : 2/3 de la largeur (desktop), le titre occupe le tiers restant
-    const { glassWall } = await import('../scripts/glass');
-    const glass = glassWall(v, () => {
-      const w = stage.clientWidth, h = stage.clientHeight;
-      return mobile ? { x0: w * 0.05, x1: w * 0.95, top: h * 0.6, bottom: -20, colW: 30 }
-                    : { x0: w * 0.355, x1: w * 0.975, top: h - 104, bottom: -20, colW: 50 };
-    });
-    (window as any).__glass = glass;
-    v.viewShift = mobile ? 0 : -0.17;
-    const { bagReady, ready } = v.stageDuo(data.aplomb.spec, data.fermoir.spec);
-    const bag = await bagReady;
-    const W = { theta: 25, phi: 8, r: mobile ? 4.2 : 3.5, tx: 0, ty: mobile ? 0.32 : 0.08, tz: 0, fov: 32 };
+    // départ : la chaise tient dans le cadre ; arrivée : plein écran, vue tournée et rapprochée
+    const A = { theta: 28, phi: 12, r: mobile ? 5.4 : 6.3, tx: 0, ty: 0.02, tz: 0, fov: 30 };
+    const Z = { theta: -38, phi: 6, r: mobile ? 4.1 : 3.1, tx: 0, ty: mobile ? -0.16 : 0.06, tz: 0, fov: 30 };
+    Object.assign(v.rig, A); v.renderer.toneMappingExposure = 1.05; v.keyFollow = true;
+    const chair = await v.showSingle(data.aplomb);
+    (v.shadow.material as any).opacity = 0.35;
+    if (reduce) { gsap.set(stage, { opacity: 1 }); return; }
 
-    const finalState = () => {
-      Object.assign(v.rig, W); v.renderer.toneMappingExposure = 1.05; v.keyFollow = true;
-      (v.shadow.material as any).opacity = 0.4; v.clip.constant = 10; stage.style.opacity = '1';
-      title.show();
-      gsap.set(heroBits, { opacity: 1, y: 0 }); glass.uShow.value = 1;
-      if (reduce) glass.uOpen.value = 0.62;
-      if (!reduce) v.drift = 3;
-    };
+    // la chaise monte par plan de coupe en tournant
+    gsap.to(stage, { opacity: 1, duration: 0.6 });
+    if (scrollY < 10) { v.reveal(chair, 1.8); gsap.from(v.rig, { theta: A.theta - 70, duration: 2.6, ease: 'expo.out' }); }
 
-    /* ---------- ouverture (3,4 s) : la chaise tournoie, puis le mur de verre monte colonne par colonne
-       et la masque ; le titre s'écrit dans le tiers gauche. Démarre quand les deux modèles sont prêts. */
-    if (playIntro) {
-      gsap.set(heroBits, { opacity: 0, y: 16 });
-      gsap.to('.kicker', { opacity: 1, y: 0, duration: 0.4 });
-      await ready;
-      Object.assign(v.rig, { ...W, theta: W.theta - 320, r: W.r * 1.12 });
-      v.renderer.toneMappingExposure = 1.05; (v.shadow.material as any).opacity = 0.4; v.clip.constant = 10;
-      const tl = gsap.timeline({ onComplete: () => { html.classList.remove('intro'); sessionStorage.setItem('mnbp-intro', '1'); v.drift = 3; introDone = true; } });
-      (window as any).__intro = tl; // inspection (captures)
-      tl.to(stage, { opacity: 1, duration: 0.5 }, 0)
-        .to(v.rig, { theta: W.theta, r: W.r, duration: 2.8, ease: 'power3.out' }, 0)
-        .to(glass.uShow, { value: 1, duration: 1.6, ease: 'power2.inOut' }, 1.1)
-        .call(() => title.play(), [], 1.9)
-        .to(['.sub', '.ctas'], { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'expo.out' }, 2.2)
-        .to('.cue', { opacity: 1, y: 0, duration: 0.6 }, 2.8)
-        .set({}, {}, 3.4);
-      const at = params.get('introAt'); if (at) tl.pause(Number(at)); // captures : figer l'ouverture
-      // si l'on fait défiler pendant l'ouverture, on accélère
-      const hurry = () => { tl.timeScale(4); };
-      ['wheel', 'touchmove', 'keydown'].forEach((e) => addEventListener(e, hurry, { once: true, passive: true }));
-    } else {
-      finalState();
-      ready.then(() => { v.clip.constant = 10; });
-    }
-
-    await ready;
-    v.addHotspots([{ obj: v.chair!, list: data.aplomb.hotspots }, { obj: bag, list: data.fermoir.hotspots }], stage);
-    v.hsMode = 'active';
-    const bagC = new THREE.Box3().setFromObject(bag).getCenter(new THREE.Vector3());
-    bagC.y -= bag.position.y - (v as any).seatY; // pendant l'ouverture, le sac n'est pas encore posé
-    const B = { tx: bagC.x, ty: bagC.y, tz: bagC.z };
-    // arrêts : index global du point (0–2 chaise, 3–5 sac), rig, début de l'arrêt (progression)
-    const rigs: Record<number, any> = {
-      0: { tx: 0, ty: 0.05, tz: 0, r: 2.6, theta: 50, phi: 8 },
-      1: { tx: 0, ty: 0.3, tz: 0, r: 2.5, theta: 150, phi: 18 },
-      2: { tx: 0, ty: -0.05, tz: 0.05, r: 2.2, theta: 300, phi: -5 },
-      3: { ...B, ty: B.ty - 0.12, r: 1.5, theta: 320, phi: 30 },
-      4: { ...B, ty: B.ty + 0.05, r: 1.8, theta: 355, phi: 8 },
-      5: { ...B, ty: B.ty - 0.22, r: 1.25, theta: 290, phi: 4 },
-    };
-    const plan = mobile
-      ? [{ k: 0, at: 0.08 }, { k: 2, at: 0.3 }, { k: -1, at: 0.5 }, { k: 4, at: 0.58 }, { k: 5, at: 0.76 }, { k: 9, at: 0.9 }]
-      : [{ k: 0, at: 0.08 }, { k: 1, at: 0.22 }, { k: 2, at: 0.36 }, { k: -1, at: 0.48 }, { k: 3, at: 0.56 }, { k: 4, at: 0.68 }, { k: 5, at: 0.8 }, { k: 9, at: 0.9 }];
-    // le début du pin ouvre l'arche du mur de verre : les arrêts de la visite viennent après
-    plan.forEach((s) => (s.at = OPEN_END + s.at * (1 - OPEN_END)));
-    // mobile : le facteur portrait du viewer ne suffit pas pour le sac, plus large que haut
-    if (mobile) for (const k of [3, 4, 5]) rigs[k].r *= 1.45;
-    const rigOf = (k: number) => k === -1 ? { ...B, r: 1.6, theta: 320, phi: 14 } : k === 9 ? { ...W, theta: 385 } : rigs[k];
-
-    if (reduce) {
-      // pas de pin : les points deviennent des boutons sous la scène
-      allItems.forEach((li) => {
-        const k = Number(li.dataset.k);
-        $('.tour-btn', li).addEventListener('click', () => {
-          allItems.forEach((x) => x.classList.toggle('is-active', x === li));
-          Object.assign(v.rig, rigOf(k)); v.setActive(k); v.drift = 0;
-          gsap.set(['#hero-title', ...heroBits], { opacity: 0.15 });
-        });
-      });
-      return;
-    }
-
-    // timeline de la visite, avancée à la main (lissage maison) une fois l'ouverture finie
-    const pinTl = gsap.timeline({ paused: true });
-    pinTl.fromTo(heroBits.concat($$('#hero-title')), { yPercent: 0, opacity: 1 }, { yPercent: -60, opacity: 0, duration: 0.05, ease: 'power1.in', immediateRender: false }, OPEN_END * 0.7)
-      .fromTo(v.rig, { r: W.r, phi: W.phi }, { r: W.r * 0.9, phi: W.phi + 4, duration: OPEN_END, ease: 'none', immediateRender: false }, 0);
-    let prevEnd = OPEN_END + 0.01;
-    plan.forEach(({ k, at }) => {
-      const start = Math.max(prevEnd, at - 0.08), end = at + 0.02;
-      const r = rigOf(k);
-      pinTl.to(v.rig, { ...r, duration: end - start, ease: 'power2.inOut', immediateRender: false }, start);
-      prevEnd = end;
-    });
-    pinTl.set({}, {}, 1);
-
-    // R1 sur le texte du point actif
-    const splits = new Map<HTMLElement, SplitText>();
-    const playText = (li: HTMLElement) => {
-      const p = $('.tour-text', li); const lab = $('.tour-label', li);
-      if (!splits.has(p)) splits.set(p, SplitText.create(p, { type: 'lines', mask: 'lines', linesClass: 'r1-line' }));
-      gsap.fromTo(splits.get(p)!.lines, { yPercent: 110 }, { yPercent: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out', overwrite: true });
-      gsap.fromTo(lab, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'expo.out', overwrite: true });
-    };
-    let active = -2;
-    const indexAt = (p: number) => {
-      let k = -2; for (const s of plan) if (p >= s.at) k = s.k; return k; // -2 : hero
-    };
-    const activate = (k: number) => {
-      if (k === active) return; active = k;
-      tourEl.classList.toggle('is-on', k >= 0 && k < 9); tourEl.classList.toggle('is-end', k === 9);
-      v.setActive(k >= 0 && k < 9 ? k : -1);
-      if (k === -1) swap(swapEl, 1);
-      if (k >= 0 && k < 9) {
-        const li = allItems[k]; allItems.forEach((x) => x.classList.toggle('is-active', x === li));
-        swap(swapEl, k >= 3 ? 1 : 0);
-        const group = items.filter((x) => x.dataset.group === li.dataset.group);
-        setTourN(group.indexOf(li) + 1);
-        tourEl.querySelector('.tour-count')!.lastChild!.textContent = ` / ${pad(group.length)}`;
-        playText(li);
-      }
-    };
+    // scroll : le cadre grandit jusqu'aux bords, la caméra tourne et s'approche, le titre se dissout
+    const tl = gsap.timeline({ paused: true });
+    tl.to(box, { k: 1, duration: 0.72, ease: 'power2.inOut', onUpdate: setFrame }, 0)
+      .fromTo(v.rig, { ...A }, { ...Z, duration: 0.9, ease: 'power1.inOut', immediateRender: false }, 0)
+      .fromTo(title, { opacity: 1, filter: 'blur(0px)', yPercent: 0, scale: 1 }, { opacity: 0, filter: 'blur(18px)', yPercent: -35, scale: 1.06, duration: 0.34, ease: 'power1.in', immediateRender: false }, 0.02)
+      .fromTo([kicker, cue], { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(8px)', y: -20, duration: 0.14, immediateRender: false }, 0)
+      .fromTo(end.children, { opacity: 0, filter: 'blur(12px)', y: 34 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.12, stagger: 0.03, ease: 'expo.out', immediateRender: false }, 0.74)
+      .set({}, {}, 1);
+    gsap.set(end.children, { opacity: 0 });
+    v.drift = 4;
+    let lastP = -1;
     gsap.ticker.add(() => {
-      if (!introDone) return;
-      cur += (target - cur) * 0.09; if (Math.abs(target - cur) < 1e-4) cur = target;
-      pinTl.progress(cur);
-      // l'arche s'ouvre avec le scroll
-      glass.uOpen.value = Math.min(1, cur / OPEN_END);
-      v.drift = cur < OPEN_END || cur > 0.96 ? 3 : 0;
-      activate(indexAt(cur));
+      cur += (target - cur) * 0.1; if (Math.abs(target - cur) < 1e-4) cur = target;
+      // pendant l'ouverture, on ne touche au scroll que s'il a bougé
+      if (!introDone && cur < 0.002) return;
+      if (!introDone) { intro.progress(1); introDone = true; }
+      if (cur === lastP) return; lastP = cur;
+      tl.progress(cur);
+      end.style.pointerEvents = cur > 0.8 ? 'auto' : 'none';
     });
-    if (debug) (window as any).__home = { v, pinTl, setP: (p: number) => { target = cur = p; } };
+    if (debug) (window as any).__home = { v, tl, intro, setP: (p: number) => { target = cur = p; } };
   });
 
-  /* ---------- S1b : teinte du cuir ---------- */
+  /* ---------- teinte du cuir ---------- */
   queueMicrotask(() => {
     const canvas = $<HTMLCanvasElement>('.mat-canvas');
     const btns = $$<HTMLButtonElement>('.mat-btn');
     btns.forEach((b) => b.addEventListener('click', () => {
       btns.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
       leatherOf(canvas)?.setColor(b.dataset.hex!);
-      $('#matiere').classList.toggle('is-light', b.dataset.hex !== '#6b3a22');
     }));
   });
 
-  /* ---------- S2 : comparatif ---------- */
-  const cmp = $('#cmp');
-  if (!reduce) {
-    gsap.fromTo('.cmp-rule', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: cmp, start: 'top 70%', end: 'bottom 70%', scrub: true } });
-    gsap.from('.cmp-row', { opacity: 0, y: 14, duration: 0.9, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.cmp-row', start: 'top 85%', once: true } });
-  }
-  $$('[data-col]', cmp).forEach((el) => {
-    el.addEventListener('mouseenter', () => cmp.dataset.hover = el.dataset.col);
-    el.addEventListener('mouseleave', () => delete cmp.dataset.hover);
+  /* ---------- arches : l'image monte dans sa baie ---------- */
+  if (!reduce) $$('.arch').forEach((a) => {
+    gsap.fromTo(a.querySelector('img'), { scale: 1.18, yPercent: 6 }, { scale: 1.02, yPercent: -4, ease: 'none', scrollTrigger: { trigger: a, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 </script>
 
 <style>
-  /* S1b matière */
-  .matiere { position: relative; min-height: 120svh; overflow: hidden; display: grid; align-items: center; background: #3a2416; }
-  .mat-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .mat-body { position: relative; z-index: 1; display: grid; gap: 28px; padding-block: 18vh; max-width: 1100px; color: #f4ede4; text-shadow: 0 1px 30px rgba(0,0,0,.25); transition: color .9s var(--ease); }
-  .matiere.is-light .mat-body { color: #1d1a16; text-shadow: none; }
-  .mat-eye, .mat-note { color: inherit; opacity: .7; margin: 0; }
-  .mat-title { font-size: clamp(3.4rem, 10vw, 10rem); }
-  .mat-text { margin: 0; max-width: 30ch; }
-  .mat-sw { display: flex; flex-wrap: wrap; gap: 10px; }
-  .mat-btn { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.22); color: inherit; padding: 10px 14px 10px 10px; cursor: pointer; min-height: 44px; transition: border-color .4s var(--ease), background .4s var(--ease); }
-  .mat-btn::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
-  .matiere.is-light .mat-btn { border-color: rgba(0,0,0,.18); background: rgba(255,255,255,.25); }
-  .mat-btn[aria-checked='true'] { border-color: currentColor; }
-  .mat-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
-  /* S2b plan */
-  .plan-grid { display: grid; grid-template-columns: minmax(280px, 4fr) 7fr; gap: clamp(32px, 6vw, 120px); align-items: center; }
-  .plan-txt { display: grid; gap: 24px; justify-items: start; }
-  .plan-p { margin: 0; max-width: 38ch; font-family: var(--serif); font-size: clamp(20px, 1.8vw, 26px); line-height: 1.35; color: var(--bone); }
-  @media (max-width: 900px) { .plan-grid { grid-template-columns: 1fr; } .matiere { min-height: 100svh; } }
-  /* S1 */
-  .scene { position: relative; background: radial-gradient(ellipse at 62% 62%, #F6F5F2 0%, #D9D8D4 62%); }
-  .frame { position: relative; height: 100svh; min-height: 600px; overflow: hidden; }
-  .stage { position: absolute; inset: 0; }
+  /* 1 · hook */
+  .hook { position: relative; background: var(--ink); }
+  .hook-in { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  .frame { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 64%, #F7F6F3 0%, #DCDBD7 58%, #C9C7C2 100%); will-change: clip-path; }
+  .stage { position: absolute; inset: 0; opacity: 0; }
+  .is-static .stage { opacity: 1; }
   .stage :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
-  :global(.intro) .stage { opacity: 0; }
-  :global(.intro) .hero-anim { opacity: 0; }
-  :global(.intro) #hero-title { visibility: hidden; }
-  .hero-top { position: absolute; top: 17vh; left: 0; right: 0; pointer-events: none; }
-  .hero-top > * { pointer-events: auto; }
-  .kicker { margin: 0 0 28px; }
-  .hero-top { width: 33vw; padding-right: 0; }
-  .hero-top h1 { font-size: clamp(2.6rem, 4.3vw, 5.2rem); }
-  .hl { display: block; }
-  .hero-top h1 em { color: var(--bone); }
-  .sub { margin: 28px 0 0; max-width: 34ch; font-size: 16px; }
-  .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 36px; }
-  .cue { position: absolute; left: var(--gutter); bottom: 32px; display: flex; align-items: center; gap: 14px; color: var(--bone-dim); margin: 0; }
-  .cue span { position: relative; width: 1px; height: 40px; overflow: hidden; background: var(--line); }
-  .cue span::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--bone); animation: cue 2.4s var(--ease) infinite; }
+  .hook-title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-46%); margin: 0; z-index: 2; pointer-events: none; text-align: center;
+    font-family: var(--serif); font-weight: 400; font-size: clamp(3.4rem, 10.5vw, 12rem); line-height: 0.92; letter-spacing: -0.025em; color: var(--bone); }
+  .hook-title .hl { display: block; }
+  .hook-title em { font-style: italic; }
+  .hook-kicker { position: absolute; left: 0; right: 0; top: calc(84px + 2vh); margin: 0; text-align: center; z-index: 2; }
+  .hook-cue { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; color: var(--bone-dim); z-index: 2; }
+  .hook-cue span { position: relative; width: 1px; height: 36px; overflow: hidden; background: var(--line); }
+  .hook-cue span::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--bone); animation: cue 2.4s var(--ease) infinite; }
   @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+  .hook-end { position: absolute; left: 0; bottom: clamp(32px, 7vh, 72px); z-index: 2; display: grid; gap: 10px; justify-items: start; max-width: 520px; pointer-events: none; }
+  .hook-end p { margin: 0; }
+  .hook-end-name { font-size: clamp(48px, 6vw, 96px); line-height: 0.95; }
+  .hook-end-line { font-family: var(--serif); font-size: clamp(19px, 1.6vw, 24px); line-height: 1.3; max-width: 30ch; }
+  .hook-end .link-line { margin-top: 10px; }
+  .is-static .hook-end { display: none; }
+  :global(html.js) .hook:not(.is-static) .hook-kicker, :global(html.js) .hook:not(.is-static) .hook-cue { opacity: 0; }
 
-  /* visite : sans JS / mouvement réduit = liste sous la scène */
-  .tour { padding-block: 48px 72px; }
-  .tour-head { display: none; }
-  .tour-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; }
-  .tour-btn { all: unset; display: grid; gap: 6px; cursor: default; }
-  .tour-btn .mono { color: var(--laiton); }
-  .tour-label { font-size: 28px; line-height: 1.1; }
-  .tour-text { margin: 10px 0 0; color: var(--bone-dim); max-width: 34ch; }
-  .tour-end { display: flex; gap: 32px; margin-top: 40px; }
-  .is-static .tour-btn { cursor: pointer; }
-  .is-static li.is-active .tour-label { color: var(--laiton); font-style: italic; }
+  /* 2 · cartes */
+  .sec-head { display: grid; gap: 18px; margin-bottom: clamp(40px, 7vh, 80px); }
+  .sec-head p { margin: 0; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 48px); }
+  .card { display: grid; gap: 24px; align-content: start; }
+  .card-img { position: relative; aspect-ratio: 6 / 7; overflow: hidden; background: var(--ink-2); }
+  .card-img :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.01); transition: transform 1.4s var(--ease), filter 1.2s var(--ease); }
+  .card:hover .card-img :global(img) { transform: scale(1.06); }
+  .card-txt { display: grid; gap: 12px; }
+  .card-txt p { margin: 0; }
+  .card-name { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 6vw, 96px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; }
+  .card-line { max-width: 40ch; color: var(--bone-dim); }
+  .card-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 6px !important; }
+  .card-price { font-size: 26px; }
 
-  /* visite pilotée au scroll */
-  .is-pinned .tour { position: absolute; left: 0; bottom: 0; width: min(440px, 40vw); padding: 0 0 64px var(--gutter); z-index: 3; pointer-events: none; }
-  .is-pinned .tour-head { display: flex; gap: 10px; align-items: baseline; margin: 0 0 18px; opacity: 0; transition: opacity .6s var(--ease); }
-  .is-pinned .tour.is-on .tour-head { opacity: 1; }
-  .is-pinned .tour-list { display: grid; grid-template-columns: 1fr; }
-  .is-pinned .tour-list li { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s; }
-  .is-pinned .tour.is-on .tour-list li.is-active { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
-  .is-pinned .tour-btn .mono { display: none; }
-  .is-pinned .tour-label { font-size: clamp(30px, 3vw, 44px); display: block; }
-  .is-pinned .tour-text { font-family: var(--serif); font-size: clamp(20px, 1.7vw, 26px); line-height: 1.3; color: var(--bone); }
-  .is-pinned .tour-end { position: absolute; left: var(--gutter); bottom: 64px; margin: 0; flex-direction: column; gap: 18px; opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s .6s; }
-  .is-pinned .tour.is-end .tour-end { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .6s var(--ease); }
-  .is-pinned .tour-end .link-line { font-size: 13px; }
-  .swap .swap-w { font-family: var(--mono); }
+  /* 3 · cuir */
+  .matiere { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(32px, 6vw, 112px); align-items: center; padding-block: clamp(64px, 12vh, 160px); }
+  .mat-txt { display: grid; gap: 22px; justify-items: start; }
+  .mat-txt p { margin: 0; max-width: 34ch; }
+  .mat-panel { position: relative; aspect-ratio: 5 / 4; overflow: hidden; background: #3a2416; }
+  .mat-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mat-note { position: absolute; left: 20px; bottom: 16px; margin: 0; color: rgba(255,255,255,.7); }
+  .mat-sw { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .mat-btn { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 1px solid var(--line); color: inherit; padding: 9px 13px 9px 9px; cursor: pointer; min-height: 44px; transition: border-color .4s var(--ease); }
+  .mat-btn::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .mat-btn[aria-checked='true'] { border-color: var(--bone); }
+  .mat-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 
-  /* S2 comparatif */
-  .cmp-corner { margin: 0; padding-top: 4px; }
-  .cmp-grid { position: relative; display: grid; grid-template-columns: 180px 1fr 1fr; column-gap: clamp(32px, 5vw, 96px); }
-  .cmp-row { display: contents; }
-  .cmp-rule { position: absolute; top: 0; bottom: 0; left: calc(180px + clamp(32px, 5vw, 96px) + (100% - 180px - 2 * clamp(32px, 5vw, 96px)) / 2 + clamp(32px, 5vw, 96px) / 2); width: 1px; background: var(--filet); transform-origin: top; }
-  .cmp-head { display: grid; gap: 18px; align-content: start; padding-bottom: 56px; transition: opacity .6s var(--ease); }
-  .cmp-head p { margin: 0; }
-  .cmp-name { font-family: var(--serif); font-weight: 400; font-size: clamp(56px, 8vw, 128px); line-height: 0.95; margin: 0; letter-spacing: -0.02em; }
-  .cmp-teaser { max-width: 40ch; font-size: 16px; }
-  .cmp-price { font-size: 28px; }
-  .cmp-head .link-line { justify-self: start; margin-top: 8px; }
-  .cmp-lab, .cmp-val { padding: 16px 0; border-top: 1px solid var(--filet); transition: opacity .6s var(--ease), background .4s; }
-  .cmp-lab { color: var(--pierre); }
-  .cmp-val { display: flex; align-items: baseline; gap: 10px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--cognac); flex: none; transform: translateY(-1px); }
-  .dot.full { background: var(--cognac); }
-  .cmp-grid[data-hover="0"] [data-col="1"], .cmp-grid[data-hover="1"] [data-col="0"] { opacity: 0.45; }
-
-  /* S3 */
-  .duo { padding-block: clamp(48px, 8vh, 96px) clamp(96px, 14vh, 180px); overflow: hidden; }
-  .band { color: var(--bone); opacity: .9; }
-  .duo-body { margin-top: clamp(40px, 8vh, 96px); }
-  .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); margin-top: 56px; }
-  .tile { position: relative; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 28px; }
-  :global(.tex) { position: absolute; inset: 0; }
-  :global(.shot) { width: 100%; height: 100%; object-fit: cover; }
-  .duo h3 { font-size: clamp(26px, 2.6vw, 36px); font-weight: 300; margin: 0 0 10px; }
-  .duo article p { margin: 0; max-width: 38ch; }
-  .duo-foot { display: flex; flex-wrap: wrap; gap: 32px; align-items: baseline; margin-top: 64px; }
-  .made { color: var(--laiton); margin: 0; }
-  .note { margin-top: 24px; }
-
-  /* S4 */
-  .invite { text-align: center; display: grid; justify-items: center; gap: 32px; }
-  .small-display { font-size: clamp(2.6rem, 6vw, 6rem); max-width: 14ch; }
-  .invite-txt { max-width: 40ch; margin: 0; font-size: 16px; }
+  /* 4 · artisans */
+  .artisans { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(32px, 6vw, 112px); align-items: end; }
+  .art-txt { display: grid; gap: 22px; justify-items: start; align-self: center; }
+  .art-txt p { margin: 0; max-width: 38ch; }
+  .arches { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.5vw, 40px); }
+  .arches figure { margin: 0; display: grid; gap: 16px; }
+  .arches figure:nth-child(2) { margin-top: clamp(40px, 8vh, 120px); }
+  .arch { position: relative; aspect-ratio: 3 / 4.4; overflow: hidden; border-radius: 50vw 50vw 0 0; background: var(--ink-2); }
+  .arch :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .arches figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .arches figcaption .serif { font-size: 26px; }
 
   @media (max-width: 900px) {
-    .hero-top { width: auto; top: 13vh; bottom: 40px; display: flex; flex-direction: column; align-items: flex-start; }
-    .ctas { margin-top: auto !important; }
-    .hero-top h1 { font-size: clamp(2.6rem, 11.5vw, 4.4rem); }
-    .hl { white-space: normal; }
-    .sub { display: none; }
-    .kicker { margin-bottom: 18px; }
-    .ctas { gap: 20px; margin-top: 24px; }
-    .ctas .btn { padding: 14px 18px; letter-spacing: .2em; }
-    .cue { display: none; }
-    .tour-list { grid-template-columns: 1fr; }
-    .is-pinned .tour { width: 100%; padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom)); }
-    .is-pinned .tour::before { content: ''; position: absolute; inset: -40px 0 0; z-index: -1; background: linear-gradient(to top, rgba(236,235,232,.94) 45%, rgba(236,235,232,0)); opacity: 0; transition: opacity .6s var(--ease); }
-    .is-pinned .tour.is-on::before { opacity: 1; }
-    .is-pinned .tour-label { font-size: 26px; }
-    .is-pinned .tour-text { font-size: 18px; margin-top: 6px; }
-    .is-pinned .tour-end { bottom: 32px; flex-direction: row; }
-    .cmp-grid { grid-template-columns: 1fr 1fr; column-gap: 20px; }
-    .cmp-corner { grid-column: 1 / -1; margin-bottom: 32px; }
-    .cmp-rule { left: 50%; }
-    .cmp-row .cmp-lab { grid-column: 1 / -1; padding: 18px 0 4px; }
-    .cmp-row .cmp-val { border-top: 0; padding-top: 4px; font-size: 14px; }
-    .cmp-name { font-size: 40px; }
-    .cmp-teaser { font-size: 14px; }
-    .cmp-head { gap: 12px; padding-bottom: 32px; }
-    .duo-grid { grid-template-columns: 1fr; }
-    .tile { aspect-ratio: 4 / 3; }
+    .hook-title { font-size: clamp(3rem, 15vw, 5.4rem); }
+    .hook-kicker { top: calc(72px + 1vh); padding-inline: var(--gutter); }
+    .hook-end { bottom: calc(28px + env(safe-area-inset-bottom)); }
+    .cards, .matiere, .artisans { grid-template-columns: 1fr; }
+    .mat-panel { aspect-ratio: 4 / 5; }
+    .arches figure:nth-child(2) { margin-top: 48px; }
+    .arches figcaption { flex-direction: column; gap: 2px; }
   }
 </style>
