@@ -1,0 +1,500 @@
+# Construit la scène « pièce de vie brutaliste » pour le shoot de la chaise Aplomb.
+# A exécuter dans Blender 5.2 (via le MCP ou Texte > Exécuter). Unités : mètres, Z vers le haut.
+import bpy, bmesh, math, os
+from mathutils import Vector
+
+ROOT = r"C:\Users\Clément\Documents\GitHub\michel-valade"
+ASSETS = os.path.join(ROOT, "shoot-blender", "assets")
+CHAIR = os.path.join(ROOT, "assets", "models-source", "chair-blender.glb")
+
+# Dimensions de la pièce
+BACK_Y = 2.0          # mur du fond
+LEFT_X = -2.4         # mur gauche (fenêtre)
+RIGHT_X = 3.2
+FRONT_Y = -5.0
+H = 3.4               # hauteur sous plafond
+WALL_T = 0.45         # épaisseur des murs (embrasure profonde)
+
+bpy.ops.wm.read_homefile(use_empty=True)
+scene = bpy.context.scene
+
+
+def tex_path(name, kind):
+    d = os.path.join(ASSETS, "textures", name)
+    for f in os.listdir(d):
+        if f"_{kind}_" in f:
+            return os.path.join(d, f)
+    return None
+
+
+def pbr_material(name, tex, scale=1.0, tint=None, rough_mul=1.0, bump=0.3, sat=1.0, val=1.0):
+    """Matériau PBR à partir d'une texture Poly Haven (coordonnées objet en mètres)."""
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree
+    nodes, links = nt.nodes, nt.links
+    bsdf = nodes["Principled BSDF"]
+    coord = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (scale, scale, scale)
+    links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+
+    def img(kind, non_color=False):
+        p = tex_path(tex, kind)
+        if not p:
+            return None
+        n = nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(p, check_existing=True)
+        n.projection = "BOX"
+        n.projection_blend = 0.25
+        if non_color:
+            n.image.colorspace_settings.name = "Non-Color"
+        links.new(mapping.outputs["Vector"], n.inputs["Vector"])
+        return n
+
+    diff = img("diff")
+    if diff:
+        hsv = nodes.new("ShaderNodeHueSaturation")
+        hsv.inputs["Saturation"].default_value = sat
+        hsv.inputs["Value"].default_value = val
+        links.new(diff.outputs["Color"], hsv.inputs["Color"])
+        out = hsv.outputs["Color"]
+        if tint:
+            mix = nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "MULTIPLY"
+            mix.inputs["Factor"].default_value = 1.0
+            mix.inputs[7].default_value = (*tint, 1)
+            links.new(out, mix.inputs[6])
+            out = mix.outputs[2]
+        links.new(out, bsdf.inputs["Base Color"])
+    r = img("rough", True)
+    if r:
+        mr = nodes.new("ShaderNodeMath")
+        mr.operation = "MULTIPLY"
+        mr.inputs[1].default_value = rough_mul
+        links.new(r.outputs["Color"], mr.inputs[0])
+        links.new(mr.outputs[0], bsdf.inputs["Roughness"])
+    n = img("nor", True)
+    if n:
+        nm = nodes.new("ShaderNodeNormalMap")
+        nm.inputs["Strength"].default_value = 1.0
+        links.new(n.outputs["Color"], nm.inputs["Color"])
+        d = img("disp", True)
+        if d and bump > 0:
+            b = nodes.new("ShaderNodeBump")
+            b.inputs["Strength"].default_value = bump
+            b.inputs["Distance"].default_value = 0.01
+            links.new(d.outputs["Color"], b.inputs["Height"])
+            links.new(nm.outputs["Normal"], b.inputs["Normal"])
+            links.new(b.outputs["Normal"], bsdf.inputs["Normal"])
+        else:
+            links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+def box(name, x0, x1, y0, y1, z0, z1, mat=None, coll=None):
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=bm.verts)
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me)
+    o.location = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+    if mat:
+        o.data.materials.append(mat)
+    (coll or scene.collection).objects.link(o)
+    return o
+
+
+def apply_modifiers(o):
+    """Applique les modificateurs sans opérateur (contexte MCP limité)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = o.evaluated_get(dg)
+    me = bpy.data.meshes.new_from_object(ev)
+    o.modifiers.clear()
+    old = o.data
+    o.data = me
+    bpy.data.meshes.remove(old)
+
+
+def collection(name):
+    c = bpy.data.collections.new(name)
+    scene.collection.children.link(c)
+    return c
+
+
+C_ROOM = collection("Piece")
+C_PROPS = collection("Accessoires")
+C_CHAIR = collection("Chaise_Aplomb")
+C_LIGHT = collection("Lumieres")
+C_CAM = collection("Cameras")
+
+# ---------------------------------------------------------------- matériaux
+def limewash(name, c1, c2, rough=(0.85, 0.95), noise_scale=1.2, bump_tex=None, bump_scale=1.0,
+             bump_strength=0.08, detail_scale=None, color_from_bump=0.0):
+    """Enduit / béton procédural : nuages de couleur doux + relief tiré d'une texture Poly Haven."""
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree; n = nt.nodes; l = nt.links
+    bsdf = n["Principled BSDF"]
+    tc = n.new("ShaderNodeTexCoord")
+    nz = n.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = noise_scale
+    nz.inputs["Detail"].default_value = 6
+    nz.inputs["Roughness"].default_value = 0.62
+    l.new(tc.outputs["Object"], nz.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.35
+    ramp.color_ramp.elements[0].color = (*c1, 1)
+    ramp.color_ramp.elements[1].position = 0.68
+    ramp.color_ramp.elements[1].color = (*c2, 1)
+    l.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    l.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    rr = n.new("ShaderNodeMapRange")
+    rr.inputs["To Min"].default_value = rough[0]
+    rr.inputs["To Max"].default_value = rough[1]
+    l.new(nz.outputs["Fac"], rr.inputs["Value"])
+    l.new(rr.outputs["Result"], bsdf.inputs["Roughness"])
+    if bump_tex:
+        mp = n.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (bump_scale,) * 3
+        l.new(tc.outputs["Object"], mp.inputs["Vector"])
+        im = n.new("ShaderNodeTexImage")
+        im.image = bpy.data.images.load(tex_path(bump_tex, "disp"), check_existing=True)
+        im.image.colorspace_settings.name = "Non-Color"
+        im.projection = "BOX"; im.projection_blend = 0.3
+        l.new(mp.outputs["Vector"], im.inputs["Vector"])
+        bp = n.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = bump_strength
+        bp.inputs["Distance"].default_value = 0.005
+        l.new(im.outputs["Color"], bp.inputs["Height"])
+        l.new(bp.outputs["Normal"], bsdf.inputs["Normal"])
+        if color_from_bump > 0:
+            # assombrit les creux du relief (fibres, tissage)
+            ao = n.new("ShaderNodeMix"); ao.data_type = "RGBA"; ao.blend_type = "MULTIPLY"
+            ao.inputs["Factor"].default_value = color_from_bump
+            l.new(ramp.outputs["Color"], ao.inputs[6])
+            l.new(im.outputs["Color"], ao.inputs[7])
+            l.new(ao.outputs[2], bsdf.inputs["Base Color"])
+    return m
+
+
+# enduit à la chaux, crème chaud et légèrement nuagé
+M_WALL = limewash("Enduit_chaux", (0.66, 0.61, 0.54), (0.80, 0.75, 0.67), rough=(0.82, 0.95),
+                  noise_scale=0.9, bump_tex="beige_wall_001", bump_scale=0.5, bump_strength=0.12)
+# béton ciré clair, un peu satiné
+M_FLOOR = limewash("Beton_cire", (0.55, 0.53, 0.50), (0.66, 0.64, 0.60), rough=(0.38, 0.55),
+                   noise_scale=0.7, bump_tex="smooth_concrete_floor", bump_scale=0.4, bump_strength=0.04)
+# tapis en laine tissée : couleur unie lin, relief de tissage
+M_RUG = limewash("Tapis_laine_tissee", (0.80, 0.71, 0.58), (0.90, 0.81, 0.67), rough=(0.92, 1.0),
+                 noise_scale=6.0, bump_tex="wool_boucle", bump_scale=2.5, bump_strength=1.0,
+                 color_from_bump=0.55)
+M_RUG.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = 0.6
+M_LINEN = pbr_material("Abat_jour_lin", "rough_linen", scale=4.0,
+                       tint=(0.95, 0.92, 0.86), rough_mul=1.0, bump=0.2, sat=0.3, val=1.2)
+# l'abat-jour laisse passer un peu de lumière
+M_LINEN.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.0
+M_LINEN.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 0.25
+
+M_BLACK = bpy.data.materials.new("Metal_noir_mat")
+b = M_BLACK.node_tree.nodes["Principled BSDF"]
+b.inputs["Base Color"].default_value = (0.012, 0.012, 0.012, 1)
+b.inputs["Metallic"].default_value = 0.6
+b.inputs["Roughness"].default_value = 0.42
+
+M_GLASS = bpy.data.materials.new("Verre_fume")
+g = M_GLASS.node_tree.nodes["Principled BSDF"]
+g.inputs["Base Color"].default_value = (0.78, 0.72, 0.64, 1)
+g.inputs["Transmission Weight"].default_value = 1.0
+g.inputs["Roughness"].default_value = 0.02
+g.inputs["IOR"].default_value = 1.47
+
+# ---------------------------------------------------------------- la pièce
+box("Sol", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, BACK_Y + WALL_T, -0.1, 0.0, M_FLOOR, C_ROOM)
+box("Plafond", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, BACK_Y + WALL_T, H, H + 0.2, M_WALL, C_ROOM)
+box("Mur_fond", LEFT_X - WALL_T, RIGHT_X + WALL_T, BACK_Y, BACK_Y + WALL_T, 0, H, M_WALL, C_ROOM)
+box("Mur_droit", RIGHT_X, RIGHT_X + WALL_T, FRONT_Y, BACK_Y, 0, H, M_WALL, C_ROOM)
+box("Mur_face", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, FRONT_Y, 0, H, M_WALL, C_ROOM)
+
+# mur gauche percé d'une grande fenêtre verticale à embrasure profonde
+WIN_Y0, WIN_Y1, WIN_Z0, WIN_Z1 = -1.35, -0.2, 0.32, 3.0
+left = box("Mur_gauche", LEFT_X - WALL_T, LEFT_X, FRONT_Y, BACK_Y, 0, H, M_WALL, C_ROOM)
+cutter = box("decoupe_fenetre", LEFT_X - WALL_T - 0.2, LEFT_X + 0.2, WIN_Y0, WIN_Y1, WIN_Z0, WIN_Z1, None, C_ROOM)
+mod = left.modifiers.new("Fenetre", "BOOLEAN")
+mod.object = cutter
+mod.operation = "DIFFERENCE"
+apply_modifiers(left)
+bpy.data.objects.remove(cutter)
+# léger arrondi des arêtes pour accrocher la lumière
+for o in C_ROOM.objects:
+    bv = o.modifiers.new("Arrondi", "BEVEL")
+    bv.width = 0.012
+    bv.segments = 3
+    bv.limit_method = "ANGLE"
+
+# ---------------------------------------------------------------- tapis
+rug = box("Tapis", -1.85, 1.15, -0.6, 1.45, 0.0, 0.014, M_RUG, C_PROPS)
+bv = rug.modifiers.new("Arrondi", "BEVEL"); bv.width = 0.006; bv.segments = 2
+
+# ---------------------------------------------------------------- vase en verre à bulles
+profile = [(0.0, 0.0), (0.075, 0.0), (0.095, 0.03), (0.098, 0.07), (0.075, 0.11),
+           (0.062, 0.125), (0.085, 0.17), (0.09, 0.215), (0.07, 0.255), (0.05, 0.28),
+           (0.058, 0.31), (0.062, 0.34), (0.058, 0.36)]
+me = bpy.data.meshes.new("Vase")
+bm = bmesh.new()
+vs = [bm.verts.new((r, 0, z)) for r, z in profile]
+for a, c in zip(vs, vs[1:]):
+    bm.edges.new((a, c))
+bm.to_mesh(me); bm.free()
+vase = bpy.data.objects.new("Vase_verre", me)
+C_PROPS.objects.link(vase)
+s = vase.modifiers.new("Revolution", "SCREW"); s.steps = 64; s.render_steps = 64; s.use_merge_vertices = True
+so = vase.modifiers.new("Epaisseur", "SOLIDIFY"); so.thickness = 0.004
+sub = vase.modifiers.new("Lissage", "SUBSURF"); sub.levels = 2; sub.render_levels = 2
+vase.data.materials.append(M_GLASS)
+for p in vase.data.polygons:
+    p.use_smooth = True
+VASE_POS = (0.75, 1.68, 0.0)
+vase.location = VASE_POS
+vase.scale = (1.5, 1.5, 1.5)
+
+# bouquet sec : branches Poly Haven redressées + plumes de pampa en particules
+M_STEM = bpy.data.materials.new("Tige_seche")
+p = M_STEM.node_tree.nodes["Principled BSDF"]
+p.inputs["Base Color"].default_value = (0.36, 0.25, 0.15, 1)
+p.inputs["Roughness"].default_value = 0.7
+M_PAMPA = bpy.data.materials.new("Pampa")
+p = M_PAMPA.node_tree.nodes["Principled BSDF"]
+p.inputs["Base Color"].default_value = (0.78, 0.66, 0.50, 1)
+p.inputs["Roughness"].default_value = 0.6
+p.inputs["Sheen Weight"].default_value = 0.5
+p.inputs["Transmission Weight"].default_value = 0.2
+
+mdir = os.path.join(ASSETS, "models", "dry_branches_medium_01")
+gl = [f for f in os.listdir(mdir) if f.endswith(".gltf")][0]
+before = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=os.path.join(mdir, gl))
+branches = [o for o in bpy.data.objects if o not in before]
+grp = bpy.data.objects.new("Bouquet", None)
+C_PROPS.objects.link(grp)
+grp.location = (VASE_POS[0], VASE_POS[1], 0.0)
+for o in branches:
+    for c in o.users_collection:
+        c.objects.unlink(o)
+    C_PROPS.objects.link(o)
+    o.parent = grp
+    o.matrix_parent_inverse.identity()
+    o.location = (0, 0, 0)
+    o.rotation_mode = "XYZ"
+    if o.type == "MESH":
+        o.data.materials.clear()
+        o.data.materials.append(M_STEM)
+tilts = {"a": (0, 0, 0.62), "b": (10, 40, 0.75), "c": (-12, -60, 0.8)}
+bpy.context.view_layer.update()
+for o in branches:
+    k = o.name.split("_")[-1][:1]
+    t, spin, sc = tilts.get(k, (0, 0, 0.7))
+    o.rotation_euler = (math.radians(90 + t), 0, math.radians(spin))
+    o.scale = (sc, sc, sc)
+    bpy.context.view_layer.update()
+    zs = [(o.matrix_world @ Vector(c)).z for c in o.bound_box]
+    o.location.z += 0.04 - min(zs)
+
+import random
+random.seed(7)
+def pampa(i, height, lean, az):
+    top = Vector((math.sin(math.radians(lean)) * math.cos(math.radians(az)) * height,
+                  math.sin(math.radians(lean)) * math.sin(math.radians(az)) * height,
+                  math.cos(math.radians(lean)) * height))
+    base = Vector((VASE_POS[0], VASE_POS[1], 0.03))
+    # tige
+    cu = bpy.data.curves.new(f"Tige_pampa_{i}", "CURVE")
+    cu.dimensions = "3D"; cu.bevel_depth = 0.0022; cu.bevel_resolution = 2
+    sp = cu.splines.new("BEZIER"); sp.bezier_points.add(1)
+    for bp_, co in zip(sp.bezier_points, (base, base + top)):
+        bp_.co = co; bp_.handle_left_type = bp_.handle_right_type = "AUTO"
+    st = bpy.data.objects.new(f"Tige_pampa_{i}", cu)
+    st.data.materials.append(M_STEM)
+    C_PROPS.objects.link(st)
+    # plume : centaines de fibres courbes (courbes fines), plus dense au centre
+    axis = top.normalized()
+    side = axis.cross(Vector((0, 0, 1)))
+    if side.length < 1e-3:
+        side = Vector((1, 0, 0))
+    side.normalize()
+    side2 = axis.cross(side).normalized()
+    L = 0.40 + random.uniform(-0.04, 0.06)
+    start = base + top - axis * (L * 0.85)
+    pc = bpy.data.curves.new(f"Plume_{i}", "CURVE")
+    pc.dimensions = "3D"; pc.bevel_depth = 0.00035; pc.bevel_resolution = 0
+    for _ in range(2600):
+        t = random.random()
+        env = math.sin(math.pi * min(1.0, t * 1.05)) ** 0.6
+        ang = random.uniform(0, 2 * math.pi)
+        out = side * math.cos(ang) + side2 * math.sin(ang)
+        ln = 0.11 * env * random.uniform(0.6, 1.1) + 0.01
+        up = random.uniform(0.9, 1.6)
+        p0 = start + axis * (t * L)
+        p1 = p0 + (out * 0.55 + axis * up * 0.5).normalized() * ln * 0.5
+        p2 = p0 + (out * 0.75 + axis * up * 0.55 - Vector((0, 0, 0.25))).normalized() * ln
+        sp = pc.splines.new("POLY"); sp.points.add(2)
+        for pt, co in zip(sp.points, (p0, p1, p2)):
+            pt.co = (*co, 1.0)
+            pt.radius = 1.0
+        sp.points[2].radius = 0.3
+    pl = bpy.data.objects.new(f"Plume_pampa_{i}", pc)
+    pl.data.materials.append(M_PAMPA)
+    C_PROPS.objects.link(pl)
+
+for i, (h, lean, az) in enumerate([(1.05, 7, 200), (1.18, 13, 150), (0.95, 18, 30),
+                                    (0.85, 22, 250), (1.12, 10, 80), (0.75, 26, 120)]):
+    pampa(i, h, lean, az)
+
+# ---------------------------------------------------------------- lampadaire noir à potence
+LX, LY = 1.85, 1.6
+box("Lampe_socle", LX - 0.16, LX + 0.16, LY - 0.16, LY + 0.16, 0, 0.022, M_BLACK, C_PROPS)
+box("Lampe_mat", LX - 0.009, LX + 0.009, LY - 0.009, LY + 0.009, 0.022, 1.78, M_BLACK, C_PROPS)
+box("Lampe_mat_2", LX - 0.009 - 0.05, LX + 0.009 - 0.05, LY - 0.009, LY + 0.009, 0.95, 1.78, M_BLACK, C_PROPS)
+box("Lampe_traverse_1", LX - 0.059, LX, LY - 0.009, LY + 0.009, 0.94, 0.958, M_BLACK, C_PROPS)
+box("Lampe_bras", LX - 0.40, LX + 0.009, LY - 0.009, LY + 0.009, 1.77, 1.788, M_BLACK, C_PROPS)
+box("Lampe_tige", LX - 0.40, LX - 0.385, LY - 0.0075, LY + 0.0075, 1.62, 1.77, M_BLACK, C_PROPS)
+me = bpy.data.meshes.new("Abat_jour")
+bm = bmesh.new()
+bmesh.ops.create_cone(bm, cap_ends=False, segments=96, radius1=0.2, radius2=0.2, depth=0.26)
+bm.to_mesh(me); bm.free()
+shade = bpy.data.objects.new("Abat_jour", me)
+shade.location = (LX - 0.39, LY, 1.53)
+C_PROPS.objects.link(shade)
+shade.data.materials.append(M_LINEN)
+so = shade.modifiers.new("Epaisseur", "SOLIDIFY"); so.thickness = 0.003
+for p in shade.data.polygons:
+    p.use_smooth = True
+
+# ---------------------------------------------------------------- la chaise
+before = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=CHAIR)
+chair_objs = [o for o in bpy.data.objects if o not in before]
+chair = bpy.data.objects.new("Chaise_Aplomb", None)
+C_CHAIR.objects.link(chair)
+for o in chair_objs:
+    for c in o.users_collection:
+        c.objects.unlink(o)
+    C_CHAIR.objects.link(o)
+    if o.parent is None:
+        o.parent = chair
+    if o.type == "MESH":
+        for p in o.data.polygons:
+            p.use_smooth = True
+CHAIR_POS, CHAIR_ROT = Vector((-0.55, 0.95, 0.014)), -28.0   # posée sur le tapis, dans le rayon de soleil
+chair.location = CHAIR_POS
+chair.rotation_euler = (0, 0, math.radians(CHAIR_ROT))
+
+
+def on_chair(x, y, z):
+    """Point exprimé dans le repère de la chaise (avant = -Y) -> coordonnées monde."""
+    a = math.radians(CHAIR_ROT)
+    return Vector((CHAIR_POS.x + x * math.cos(a) - y * math.sin(a),
+                   CHAIR_POS.y + x * math.sin(a) + y * math.cos(a), z))
+
+# chrome miroir légèrement adouci, cuir avec un peu de brillance
+mt = bpy.data.materials.get("metal")
+if mt:
+    p = mt.node_tree.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (0.86, 0.86, 0.87, 1)
+    p.inputs["Metallic"].default_value = 1.0
+    p.inputs["Roughness"].default_value = 0.06
+cu = bpy.data.materials.get("cuir")
+if cu:
+    p = cu.node_tree.nodes["Principled BSDF"]
+    p.inputs["Roughness"].default_value = 0.48
+    p.inputs["Sheen Weight"].default_value = 0.15
+
+# ---------------------------------------------------------------- lumière
+world = bpy.data.worlds.new("Ciel")
+scene.world = world
+wn = world.node_tree.nodes
+env = wn.new("ShaderNodeTexEnvironment")
+env.image = bpy.data.images.load(os.path.join(ASSETS, "hdri", "kloofendal_43d_clear_4k.exr"))
+mp = wn.new("ShaderNodeMapping"); tc = wn.new("ShaderNodeTexCoord")
+world.node_tree.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+world.node_tree.links.new(mp.outputs["Vector"], env.inputs["Vector"])
+world.node_tree.links.new(env.outputs["Color"], wn["Background"].inputs["Color"])
+wn["Background"].inputs["Strength"].default_value = 1.0
+
+# soleil rasant qui entre par la fenêtre et dessine une diagonale sur le mur du fond
+sun_data = bpy.data.lights.new("Soleil", "SUN")
+sun_data.energy = 9.0
+sun_data.angle = math.radians(1.6)      # ombres douces
+sun_data.color = (1.0, 0.89, 0.74)
+sun = bpy.data.objects.new("Soleil", sun_data)
+C_LIGHT.objects.link(sun)
+SUN_ELEV, SUN_AZ = 21.0, 47.0          # élévation, angle vers le fond de la pièce
+sun.rotation_euler = (0, 0, 0)
+d = Vector((math.cos(math.radians(SUN_ELEV)) * math.cos(math.radians(SUN_AZ)),
+            math.cos(math.radians(SUN_ELEV)) * math.sin(math.radians(SUN_AZ)),
+            -math.sin(math.radians(SUN_ELEV))))
+sun.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+# portail de lumière dans la fenêtre (aide Cycles à échantillonner le ciel)
+pd = bpy.data.lights.new("Portail_fenetre", "AREA")
+pd.shape = "RECTANGLE"; pd.size = WIN_Y1 - WIN_Y0; pd.size_y = WIN_Z1 - WIN_Z0
+pd.cycles.is_portal = True
+portal = bpy.data.objects.new("Portail_fenetre", pd)
+C_LIGHT.objects.link(portal)
+portal.location = (LEFT_X - WALL_T + 0.01, (WIN_Y0 + WIN_Y1) / 2, (WIN_Z0 + WIN_Z1) / 2)
+portal.rotation_euler = (0, math.radians(90), 0)
+
+# réflecteur doux côté appareil photo (comme un grand panneau blanc hors champ)
+fd = bpy.data.lights.new("Reflecteur", "AREA")
+fd.shape = "RECTANGLE"; fd.size = 2.5; fd.size_y = 2.0
+fd.energy = 60; fd.color = (1.0, 0.95, 0.88)
+fill = bpy.data.objects.new("Reflecteur", fd)
+C_LIGHT.objects.link(fill)
+fill.location = (0.8, -4.2, 1.6)
+fill.rotation_euler = Vector((0, 1, 0)).to_track_quat("-Z", "Y").to_euler()
+fill.visible_camera = False
+fill.visible_glossy = False
+
+# ---------------------------------------------------------------- caméras
+def camera(name, loc, target, lens, fstop=None, focus=None):
+    cd = bpy.data.cameras.new(name)
+    cd.lens = lens
+    cd.sensor_width = 36
+    if fstop:
+        cd.dof.use_dof = True
+        cd.dof.aperture_fstop = fstop
+        cd.dof.focus_distance = focus or (Vector(loc) - Vector(target)).length
+    o = bpy.data.objects.new(name, cd)
+    C_CAM.objects.link(o)
+    o.location = loc
+    o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    return o
+
+camera("Cam_1_ensemble", (0.35, -2.7, 0.95), (-0.25, 1.2, 0.85), 30, 8)
+camera("Cam_2_trois_quarts", on_chair(1.35, -1.75, 0.78), on_chair(0, 0, 0.5), 60, 4)
+camera("Cam_3_profil", on_chair(2.4, -0.2, 0.62), on_chair(0, 0.02, 0.52), 60, 5.6)
+camera("Cam_4_detail", on_chair(0.55, -0.62, 0.66), on_chair(0.2, -0.21, 0.46), 100, 2.8)
+scene.camera = bpy.data.objects["Cam_1_ensemble"]
+
+# ---------------------------------------------------------------- rendu
+scene.render.engine = "CYCLES"
+cp = bpy.context.preferences.addons["cycles"].preferences
+cp.compute_device_type = "OPTIX"
+cp.refresh_devices()
+for dev in cp.devices:
+    dev.use = dev.type == "OPTIX"
+scene.cycles.device = "GPU"
+scene.cycles.samples = 128
+scene.cycles.use_denoising = True
+scene.cycles.max_bounces = 12
+scene.cycles.transmission_bounces = 12
+scene.cycles.caustics_reflective = False
+scene.cycles.caustics_refractive = False
+scene.render.resolution_x = 1600
+scene.render.resolution_y = 1600
+scene.render.resolution_percentage = 100
+scene.view_settings.view_transform = "AgX"
+scene.view_settings.look = "AgX - Medium High Contrast"
+scene.view_settings.exposure = 0.8
+scene.render.image_settings.file_format = "PNG"
+
+result = {"objects": len(bpy.data.objects), "chair": [o.name for o in chair_objs]}
