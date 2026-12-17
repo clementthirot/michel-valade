@@ -14,10 +14,10 @@ m=np.minimum(np.minimum(x,1-x),np.minimum(y,1-y)); m=np.clip(m/0.18,0,1)
 H=hp*m+sh*(1-m); H=ndimage.gaussian_filter(H,0.8)
 H=(H-H.mean())/H.std()
 gx=ndimage.sobel(H,1,mode='wrap'); gy=ndimage.sobel(H,0,mode='wrap')
-k=0.09; n=np.dstack([-gx*k,gy*k,np.ones_like(H)]); n/=np.linalg.norm(n,axis=2,keepdims=True)
+k=0.15; n=np.dstack([-gx*k,gy*k,np.ones_like(H)]); n/=np.linalg.norm(n,axis=2,keepdims=True)
 Image.fromarray(((n*0.5+0.5)*255).astype(np.uint8)).save('/tmp/bag/tex/cuir_n.png')
 # albedo neutre (le coloris vient du facteur de couleur, teintable) : creux du grain un peu plus sombres, nuances de la photo
-alb=np.clip(0.93+H*0.035,0,1)
+alb=np.clip(0.9+H*0.06,0,1)
 Image.fromarray((np.dstack([alb]*3)*255).astype(np.uint8)).save('/tmp/bag/tex/cuir_albedo.png')
 r=np.clip(0.55+H*0.05,0,1)   # rugosité un peu plus forte dans les creux
 Image.fromarray((np.dstack([np.full_like(r,1),r,np.zeros_like(r)])*255).astype(np.uint8)).save('/tmp/bag/tex/cuir_orm.png')

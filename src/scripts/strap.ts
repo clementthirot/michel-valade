@@ -46,7 +46,7 @@ export class Strap {
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
     // UV : u en travers de la sangle, v le long (le grain du cuir et sa carte de relief suivent la sangle)
     const uv = new Float32Array((N + 1) * 4 * 2);
-    for (let i = 0; i <= N; i++) for (let k = 0; k < 4; k++) { uv[(i * 4 + k) * 2] = [0, 0.08, 0.08, 0][k]; uv[(i * 4 + k) * 2 + 1] = (i * LEN) / N / 4; }
+    for (let i = 0; i <= N; i++) for (let k = 0; k < 4; k++) { uv[(i * 4 + k) * 2] = [0, WIDTH / 0.12, WIDTH / 0.12, 0][k]; uv[(i * 4 + k) * 2 + 1] = (i * LEN) / N / 0.12; }
     this.geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     this.geo.setIndex(idx);
     this.mesh = new THREE.Mesh(this.geo, mat); this.mesh.name = 'bandouliere';

@@ -262,7 +262,7 @@ export class Viewer {
         const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => {
           const m = o.material as THREE.MeshStandardMaterial;
           m.envMapIntensity = m.name === 'metal' || m.name === 'laiton' ? 1.6 : 0.8;
-          if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(0.6); }
+          if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(1.0); }
         });
         this.bagLeather = leather.map((m) => ({ m, base: m.color.clone() }));
         this.bagLid = obj.getObjectByName('couvercle') ?? undefined;

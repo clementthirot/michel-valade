@@ -76,7 +76,7 @@ def cap(P,z,flip,uvs_scale,inset_rows=None):
     UV=[(v[0]/uvs_scale,v[1]/uvs_scale) for v in V]
     return V,UV,F
 
-TILE=0.07   # une tuile de grain = 7 cm
+TILE=0.12   # une tuile de grain = 12 cm (grain agrandi à la demande de Clément)
 # ---------- corps : fond arrondi + paroi extérieure
 R=0.0045
 P0=outline(); s=arclen(P0); per=s[-1]
