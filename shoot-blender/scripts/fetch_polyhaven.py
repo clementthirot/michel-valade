@@ -9,7 +9,7 @@ def save(url, path):
     if not os.path.exists(path):
         open(path, "wb").write(get(url))
     return path
-TEX = ["white_plaster_rough_02", "beige_wall_001", "smooth_concrete_floor", "wool_boucle", "rough_linen", "poly_wool_herringbone", "patterned_clay_plaster"]
+TEX = ["white_plaster_rough_02", "beige_wall_001", "smooth_concrete_floor", "wool_boucle", "rough_linen", "poly_wool_herringbone", "patterned_clay_plaster", "smoked_walnut_veneer", "oak_veneer_01"]
 MAPS = {"Diffuse": "diff", "nor_gl": "nor", "Rough": "rough", "Displacement": "disp"}
 for t in TEX:
     f = json.loads(get(f"https://api.polyhaven.com/files/{t}"))

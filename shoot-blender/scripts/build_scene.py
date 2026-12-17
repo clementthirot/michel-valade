@@ -263,7 +263,7 @@ sub = vase.modifiers.new("Lissage", "SUBSURF"); sub.levels = 2; sub.render_level
 vase.data.materials.append(M_GLASS)
 for p in vase.data.polygons:
     p.use_smooth = True
-VASE_POS = (0.75, 1.68, 0.0)
+VASE_POS = (1.3, 1.72, 0.0)
 vase.location = VASE_POS
 vase.scale = (1.5, 1.5, 1.5)
 
@@ -360,7 +360,7 @@ for i, (h, lean, az) in enumerate([(1.05, 7, 200), (1.18, 13, 150), (0.95, 18, 3
     pampa(i, h, lean, az)
 
 # ---------------------------------------------------------------- lampadaire noir à potence
-LX, LY = 1.85, 1.6
+LX, LY = 2.25, 1.6
 box("Lampe_socle", LX - 0.16, LX + 0.16, LY - 0.16, LY + 0.16, 0, 0.022, M_BLACK, C_PROPS)
 box("Lampe_mat", LX - 0.009, LX + 0.009, LY - 0.009, LY + 0.009, 0.022, 1.78, M_BLACK, C_PROPS)
 box("Lampe_mat_2", LX - 0.009 - 0.05, LX + 0.009 - 0.05, LY - 0.009, LY + 0.009, 0.95, 1.78, M_BLACK, C_PROPS)
@@ -412,9 +412,50 @@ def top_of(root):
     return max((o.matrix_world @ Vector(c)).z for o in root.children_recursive if o.type == "MESH" for c in o.bound_box)
 
 
-stool = import_model("wooden_stool_02", (-1.75, 1.6, 0.0), rot_z=8)
-import_model("ceramic_vase_04", (-1.72, 1.6, 0.0), rot_z=-30, on_top_of=stool)
-import_model("ceramic_vase_02", (-1.25, 1.72, 0.0), rot_z=15)
+# ---------------------------------------------------------------- enfilade basse en chêne, au fond
+EN_X0, EN_X1, EN_Y0, EN_Y1, EN_H = -1.45, 0.95, 1.52, 1.98, 0.70
+M_OAK = pbr_material("Chene_huile", "oak_veneer_01", scale=1.6, tint=(0.98, 0.92, 0.84),
+                     rough_mul=0.9, bump=0.05, sat=0.5, val=1.0)
+M_GROOVE = bpy.data.materials.new("Joint_sombre")
+M_GROOVE.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.016, 0.012, 1)
+C_ENF = collection("Enfilade_et_sac")
+PL = 0.09   # socle en retrait
+box("Enfilade_socle", EN_X0 + 0.06, EN_X1 - 0.06, EN_Y0 + 0.06, EN_Y1 - 0.02, 0, PL, M_BLACK, C_ENF)
+caisson = box("Enfilade_caisson", EN_X0, EN_X1, EN_Y0, EN_Y1, PL, EN_H - 0.03, M_OAK, C_ENF)
+plateau = box("Enfilade_plateau", EN_X0 - 0.01, EN_X1 + 0.01, EN_Y0 - 0.01, EN_Y1, EN_H - 0.03, EN_H, M_OAK, C_ENF)
+for o in (caisson, plateau):
+    bv = o.modifiers.new("Arrondi", "BEVEL"); bv.width = 0.003; bv.segments = 2
+# quatre portes : joints verticaux fins + une gorge horizontale qui sert de poignée
+n_doors = 4
+w = (EN_X1 - EN_X0) / n_doors
+for i in range(1, n_doors):
+    x = EN_X0 + i * w
+    box(f"Enfilade_joint_{i}", x - 0.0015, x + 0.0015, EN_Y0 - 0.002, EN_Y0 + 0.01, PL + 0.01, EN_H - 0.04, M_GROOVE, C_ENF)
+box("Enfilade_gorge", EN_X0 + 0.01, EN_X1 - 0.01, EN_Y0 - 0.002, EN_Y0 + 0.02, EN_H - 0.052, EN_H - 0.042, M_GROOVE, C_ENF)
+
+# sac Fermoir posé sur l'enfilade
+BAG = os.path.join(ROOT, "assets", "models-source", "bag-blender.glb")
+before = set(bpy.data.objects)
+bpy.ops.import_scene.gltf(filepath=BAG)
+bag_objs = [o for o in bpy.data.objects if o not in before]
+bag = bpy.data.objects.new("Sac_Fermoir", None)
+C_ENF.objects.link(bag)
+for o in bag_objs:
+    for c in o.users_collection:
+        c.objects.unlink(o)
+    C_ENF.objects.link(o)
+    if o.parent is None:
+        o.parent = bag
+    if o.type == "MESH":
+        for p in o.data.polygons:
+            p.use_smooth = True
+BAG_POS = Vector((0.42, 1.74, EN_H))
+bag.location = BAG_POS
+bag.rotation_euler = (0, 0, math.radians(-18))
+
+ceramic = import_model("ceramic_vase_04", (-1.15, 1.75, 0.0), rot_z=-30)
+ceramic.location.z += EN_H   # cruche posée sur l'enfilade, côté gauche
+import_model("ceramic_vase_02", (-1.85, 1.72, 0.0), rot_z=15)
 
 # ---------------------------------------------------------------- la chaise
 before = set(bpy.data.objects)
@@ -538,6 +579,10 @@ camera("Cam_1_ensemble", (0.35, -2.7, 0.95), (-0.25, 1.2, 0.85), 30, 8)
 camera("Cam_2_trois_quarts", on_chair(1.35, -1.75, 0.78), on_chair(0, 0, 0.5), 60, 4)
 camera("Cam_3_profil", on_chair(2.4, -0.2, 0.62), on_chair(0, 0.02, 0.52), 60, 5.6)
 camera("Cam_4_detail", on_chair(0.55, -0.62, 0.66), on_chair(0.2, -0.21, 0.46), 100, 2.8)
+# le sac : même axe que la vue 3/4, mise au point sur le sac (la chaise passe en flou au premier plan)
+camera("Cam_5_sac", (0.9, -0.6, 1.05), BAG_POS + Vector((0, 0, 0.16)), 85, 2.8)
+# passage chaise -> sac : la chaise en amorce floue, mise au point sur le sac
+camera("Cam_6_chaise_vers_sac", (-1.25, -0.35, 0.92), BAG_POS + Vector((0, 0, 0.14)), 70, 2.0)
 scene.camera = bpy.data.objects["Cam_1_ensemble"]
 
 # ---------------------------------------------------------------- rendu
