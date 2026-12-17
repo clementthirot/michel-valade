@@ -3,7 +3,7 @@ import bpy, bmesh, math, numpy as np
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
 TEX='/tmp/bag/tex/'
-W=0.42; D=0.42; SEAT=0.455; TOP=0.82; LOW=0.10; BACK0=0.60; R=0.0065
+W=0.44; D=0.44; SEAT=0.455; TOP=1.02; LOW=0.11; BACK0=0.80; R=0.0065
 BOW=0.035   # cintrage du dossier (vers l'arrière)
 def srgb(h):
     h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in (0,2,4)]

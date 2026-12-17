@@ -58,9 +58,9 @@ export const pieces: Piece[] = [
     madeIn: 'Fabriquée à l’atelier, France',
     palette: { leather: '#6b3a22', metal: '#d9d9db' },
     hotspots: [
-      { label: 'Soudure', text: 'Chaque jonction est soudée, reprise à la lime, puis polie jusqu’à disparaître.', position: [0.303, 0.144, 0.329] },
-      { label: 'Tressage', text: 'Les sangles de veau sont croisées et tendues à la main, une à une.', position: [0.05, 1.025, -0.314] },
-      { label: 'Numéro gravé', text: 'Le numéro de la chaise est gravé sous l’assise, sur la traverse.', position: [0, 0.645, 0.329] },
+      { label: 'Soudure', text: 'Chaque jonction est soudée, reprise à la lime, puis polie jusqu’à disparaître.', position: [0.256, 0.128, 0.277] },
+      { label: 'Tressage', text: 'Les sangles de veau sont croisées et tendues à la main, une à une.', position: [0.058, 1.059, -0.264] },
+      { label: 'Numéro gravé', text: 'Le numéro de la chaise est gravé sous l’assise, sur la traverse.', position: [0, 0.52, 0.277] },
     ],
     description: 'Chaise en acier poli miroir, assise et dossier en sangles de veau pleine fleur tressées à la main. Édition numérotée de douze, faite en France.',
     meta: 'Chaise Aplomb : acier poli miroir et sangles de veau pleine fleur tressées à la main. Édition de douze, 250 € la pièce, réalisée à la commande en France.',
@@ -94,9 +94,9 @@ export const pieces: Piece[] = [
     // le premier coloris (lavande) est la couleur du cuir dans le GLB : pas de teinte à appliquer
     variants: catalog.fermoir.variants.map((v, i) => ({ name: v.name, hex: i === 0 ? null : v.swatch, swatch: v.swatch })),
     hotspots: [
-      { label: 'Couvercle', text: 'Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières.', position: [0.062, 0.252, 0.022] },
-      { label: 'Bandoulière', text: 'Une sangle de cuir nouée, que l’on règle à sa hauteur.', position: [0.132, 0.70, 0.0] },
-      { label: 'Tranche', text: 'Teintée, poncée puis lissée à l’os, en sept passes.', position: [0.0, 0.247, 0.087] },
+      { label: 'Couvercle', text: 'Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières.', position: [0.055, 0.223, 0.019] },
+      { label: 'Bandoulière', text: 'Une sangle de cuir nouée, que l’on règle à sa hauteur.', position: [0.117, 0.618, 0.0] },
+      { label: 'Tranche', text: 'Teintée, poncée puis lissée à l’os, en sept passes.', position: [0.0, 0.218, 0.077] },
     ],
     description: 'Sac en veau pleine fleur, corps ovale, couvercle ajusté et bandoulière nouée. Coloris pastel. Édition numérotée de huit, faite en France.',
     meta: 'Sac Fermoir : veau pleine fleur, couvercle ajusté, bandoulière nouée, en coloris pastel. Édition de huit, 600 €. Metal Nature × Brunette Paris.',

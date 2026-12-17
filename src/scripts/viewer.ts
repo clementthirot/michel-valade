@@ -12,10 +12,10 @@ export type PieceSpec = { kind: string; model?: string; palette: { leather: stri
 export type Rig = { theta: number; phi: number; r: number; tx: number; ty: number; tz: number; fov: number };
 
 export const FLOOR = -0.555;
-const CHAIR_H = 1.2; // hauteur normalisée de la chaise (= 82 cm)
+const CHAIR_H = 1.2; // hauteur normalisée de la chaise (= 102 cm, proportions relevées sur les photos)
 // Le GLB est plus étroit que la vraie chaise (52 cm) : on prend la moyenne des échelles hauteur/largeur
 // pour que le sac (32 cm) paraisse à la bonne taille sur l'assise.
-export const CM = (CHAIR_H / 82 + 0.52 / 52) / 2;
+export const CM = (CHAIR_H / 102 + 0.52 / 52) / 2;
 
 /* ---------- matières procédurales ---------- */
 function leatherTexture(hex: string) {
