@@ -9,7 +9,7 @@ def save(url, path):
     if not os.path.exists(path):
         open(path, "wb").write(get(url))
     return path
-TEX = ["white_plaster_rough_02", "beige_wall_001", "smooth_concrete_floor", "wool_boucle", "rough_linen", "poly_wool_herringbone"]
+TEX = ["white_plaster_rough_02", "beige_wall_001", "smooth_concrete_floor", "wool_boucle", "rough_linen", "poly_wool_herringbone", "patterned_clay_plaster"]
 MAPS = {"Diffuse": "diff", "nor_gl": "nor", "Rough": "rough", "Displacement": "disp"}
 for t in TEX:
     f = json.loads(get(f"https://api.polyhaven.com/files/{t}"))
@@ -23,7 +23,7 @@ for h in ["kloofendal_43d_clear"]:
     f = json.loads(get(f"https://api.polyhaven.com/files/{h}"))
     save(f["hdri"]["4k"]["exr"]["url"], os.path.join(OUT, "hdri", f"{h}_4k.exr"))
     print("hdri", h)
-for m in ["dry_branches_medium_01", "ceramic_vase_03"]:
+for m in ["dry_branches_medium_01", "ceramic_vase_03", "wooden_stool_02", "ceramic_vase_02", "ceramic_vase_04"]:
     f = json.loads(get(f"https://api.polyhaven.com/files/{m}"))
     g = f["gltf"]["2k"]["gltf"]
     base = os.path.join(OUT, "models", m)

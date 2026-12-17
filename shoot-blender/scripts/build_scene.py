@@ -5,7 +5,8 @@ from mathutils import Vector
 
 ROOT = r"C:\Users\Clément\Documents\GitHub\michel-valade"
 ASSETS = os.path.join(ROOT, "shoot-blender", "assets")
-CHAIR = os.path.join(ROOT, "assets", "models-source", "chair-blender.glb")
+# modèle Tripo HD (génération multivue d'après les photos, ~1,5 M triangles), export Tripo Studio
+CHAIR = os.path.join(ASSETS, "models", "aplomb_tripo_hd", "aplomb-chaise-tripo.glb")
 
 # Dimensions de la pièce
 BACK_Y = 2.0          # mur du fond
@@ -179,8 +180,17 @@ def limewash(name, c1, c2, rough=(0.85, 0.95), noise_scale=1.2, bump_tex=None, b
 
 
 # enduit à la chaux, crème chaud et légèrement nuagé
-M_WALL = limewash("Enduit_chaux", (0.66, 0.61, 0.54), (0.80, 0.75, 0.67), rough=(0.82, 0.95),
-                  noise_scale=0.9, bump_tex="beige_wall_001", bump_scale=0.5, bump_strength=0.12)
+M_WALL = pbr_material("Enduit_argile_chaux", "patterned_clay_plaster", scale=0.32,
+                      tint=(1.0, 0.95, 0.88), rough_mul=1.0, bump=0.35, sat=0.25, val=1.35)
+# on adoucit le motif : 55 % de couleur unie crème, le relief reste entier
+_n = M_WALL.node_tree.nodes; _l = M_WALL.node_tree.links
+_bsdf = _n["Principled BSDF"]
+_src = _bsdf.inputs["Base Color"].links[0].from_socket
+_flat = _n.new("ShaderNodeMix"); _flat.data_type = "RGBA"
+_flat.inputs["Factor"].default_value = 0.55
+_flat.inputs[7].default_value = (0.76, 0.71, 0.63, 1)
+_l.new(_src, _flat.inputs[6]); _l.new(_flat.outputs[2], _bsdf.inputs["Base Color"])
+M_CEIL = limewash("Plafond_chaux", (0.70, 0.66, 0.60), (0.78, 0.74, 0.67), noise_scale=0.6)
 # béton ciré clair, un peu satiné
 M_FLOOR = limewash("Beton_cire", (0.55, 0.53, 0.50), (0.66, 0.64, 0.60), rough=(0.38, 0.55),
                    noise_scale=0.7, bump_tex="smooth_concrete_floor", bump_scale=0.4, bump_strength=0.04)
@@ -210,7 +220,7 @@ g.inputs["IOR"].default_value = 1.47
 
 # ---------------------------------------------------------------- la pièce
 box("Sol", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, BACK_Y + WALL_T, -0.1, 0.0, M_FLOOR, C_ROOM)
-box("Plafond", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, BACK_Y + WALL_T, H, H + 0.2, M_WALL, C_ROOM)
+box("Plafond", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, BACK_Y + WALL_T, H, H + 0.2, M_CEIL, C_ROOM)
 box("Mur_fond", LEFT_X - WALL_T, RIGHT_X + WALL_T, BACK_Y, BACK_Y + WALL_T, 0, H, M_WALL, C_ROOM)
 box("Mur_droit", RIGHT_X, RIGHT_X + WALL_T, FRONT_Y, BACK_Y, 0, H, M_WALL, C_ROOM)
 box("Mur_face", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, FRONT_Y, 0, H, M_WALL, C_ROOM)
@@ -369,6 +379,43 @@ so = shade.modifiers.new("Epaisseur", "SOLIDIFY"); so.thickness = 0.003
 for p in shade.data.polygons:
     p.use_smooth = True
 
+# ---------------------------------------------------------------- mobilier Poly Haven (CC0)
+def import_model(asset, loc, rot_z=0.0, scale=1.0, on_top_of=None):
+    """Importe un modèle Poly Haven, le pose au sol (ou sur un autre objet) et renvoie son pivot."""
+    d = os.path.join(ASSETS, "models", asset)
+    gl = [f for f in os.listdir(d) if f.endswith(".gltf")][0]
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(d, gl))
+    objs = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new(asset, None)
+    C_PROPS.objects.link(root)
+    for o in objs:
+        for c in o.users_collection:
+            c.objects.unlink(o)
+        C_PROPS.objects.link(o)
+        if o.parent is None:
+            o.parent = root
+    root.rotation_euler = (0, 0, math.radians(rot_z))
+    root.scale = (scale,) * 3
+    root.location = loc
+    bpy.context.view_layer.update()
+    zs = [(o.matrix_world @ Vector(c)).z for o in objs if o.type == "MESH" for c in o.bound_box]
+    base = loc[2]
+    if on_top_of is not None:
+        base = top_of(on_top_of)
+    root.location.z += base - min(zs)
+    bpy.context.view_layer.update()
+    return root
+
+
+def top_of(root):
+    return max((o.matrix_world @ Vector(c)).z for o in root.children_recursive if o.type == "MESH" for c in o.bound_box)
+
+
+stool = import_model("wooden_stool_02", (-1.75, 1.6, 0.0), rot_z=8)
+import_model("ceramic_vase_04", (-1.72, 1.6, 0.0), rot_z=-30, on_top_of=stool)
+import_model("ceramic_vase_02", (-1.25, 1.72, 0.0), rot_z=15)
+
 # ---------------------------------------------------------------- la chaise
 before = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=CHAIR)
@@ -379,11 +426,42 @@ for o in chair_objs:
     for c in o.users_collection:
         c.objects.unlink(o)
     C_CHAIR.objects.link(o)
-    if o.parent is None:
-        o.parent = chair
+    o.parent = chair
+    o.matrix_parent_inverse.identity()
     if o.type == "MESH":
+        o.name = "Aplomb_Tripo_HD"
+        # le maillage Tripo est centré (z de -0,5 à 0,5) et regarde vers +Y : on le pose et on le retourne
+        o.location = (0, 0, 0.5)
+        o.rotation_mode = "XYZ"   # l'import glTF met les objets en quaternion
+        o.rotation_euler = (0, 0, math.pi)
         for p in o.data.polygons:
             p.use_smooth = True
+        # un seul matériau Tripo : on sépare l'acier du cuir grâce au canal métal (ORM bleu)
+        m = o.data.materials[0]
+        m.name = "Aplomb_cuir_acier"
+        nt = m.node_tree; n = nt.nodes; l = nt.links
+        b_ = n["Principled BSDF"]
+        sep = [x for x in n if x.type == "SEPARATE_COLOR"][0]
+        col = [x for x in n if x.type == "TEX_IMAGE" and x.image.colorspace_settings.name == "sRGB"][0]
+        mask = n.new("ShaderNodeMapRange")
+        mask.inputs["From Min"].default_value = 0.3
+        mask.inputs["From Max"].default_value = 0.6
+        l.new(sep.outputs["Blue"], mask.inputs["Value"])
+        mc = n.new("ShaderNodeMix"); mc.data_type = "RGBA"
+        mc.inputs[7].default_value = (0.82, 0.82, 0.83, 1)          # acier brut poli
+        l.new(mask.outputs["Result"], mc.inputs["Factor"])
+        l.new(col.outputs["Color"], mc.inputs[6])
+        l.new(mc.outputs[2], b_.inputs["Base Color"])
+        rl = n.new("ShaderNodeMapRange")                              # cuir moins verni
+        rl.inputs["To Min"].default_value = 0.42
+        rl.inputs["To Max"].default_value = 0.75
+        l.new(sep.outputs["Green"], rl.inputs["Value"])
+        mr = n.new("ShaderNodeMix"); mr.data_type = "FLOAT"
+        mr.inputs[3].default_value = 0.24                             # acier légèrement brossé
+        l.new(mask.outputs["Result"], mr.inputs["Factor"])
+        l.new(rl.outputs["Result"], mr.inputs[2])
+        l.new(mr.outputs[0], b_.inputs["Roughness"])
+        l.new(mask.outputs["Result"], b_.inputs["Metallic"])
 CHAIR_POS, CHAIR_ROT = Vector((-0.55, 0.95, 0.014)), -28.0   # posée sur le tapis, dans le rayon de soleil
 chair.location = CHAIR_POS
 chair.rotation_euler = (0, 0, math.radians(CHAIR_ROT))
@@ -394,19 +472,6 @@ def on_chair(x, y, z):
     a = math.radians(CHAIR_ROT)
     return Vector((CHAIR_POS.x + x * math.cos(a) - y * math.sin(a),
                    CHAIR_POS.y + x * math.sin(a) + y * math.cos(a), z))
-
-# chrome miroir légèrement adouci, cuir avec un peu de brillance
-mt = bpy.data.materials.get("metal")
-if mt:
-    p = mt.node_tree.nodes["Principled BSDF"]
-    p.inputs["Base Color"].default_value = (0.86, 0.86, 0.87, 1)
-    p.inputs["Metallic"].default_value = 1.0
-    p.inputs["Roughness"].default_value = 0.06
-cu = bpy.data.materials.get("cuir")
-if cu:
-    p = cu.node_tree.nodes["Principled BSDF"]
-    p.inputs["Roughness"].default_value = 0.48
-    p.inputs["Sheen Weight"].default_value = 0.15
 
 # ---------------------------------------------------------------- lumière
 world = bpy.data.worlds.new("Ciel")
