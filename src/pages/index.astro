@@ -1,20 +1,16 @@
 ---
-// Accueil v7 (maquette de Clément, 2026-12-17) :
-// 1. hook : un cadre au centre, la chaise 3D dedans, le titre par-dessus ; au scroll le cadre grandit jusqu'aux bords
-//    de l'écran et la caméra tourne autour de la chaise ;
-// 2. deux cartes : la chaise, le sac ;
-// 3. texture du cuir (éclairée au pointeur) ;
-// 4. les artisans, deux images en arche ;
-// 5. pied de page.
-// Hook prolongé (2026-12-18, demande de Clément) : après l'ouverture, la chaise glisse à droite et les rôles de Michel
-// et Harmonie arrivent à gauche ; puis le cadre se réduit en carte et les photos s'enroulent autour en cylindre (réf. OTTO).
-// Récit (2026-12-18, demande de Clément) : récit épinglé Michel / Harmonie / la pièce
-// (Recit.astro + scripts/recit.ts), les gestes en chiffres (Gestes.astro), le service après l'atelier.
+// Accueil (croquis de Clément, 2026-12-18), de haut en bas :
+// 1. hook épinglé : cadre au centre avec la chaise 3D et le titre ; plein écran ; la chaise à droite et les rôles de
+//    Michel et Harmonie ; la section rétrécit en photo et part sur un seul ruban de photos qui tournoie, deux textes
+//    au centre du tube ; la dernière photo est la collection (#pieces), qui reprend le plein écran ;
+// 2. le plan épinglé (Plan.astro + scripts/plan.ts) : grille, processus et plans chaise/sac, zoom sur les portraits
+//    jusqu'aux artisans (#artisans, passé en slot) ;
+// 3. texture du cuir (éclairée au pointeur) ; 4. les gestes en chiffres (Gestes.astro) ; 5. pied de page.
 // Les textes apparaissent en flou + translation (fx.ts : data-chars, data-blur).
 import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
-import Recit from '../components/Recit.astro';
+import Plan from '../components/Plan.astro';
 import Gestes from '../components/Gestes.astro';
 import { SITE_NAME, COLLECTION } from '../data/site';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
@@ -36,10 +32,7 @@ const roles = [
   { house: 'Brunette Paris', name: 'Harmonie', mat: 'Le cuir', txt: 'Choisit les peaux une à une, coupe, coud au point sellier et teint chaque tranche à la main.' },
 ];
 // Un seul ruban : la chaise (le cadre 3D) en tête, ces photos à la suite, la collection en dernier.
-const helix = [
-  'sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressage', 'scene-sac', 'chaise-face', 'sac-detail-grain',
-  'scene-chaise-pieds', 'sac-anse-nouee', 'chaise-dos-trois-quarts', 'scene-chaise-sac', 'sac-porte-face', 'scene-ensemble',
-] as const;
+const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressage', 'scene-sac', 'sac-anse-nouee', 'scene-chaise-sac', 'sac-porte-face'] as const;
 ---
 <Base description="Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris." jsonld={jsonld} preloadChair>
   <!-- 1 · Hook : le cadre, la chaise, le titre -->
@@ -67,7 +60,10 @@ const helix = [
         </div>
       </div>
       <!-- le tube : un seul ruban de photos qui tournoie ; le texte au centre, les photos passent devant et derrière -->
-      <p class="tube-txt" id="tube-txt"><span class="mono">{aplomb.name} · {fermoir.name}</span><span class="tube-big serif">Deux matières,<br /><em>une seule ligne.</em></span></p>
+      <div class="tube-txt" id="tube-txt">
+        <p class="tube-t"><span class="mono">{aplomb.name} · {fermoir.name}</span><span class="tube-big serif">Deux matières,<br /><em>une seule ligne.</em></span></p>
+        <p class="tube-t"><span class="mono">Acier · veau pleine fleur</span><span class="tube-big serif">Dessinées ensemble,<br /><em>faites à la main.</em></span></p>
+      </div>
       <div class="helix" id="helix" aria-hidden="true">
         {helix.map((n) => (
           <figure class="hx"><Photo name={n} sizes="300px" eager alt="" /></figure>
@@ -96,8 +92,33 @@ const helix = [
     </div>
   </section>
 
-  <!-- 2 bis · Le récit : le trait, la peau, la pièce -->
-  <Recit />
+  <!-- 2 bis · Le plan : la grille, les plans, puis le zoom sur les portraits jusqu'aux artisans -->
+  <Plan>
+    <!-- 4 · Les artisans -->
+    <div class="artisans wrap" id="artisans">
+      <div class="art-txt">
+        <p class="eyebrow">Les artisans</p>
+        <h2 class="h2">Deux ateliers, une collection.</h2>
+        <p class="muted">Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
+        <a class="link-line" href={u('/artisans')}>Rencontrer les artisans</a>
+        <ul class="sv" aria-label="Après l’atelier">
+          {[['Livraison', 'France et Europe'], ['Réparation', 'À l’atelier, par les mains qui ont fait la pièce'], ['Certificat', 'Numéroté, signé'], ['Réponse', 'Sous 48 h']].map(([a, b], i) => (
+            <li><span class="serif">{a}</span><span class="muted">{b}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="arches">
+        <figure>
+          <div class="arch"><Photo name="artisan-michel" sizes="(max-width: 900px) 50vw, 25vw" /></div>
+          <figcaption><span class="serif">Michel</span><span class="mono muted">Metal Nature · acier</span></figcaption>
+        </figure>
+        <figure>
+          <div class="arch"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 50vw, 25vw" /></div>
+          <figcaption><span class="serif">Harmonie</span><span class="mono muted">Brunette Paris · cuir</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </Plan>
 
   <!-- 3 · Texture du cuir -->
   <section class="matiere wrap" id="matiere" data-leather-host>
@@ -121,30 +142,6 @@ const helix = [
   <!-- 3 bis · Les gestes en chiffres -->
   <Gestes />
 
-  <!-- 4 · Les artisans -->
-  <section class="artisans section wrap" id="artisans">
-    <div class="art-txt">
-      <p class="eyebrow" data-blur>Les artisans</p>
-      <h2 class="h2" data-chars>Deux ateliers, une collection.</h2>
-      <p class="muted" data-blur>Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
-      <a class="link-line" href={u('/artisans')} data-blur="el">Rencontrer les artisans</a>
-      <ul class="sv" aria-label="Après l’atelier">
-        {[['Livraison', 'France et Europe'], ['Réparation', 'À l’atelier, par les mains qui ont fait la pièce'], ['Certificat', 'Numéroté, signé'], ['Réponse', 'Sous 48 h']].map(([a, b], i) => (
-          <li data-blur="el" data-blur-delay={String(i * 0.06)}><span class="serif">{a}</span><span class="muted">{b}</span></li>
-        ))}
-      </ul>
-    </div>
-    <div class="arches">
-      <figure data-blur="el">
-        <div class="arch"><Photo name="artisan-michel" sizes="(max-width: 900px) 50vw, 25vw" /></div>
-        <figcaption><span class="serif">Michel</span><span class="mono muted">Metal Nature · acier</span></figcaption>
-      </figure>
-      <figure data-blur="el" data-blur-delay="0.12">
-        <div class="arch"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 50vw, 25vw" /></div>
-        <figcaption><span class="serif">Harmonie</span><span class="mono muted">Brunette Paris · cuir</span></figcaption>
-      </figure>
-    </div>
-  </section>
 </Base>
 
 <script define:vars={{ home }}>window.__HOME__ = home;</script>
@@ -152,7 +149,7 @@ const helix = [
   import { gsap, ScrollTrigger, SplitText } from '../scripts/gsap';
   import { reduce, mobile, debug, fontsReady } from '../scripts/env';
   import { leatherOf } from '../scripts/fx';
-  import { initRecit } from '../scripts/recit';
+  import { initPlan } from '../scripts/plan';
 
   const data = (window as any).__HOME__;
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
@@ -191,38 +188,16 @@ const helix = [
   // rb.u : avancée le long du fil (en tours) ; tilt : inclinaison de l'axe ; op : apparition des photos ;
   // ns : échelle de la collection (miniature dans le ruban → 1 en plein écran)
   const items = [frame, ...photos, next];
-  const GAP = 1 / 4.2, U_END = (items.length - 1) * GAP, TILT = -14, WIN = 0.5; // WIN : demi-fenêtre visible du fil (en tours)
+  const GAP = 1 / 3.6, U_END = (items.length - 1) * GAP, TILT = -14, WIN = 0.5; // WIN : demi-fenêtre visible du fil (en tours)
   const rb = { u: 0, tilt: 0, op: 0, ns: 0.3 };
-  // le fil lui-même, tracé en trait fin derrière les photos
-  const thread = document.createElement('canvas'); thread.className = 'thread'; thread.setAttribute('aria-hidden', 'true');
-  hookIn.insertBefore(thread, frame);
-  const tctx = thread.getContext('2d')!;
-  const PERSP = 1500;
   const pos = (d: number, cosT: number, sinT: number) => {
     const a = d * Math.PI * 2, x = G.R * Math.sin(a), z = G.R * Math.cos(a);
     const y = d * G.P + (z - G.R) * 0.2; // l'anneau vu d'un peu au-dessus
     return { a, z, X: x * cosT - y * sinT, Y: x * sinT + y * cosT };
   };
   const fade = (d: number) => Math.min(1, Math.max(0, 1 - (Math.abs(d) - WIN) / 0.25));
-  const drawThread = (cosT: number, sinT: number) => {
-    const dpr = Math.min(devicePixelRatio, 2);
-    if (thread.width !== Math.round(W * dpr)) { thread.width = Math.round(W * dpr); thread.height = Math.round(H * dpr); }
-    tctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.clearRect(0, 0, W, H);
-    if (rb.op < 0.01) return;
-    tctx.lineWidth = 1;
-    const ends = [-rb.u, (items.length - 1) * GAP - rb.u];
-    let prev: { x: number; y: number } | null = null;
-    for (let d = -WIN - 0.25; d <= WIN + 0.25; d += 0.01) {
-      if (d < ends[0] - 0.15 || d > ends[1] + 0.15) { prev = null; continue; }
-      const p = pos(d, cosT, sinT), k = PERSP / (PERSP - (p.z - G.R));
-      const pt = { x: W / 2 + p.X * k, y: H / 2 + p.Y * k };
-      if (prev) { tctx.strokeStyle = `rgba(20,20,20,${(0.22 * fade(d) * rb.op * (0.4 + 0.6 * (Math.cos(p.a) + 1) / 2)).toFixed(3)})`; tctx.beginPath(); tctx.moveTo(prev.x, prev.y); tctx.lineTo(pt.x, pt.y); tctx.stroke(); }
-      prev = pt;
-    }
-  };
   const drawRibbon = () => {
     const tr = rb.tilt * Math.PI / 180, cosT = Math.cos(tr), sinT = Math.sin(tr);
-    drawThread(cosT, sinT);
     items.forEach((el, i) => {
       const d = i * GAP - rb.u; // 0 : face à nous ; > 0 : à venir (en bas) ; < 0 : passée (en haut)
       const { a, z, X, Y } = pos(d, cosT, sinT);
@@ -241,10 +216,10 @@ const helix = [
 
   /* ---------- pin ---------- */
   let target = 0, cur = 0;
-  if (!reduce) ScrollTrigger.create({ trigger: hook, pin: true, start: 'top top', end: mobile ? '+=620%' : '+=760%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
+  if (!reduce) ScrollTrigger.create({ trigger: hook, pin: true, start: 'top top', end: mobile ? '+=480%' : '+=560%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
   else hook.classList.add('is-static');
-  // le récit épinglé, créé juste après le pin du hook (ordre de haut en bas)
-  initRecit($('#recit'));
+  // le plan épinglé, créé juste après le pin du hook (ordre de haut en bas)
+  initPlan($('#plan'));
 
   /* ---------- ouverture de page : le cadre se déplie, le titre sort du flou lettre à lettre ---------- */
   let introDone = reduce || scrollY > 10;
@@ -293,7 +268,7 @@ const helix = [
     const build = () => {
       const p = tl ? tl.progress() : 0; tl?.kill();
       const roleKids = [roles.querySelector('.eyebrow'), ...$$('.role', roles)];
-      const tubeKids = [...tubeTxt.children];
+      const [t1, t2] = $$('.tube-t', tubeTxt).map((t) => [...t.children]);
       tl = gsap.timeline({ paused: true });
       rb.ns = G.nS;
       // 1
@@ -316,8 +291,10 @@ const helix = [
         .fromTo(rb, { op: 0 }, { op: 1, duration: 0.05, ...iv }, 0.42)
         .fromTo(rb, { u: 0 }, { u: U_END, duration: 0.47, ease: 'power1.inOut', ...iv }, 0.43)
         .to(v.rig, { theta: Cv.theta - 260, duration: 0.47, ease: 'none' }, 0.44)
-        .fromTo(tubeKids, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out', ...iv }, 0.46)
-        .to(tubeKids, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in' }, 0.84)
+        .fromTo(t1, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out', ...iv }, 0.46)
+        .to(t1, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in' }, 0.63)
+        .fromTo(t2, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out', ...iv }, 0.67)
+        .to(t2, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in' }, 0.84)
       // 4 → 5
         .to(rb, { tilt: 0, duration: 0.05, ease: 'power2.inOut' }, 0.86)
         .fromTo(rb, { ns: G.nS }, { ns: 1, duration: 0.08, ease: 'power3.inOut', ...iv }, 0.91)
@@ -353,10 +330,6 @@ const helix = [
     }));
   });
 
-  /* ---------- arches : l'image monte dans sa baie ---------- */
-  if (!reduce) $$('.arch').forEach((a) => {
-    gsap.fromTo(a.querySelector('img'), { scale: 1.18, yPercent: 6 }, { scale: 1.02, yPercent: -4, ease: 'none', scrollTrigger: { trigger: a, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
 </script>
 
 <style>
@@ -398,12 +371,13 @@ const helix = [
   .hx :global(picture), .hx :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .is-static .helix { display: none; }
   /* le texte au centre du tube (z-index 1000 = l'axe : les photos de devant passent dessus, celles de derrière dessous) */
-  .tube-txt { position: absolute; inset: 0; z-index: 1000; margin: 0; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; pointer-events: none; visibility: hidden; }
+  .tube-txt { position: absolute; inset: 0; z-index: 1000; pointer-events: none; visibility: hidden; }
+  .tube-t { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; }
+  .tube-t > * { opacity: 0; }
   .tube-txt .mono { color: var(--bone-dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
   .tube-big { font-size: clamp(44px, 7.4vw, 128px); line-height: 0.95; letter-spacing: -0.02em; }
   .tube-big em { font-style: italic; }
   .is-static .tube-txt { display: none; }
-  .thread { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 999; pointer-events: none; }
   /* la collection : dernière photo du ruban, puis plein écran */
   .next { position: absolute; inset: 0; z-index: 900; background: var(--ink); padding-top: clamp(96px, 13vh, 132px); padding-bottom: clamp(24px, 5vh, 56px);
     display: grid; grid-template-rows: auto minmax(0, 1fr); will-change: transform, opacity; box-shadow: 0 40px 90px -40px rgba(30, 24, 16, .45); }
@@ -447,7 +421,7 @@ const helix = [
   .mat-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 
   /* 4 · artisans */
-  .artisans { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(32px, 6vw, 112px); align-items: end; }
+  .artisans { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(32px, 6vw, 112px); align-items: center; min-height: 100svh; padding-block: clamp(96px, 13vh, 132px) clamp(32px, 6vh, 64px); }
   .art-txt { display: grid; gap: 22px; justify-items: start; align-self: center; }
   .art-txt p { margin: 0; max-width: 38ch; }
   .arches { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.5vw, 40px); }
@@ -479,6 +453,7 @@ const helix = [
     .next .mono { font-size: 10px; }
     .mat-panel { aspect-ratio: 4 / 5; }
     .arches figure:nth-child(2) { margin-top: 48px; }
+    .artisans .arches { order: -1; }
     .arches figcaption { flex-direction: column; gap: 2px; }
   }
 </style>

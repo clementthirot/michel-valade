@@ -1,0 +1,140 @@
+---
+// Le plan (croquis de Clément, 2026-12-18) : section épinglée qui suit la collection.
+// 1. un quadrillage se dessine en traits très discrets ;
+// 2. à gauche le processus (Michel, puis Harmonie), à droite le plan de la chaise puis celui du sac, calés sur la grille ;
+// 3. les plans s'effacent, les portraits de Michel et Harmonie apparaissent en petit dans deux cases ;
+// 4. on zoome dans la grille jusqu'aux portraits, la grille disparaît : on arrive sur l'espace des artisans (le <slot />).
+// Animation : scripts/plan.ts (initPlan, appelé par la page juste après le pin du hook).
+import Photo from './Photo.astro';
+
+// Dessins en centimètres, y vers le haut (0 = le sol). Retournés en coordonnées SVG par Y().
+const Y = (y: number) => -y;
+const rect = (x: number, y: number, w: number, h: number) => `M${x} ${Y(y)} h${w} v${-h} h${-w} Z`;
+const ln = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${Y(y1)} L${x2} ${Y(y2)}`;
+
+// Chaise Aplomb, cotes provisoires 45 × 85 × 45 cm : face (x 0 → 45) et profil (x 65 → 110), barre carrée 1,5 cm
+const PX = 65;
+const chair = {
+  main: [
+    rect(0, 0, 1.5, 85), rect(43.5, 0, 1.5, 85), // montants (face : pieds et dossier alignés)
+    rect(0, 43, 45, 3.5), rect(0, 10, 45, 1.5), // assise, entretoise
+    `M0 ${Y(64)} L45 ${Y(64)} L45 ${Y(83)} Q22.5 ${Y(85.5)} 0 ${Y(83)} Z`, // dossier tressé
+    rect(PX, 0, 1.5, 46.5), // profil : pied avant
+    `M${PX + 43.5} ${Y(0)} L${PX + 45} ${Y(0)} L${PX + 48.5} ${Y(85)} L${PX + 47} ${Y(85)} Z`, // pied arrière incliné
+    rect(PX, 43, 45, 3.5), rect(PX + 1.5, 10, 42.3, 1.5),
+    `M${PX + 45.3} ${Y(64)} Q${PX + 49.5} ${Y(74)} ${PX + 48.4} ${Y(84)}`, // dossier vu de côté
+  ],
+  fine: [
+    ...Array.from({ length: 7 }, (_, i) => ln(3.5 + i * 6.3, 43, 3.5 + i * 6.3, 46.5)),
+    ...Array.from({ length: 6 }, (_, i) => ln(5 + i * 7, 64, 5 + i * 7, 83.6)),
+    ...Array.from({ length: 6 }, (_, i) => ln(PX + 4 + i * 7.4, 43, PX + 4 + i * 7.4, 46.5)),
+  ],
+  dims: [
+    `${ln(-7, 0, -7, 85)} ${ln(-9, 0, -5, 0)} ${ln(-9, 85, -5, 85)}`,
+    `${ln(0, -7, 45, -7)} ${ln(0, -9, 0, -5)} ${ln(45, -9, 45, -5)}`,
+    `${ln(PX, -7, PX + 45, -7)} ${ln(PX, -9, PX, -5)} ${ln(PX + 45, -9, PX + 45, -5)}`,
+  ],
+  vb: { x: -18, y: -100, w: 140, h: 116 },
+};
+// Sac Fermoir : face (x 0 → 30) et dessus (x 42 → 72). Pas de cotes confirmées : dessin sans cotes.
+const BX = 42;
+const bag = {
+  main: [
+    `M0 ${Y(19)} L0 ${Y(6)} Q0 ${Y(0)} 6 ${Y(0)} L24 ${Y(0)} Q30 ${Y(0)} 30 ${Y(6)} L30 ${Y(19)} Z`, // corps
+    `M-0.6 ${Y(19)} L30.6 ${Y(19)} L30.6 ${Y(20.6)} L-0.6 ${Y(20.6)} Z`, // couvercle
+    `M1.2 ${Y(13)} L1.2 ${Y(46)} Q1.2 ${Y(58)} 15 ${Y(58)} Q28.8 ${Y(58)} 28.8 ${Y(46)} L28.8 ${Y(13)}`, // bandoulière
+    // dessus : volume en haricot
+    `M${BX} ${Y(10)} Q${BX} ${Y(16)} ${BX + 7} ${Y(16)} Q${BX + 15} ${Y(13.5)} ${BX + 23} ${Y(16)} Q${BX + 30} ${Y(16)} ${BX + 30} ${Y(10)} Q${BX + 30} ${Y(3)} ${BX + 22} ${Y(3)} L${BX + 8} ${Y(3)} Q${BX} ${Y(3)} ${BX} ${Y(10)} Z`,
+  ],
+  fine: [
+    `M3.4 ${Y(13)} L3.4 ${Y(46)} Q3.4 ${Y(55.8)} 15 ${Y(55.8)} Q26.6 ${Y(55.8)} 26.6 ${Y(46)} L26.6 ${Y(13)}`,
+    ln(0.8, 17.4, 29.2, 17.4), // couture sous le couvercle
+    `M${BX + 1.4} ${Y(10)} Q${BX + 1.4} ${Y(14.6)} ${BX + 7} ${Y(14.6)} Q${BX + 15} ${Y(12.1)} ${BX + 23} ${Y(14.6)} Q${BX + 28.6} ${Y(14.6)} ${BX + 28.6} ${Y(10)} Q${BX + 28.6} ${Y(4.4)} ${BX + 22} ${Y(4.4)} L${BX + 8} ${Y(4.4)} Q${BX + 1.4} ${Y(4.4)} ${BX + 1.4} ${Y(10)} Z`,
+  ],
+  dims: [] as string[],
+  vb: { x: -6, y: -66, w: 84, h: 74 },
+};
+const vb = (d: { x: number; y: number; w: number; h: number }) => `${d.x} ${d.y} ${d.w} ${d.h}`;
+const chapters = [
+  { n: 'I', who: 'Michel · Metal Nature', title: 'Le trait, puis l’acier.', text: 'Michel dessine chaque pièce : une ligne, une proportion, un équilibre. Puis il cintre la barre d’acier, la soude et la polit jusqu’au miroir.' },
+  { n: 'II', who: 'Harmonie · Brunette Paris', title: 'La peau, choisie à la main.', text: 'Harmonie choisit les cuirs un à un, pour leur grain et leur souplesse. Elle trace, coupe, coud au point sellier et teint chaque tranche.' },
+];
+---
+<section class="plan" id="plan" aria-labelledby="plan-titre">
+  <div class="plan-stage">
+    <div class="plan-zoom" aria-hidden="true">
+      <svg class="plan-grid"></svg>
+      <figure class="pz"><Photo name="artisan-michel" sizes="(max-width: 900px) 50vw, 25vw" alt="" /></figure>
+      <figure class="pz"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 50vw, 25vw" alt="" /></figure>
+    </div>
+    <div class="plan-txt wrap">
+      <p class="eyebrow" id="plan-titre">Le processus · du plan à la pièce</p>
+      <div class="plan-chs">
+        {chapters.map((c) => (
+          <article class="plan-ch">
+            <p class="mono muted">{c.n} — {c.who}</p>
+            <h2 class="h2">{c.title}</h2>
+            <p class="plan-p">{c.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+    <figure class="plan-bp" data-bp="chair" data-unit="20" data-vb={JSON.stringify(chair.vb)}>
+      <svg viewBox={vb(chair.vb)} role="img" aria-label="Plan de la chaise Aplomb, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm.">
+        {chair.main.map((d) => <path class="bp-l" d={d} pathLength="1" />)}
+        {chair.fine.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
+        {chair.dims.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
+        <text class="bp-t" x="-9" y={Y(88)}>H 85</text>
+        <text class="bp-t" x="17" y={Y(-11.5)}>L 45</text>
+        <text class="bp-t" x={PX + 17} y={Y(-11.5)}>P 45</text>
+        <text class="bp-t" x="0" y={Y(93)}>A — Face</text>
+        <text class="bp-t" x={PX} y={Y(93)}>B — Profil</text>
+      </svg>
+      <figcaption class="mono muted">Aplomb · plan schématique · 1 carreau = 20 cm</figcaption>
+    </figure>
+    <figure class="plan-bp" data-bp="bag" data-unit="14" data-vb={JSON.stringify(bag.vb)}>
+      <svg viewBox={vb(bag.vb)} role="img" aria-label="Plan schématique du sac Fermoir, face et dessus.">
+        {bag.main.map((d) => <path class="bp-l" d={d} pathLength="1" />)}
+        {bag.fine.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
+        <text class="bp-t" x="0" y={Y(62)}>A — Face</text>
+        <text class="bp-t" x={BX} y={Y(21)}>B — Dessus</text>
+      </svg>
+      <figcaption class="mono muted">Fermoir · plan schématique · cotes à venir</figcaption>
+    </figure>
+  </div>
+  <slot />
+</section>
+
+<style>
+  .plan { position: relative; background: var(--ink); }
+  .plan-stage { position: absolute; left: 0; top: 0; width: 100%; height: 100svh; min-height: 560px; overflow: hidden; z-index: 2; pointer-events: none; }
+  .plan-zoom { position: absolute; inset: 0; transform-origin: 0 0; }
+  .plan-grid { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .plan-grid :global(line) { stroke: rgba(20, 20, 20, 0.09); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .plan-grid :global(line.mj) { stroke: rgba(20, 20, 20, 0.16); }
+  .pz { position: absolute; left: 0; top: 0; margin: 0; overflow: hidden; background: var(--ink-2); opacity: 0; }
+  .pz :global(picture), .pz :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .plan-txt { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 44%; }
+  .plan-txt > .eyebrow { margin: 0 0 28px; }
+  .plan-chs { display: grid; }
+  .plan-ch { grid-area: 1 / 1; display: grid; gap: 18px; align-content: start; }
+  .plan-ch p, .plan-ch h2 { margin: 0; }
+  .plan-p { max-width: 40ch; font-size: 17px; line-height: 1.6; color: var(--bone-dim); }
+  .plan-bp { position: absolute; left: 0; top: 0; margin: 0; }
+  .plan-bp svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .plan-bp figcaption { margin-top: 10px; }
+  .bp-l { fill: none; stroke: var(--bone); stroke-width: var(--sw, .3); stroke-linejoin: round; stroke-dasharray: 1; }
+  .bp-f { stroke-width: calc(var(--sw, .3) * .6); opacity: .7; }
+  .bp-t { font-family: var(--mono); font-size: var(--fs, 3px); letter-spacing: .06em; fill: var(--bone-dim); text-transform: uppercase; }
+  /* avant le script (et sans JS) : rien du plan ne s'affiche ; mouvement réduit : la section se résume aux artisans */
+  :global(html.js) .plan:not(.is-static) .plan-ch > *, :global(html.js) .plan:not(.is-static) .plan-bp, :global(html.js) .plan:not(.is-static) .plan-txt > .eyebrow { opacity: 0; }
+  :global(html.js) .plan:not(.is-static) .bp-l { stroke-dashoffset: 1; }
+  :global(html.js) .plan:not(.is-static) .plan-grid :global(line) { opacity: 0; }
+  .is-static .plan-stage, :global(html:not(.js)) .plan-stage { display: none; }
+  @media (max-width: 900px) {
+    .plan-txt { top: calc(84px + 2vh); transform: none; width: 100%; }
+    .plan-txt > .eyebrow { margin-bottom: 18px; }
+    .plan-ch { gap: 12px; }
+    .plan-p { font-size: 15px; }
+  }
+</style>
