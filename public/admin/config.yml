@@ -1,0 +1,606 @@
+# Éditeur de textes (Sveltia CMS), page /admin. Mode d'emploi : docs/editer-les-textes.md
+# Chaque champ ci-dessous correspond à une clé de src/textes/*.json.
+backend:
+  name: github
+  repo: clementthirot/michel-valade
+  branch: main
+  auth_methods: [token]
+  commit_messages:
+    update: 'Textes : {{slug}}'
+site_url: https://clementthirot.github.io/michel-valade
+media_folder: public/photos
+public_folder: /photos
+output:
+  json:
+    indent_size: 2
+collections:
+  - name: textes
+    label: "Textes du site"
+    description: "Italique : *mot*. Lien : [mot](/contact). Retour à la ligne : touche Entrée. Le site est à jour une à deux minutes après l’enregistrement."
+    format: json
+    editor:
+      preview: false
+    files:
+      - name: accueil
+        label: "Accueil"
+        file: src/textes/accueil.json
+        fields:
+          - name: description
+            label: "Description pour Google et les partages"
+            widget: text
+          - name: ouverture
+            label: "Ouverture"
+            widget: object
+            collapsed: true
+            fields:
+              - name: ligne1
+                label: "Titre, première partie"
+                widget: string
+              - name: ligne2
+                label: "Titre, seconde partie (en italique)"
+                widget: string
+          - name: roles
+            label: "Les deux artisans, à côté de la chaise"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: phrase
+                label: "Phrase"
+                widget: text
+              - name: michel
+                label: "Michel"
+                widget: object
+                collapsed: true
+                fields:
+                  - name: maison
+                    label: "Maison"
+                    widget: string
+                  - name: nom
+                    label: "Nom"
+                    widget: string
+                  - name: matiere
+                    label: "Matière"
+                    widget: string
+                  - name: texte
+                    label: "Texte"
+                    widget: text
+              - name: harmonie
+                label: "Harmonie"
+                widget: object
+                collapsed: true
+                fields:
+                  - name: maison
+                    label: "Maison"
+                    widget: string
+                  - name: nom
+                    label: "Nom"
+                    widget: string
+                  - name: matiere
+                    label: "Matière"
+                    widget: string
+                  - name: texte
+                    label: "Texte"
+                    widget: text
+          - name: ruban
+            label: "Textes au centre du ruban de photos"
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: "{{fields.titre}}"
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: titre
+                label: "Titre"
+                widget: text
+          - name: collection
+            label: "La collection"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: titre
+                label: "Titre"
+                widget: string
+          - name: plan
+            label: "Le plan"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: chapitres
+                label: "Chapitres"
+                widget: list
+                allow_add: false
+                allow_remove: false
+                allow_reorder: false
+                summary: "{{fields.titre}}"
+                fields:
+                  - name: qui
+                    label: "Qui"
+                    widget: string
+                  - name: titre
+                    label: "Titre"
+                    widget: string
+                  - name: texte
+                    label: "Texte"
+                    widget: text
+          - name: artisans
+            label: "Les artisans"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: michel
+                label: "Sous le nom de Michel"
+                widget: string
+              - name: harmonie
+                label: "Sous le nom d’Harmonie"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text
+              - name: lien
+                label: "Lien"
+                widget: string
+          - name: acquerir
+            label: "Acquérir"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text
+              - name: commander
+                label: "Bouton commander"
+                widget: string
+              - name: precommander
+                label: "Bouton précommander"
+                widget: string
+      - name: aplomb
+        label: "Fiche Aplomb (chaise)"
+        file: src/textes/aplomb.json
+        fields:
+          - name: line
+            label: "Accroche"
+            widget: text
+          - name: teaser
+            label: "Texte court"
+            widget: text
+          - name: intro
+            label: "Description"
+            widget: text
+          - name: materials
+            label: "Matières"
+            widget: list
+            field:
+              name: matiere
+              label: "Matière"
+              widget: string
+          - name: madeIn
+            label: "Fabrication"
+            widget: string
+          - name: delay
+            label: "Délai"
+            widget: string
+          - name: dimensions
+            label: "Dimensions"
+            widget: string
+          - name: weight
+            label: "Poids"
+            widget: string
+          - name: assise
+            label: "Hauteur d’assise"
+            widget: string
+          - name: hotspots
+            label: "Points d’intérêt du modèle 3D"
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: "{{fields.label}}"
+            fields:
+              - name: label
+                label: "Nom"
+                widget: string
+              - name: text
+                label: "Texte"
+                widget: text
+          - name: care
+            label: "Volets (entretien, livraison…)"
+            widget: list
+            summary: "{{fields.titre}}"
+            fields:
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text
+          - name: matiere
+            label: "Section Matière"
+            widget: object
+            collapsed: true
+            fields:
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text
+          - name: linkLabel
+            label: "Lien vers la fiche"
+            widget: string
+          - name: title
+            label: "Titre de l’onglet"
+            widget: string
+          - name: meta
+            label: "Description pour Google et les partages"
+            widget: text
+          - name: description
+            label: "Description pour les moteurs (données produit)"
+            widget: text
+      - name: fermoir
+        label: "Fiche Fermoir (sac)"
+        file: src/textes/fermoir.json
+        fields:
+          - name: line
+            label: "Accroche"
+            widget: text
+          - name: teaser
+            label: "Texte court"
+            widget: text
+          - name: intro
+            label: "Description"
+            widget: text
+          - name: materials
+            label: "Matières"
+            widget: list
+            field:
+              name: matiere
+              label: "Matière"
+              widget: string
+          - name: madeIn
+            label: "Fabrication"
+            widget: string
+          - name: hotspots
+            label: "Points d’intérêt du modèle 3D"
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: "{{fields.label}}"
+            fields:
+              - name: label
+                label: "Nom"
+                widget: string
+              - name: text
+                label: "Texte"
+                widget: text
+          - name: care
+            label: "Volets (entretien, livraison…)"
+            widget: list
+            summary: "{{fields.titre}}"
+            fields:
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text
+          - name: matiere
+            label: "Section Matière"
+            widget: object
+            collapsed: true
+            fields:
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text
+          - name: linkLabel
+            label: "Lien vers la fiche"
+            widget: string
+          - name: title
+            label: "Titre de l’onglet"
+            widget: string
+          - name: meta
+            label: "Description pour Google et les partages"
+            widget: text
+          - name: description
+            label: "Description pour les moteurs (données produit)"
+            widget: text
+      - name: artisans
+        label: "Les artisans"
+        file: src/textes/artisans.json
+        fields:
+          - name: onglet
+            label: "Titre de l’onglet"
+            widget: string
+          - name: description
+            label: "Description pour Google et les partages"
+            widget: text
+          - name: surtitre
+            label: "Surtitre"
+            widget: string
+          - name: titre
+            label: "Titre"
+            widget: string
+          - name: chapo
+            label: "Introduction"
+            widget: text
+          - name: michel
+            label: "Michel"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: nom
+                label: "Nom"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text
+              - name: matiere
+                label: "Matière"
+                widget: string
+              - name: gestes
+                label: "Gestes"
+                widget: string
+              - name: signe
+                label: "Signe"
+                widget: string
+          - name: harmonie
+            label: "Harmonie"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: nom
+                label: "Nom"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text
+              - name: matiere
+                label: "Matière"
+                widget: string
+              - name: gestes
+                label: "Gestes"
+                widget: string
+              - name: signe
+                label: "Signe"
+                widget: string
+          - name: gestes
+            label: "Les gestes"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: liste
+                label: "Gestes (8 au plus)"
+                widget: list
+                field:
+                  name: geste
+                  label: "Geste"
+                  widget: text
+          - name: pieces
+            label: "Leurs pièces"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: aplomb
+                label: "Au-dessus d’Aplomb"
+                widget: string
+              - name: fermoir
+                label: "Au-dessus de Fermoir"
+                widget: string
+          - name: nuancier
+            label: "Nuancier"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: cuirs
+                label: "Titre des cuirs"
+                widget: string
+              - name: metaux
+                label: "Titre des métaux"
+                widget: string
+              - name: note
+                label: "Note"
+                widget: text
+              - name: bouton
+                label: "Bouton"
+                widget: string
+      - name: contact
+        label: "Contact"
+        file: src/textes/contact.json
+        fields:
+          - name: onglet
+            label: "Titre de l’onglet"
+            widget: string
+          - name: description
+            label: "Description pour Google et les partages"
+            widget: text
+          - name: surtitre
+            label: "Surtitre"
+            widget: string
+          - name: titre
+            label: "Titre"
+            widget: string
+          - name: chapo
+            label: "Introduction"
+            widget: text
+          - name: bouton
+            label: "Bouton"
+            widget: string
+          - name: note
+            label: "Note sous le bouton"
+            widget: text
+          - name: merci
+            label: "Message après l’envoi"
+            widget: text
+      - name: commun
+        label: "Menu, carte de contact, pied de page"
+        file: src/textes/commun.json
+        fields:
+          - name: menu
+            label: "Menu"
+            widget: object
+            collapsed: true
+            fields:
+              - name: artisans
+                label: "Lien artisans"
+                widget: string
+              - name: contact
+                label: "Lien contact"
+                widget: string
+              - name: bouton
+                label: "Bouton"
+                widget: string
+              - name: boutonCourt
+                label: "Bouton sur mobile"
+                widget: string
+              - name: signature
+                label: "Signature du menu mobile"
+                widget: string
+          - name: carte
+            label: "Carte de contact en cuir"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: titre
+                label: "Titre"
+                widget: text
+              - name: texte
+                label: "Texte"
+                widget: text
+              - name: lien
+                label: "Lien"
+                widget: string
+              - name: bouton
+                label: "Bouton"
+                widget: string
+          - name: pied
+            label: "Pied de page"
+            widget: object
+            collapsed: true
+            fields:
+              - name: texte
+                label: "Texte"
+                widget: text
+              - name: mention
+                label: "Mention"
+                widget: string
+          - name: servicesTitre
+            label: "Titre des services"
+            widget: string
+          - name: services
+            label: "Services (livraison, réparation…)"
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: "{{fields.titre}}"
+            fields:
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: string
+      - name: invitation
+        label: "Page de la carte de visite (QR code)"
+        file: src/textes/invitation.json
+        fields:
+          - name: surtitre
+            label: "Surtitre"
+            widget: string
+          - name: titre
+            label: "Titre"
+            widget: text
+          - name: texte
+            label: "Texte"
+            widget: text
+          - name: bouton
+            label: "Bouton"
+            widget: string
+          - name: lien
+            label: "Lien"
+            widget: string
+      - name: introuvable
+        label: "Page introuvable (404)"
+        file: src/textes/introuvable.json
+        fields:
+          - name: titre
+            label: "Titre"
+            widget: string
+          - name: lienPieces
+            label: "Lien vers les pièces"
+            widget: string
+          - name: lienAccueil
+            label: "Lien vers l’accueil"
+            widget: string
+      - name: mentions
+        label: "Mentions légales"
+        file: src/textes/mentions.json
+        fields:
+          - name: titre
+            label: "Titre"
+            widget: string
+          - name: note
+            label: "Note"
+            widget: text
+          - name: sections
+            label: "Sections"
+            widget: list
+            summary: "{{fields.titre}}"
+            fields:
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: texte
+                label: "Texte"
+                widget: text

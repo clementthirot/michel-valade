@@ -1,6 +1,8 @@
 ---
 // Carte de contact : cuir foncé presque pleine largeur, la lumière suit la souris (fx.ts, leather).
 // Sans WebGL ou sans JS : le dégradé CSS du fond reste en place. Un seul bouton plein, vers la page contact.
+import { riche } from '../lib/texte';
+import { carte as t } from '../textes/commun.json';
 import { contactHref } from '../lib/url';
 interface Props { id?: string }
 const { id = 'contact' } = Astro.props;
@@ -8,13 +10,13 @@ const { id = 'contact' } = Astro.props;
 <section class="cc-sec" id={id} aria-labelledby={`${id}-t`}>
   <div class="cc" data-leather-host>
     <canvas class="cc-cuir" data-leather="#40281a" data-flat data-tile="420" data-bump="1.15" data-sheen="0.16" data-light-x="0.78" data-light-y="0.7" aria-hidden="true"></canvas>
-    <p class="eyebrow">Contact</p>
-    <h2 class="cc-t" id={`${id}-t`} data-chars>Un projet en tête&nbsp;? <em>Parlons-en.</em></h2>
+    <p class="eyebrow">{t.surtitre}</p>
+    <h2 class="cc-t" id={`${id}-t`} data-chars set:html={riche(t.titre)} />
     <div class="cc-foot">
-      <p class="cc-p" data-blur>Une pièce à commander, une question sur les matières, une visite de l’atelier : écrivez-nous. Michel et Harmonie vous répondent sous 48&nbsp;h.</p>
+      <p class="cc-p" data-blur set:html={riche(t.texte)} />
       <div class="cc-cta" data-blur="el">
-        <a class="link-line" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
-        <a class="btn solid" href={contactHref('question')}>Nous contacter <span aria-hidden="true">→</span></a>
+        <a class="link-line" href={contactHref('rendez-vous')}>{t.lien}</a>
+        <a class="btn solid" href={contactHref('question')}>{t.bouton} <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>

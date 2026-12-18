@@ -2,6 +2,8 @@
 import { u, contactHref } from '../../lib/url';
 // Page d'accueil dédiée au QR code de la carte de visite : /r/{code}
 // Chaque code peut mener à une pièce précise ou à l'accueil.
+import { riche } from '../../lib/texte';
+import t from '../../textes/invitation.json';
 import Base from '../../layouts/Base.astro';
 import { pieces } from '../../data/pieces';
 const codes: Record<string, string | null> = { carte: null, ...Object.fromEntries(pieces.map((p) => [p.slug, p.slug])) };
@@ -13,12 +15,12 @@ const piece = pieces.find((p) => p.slug === target);
 ---
 <Base title="Bienvenue" description="Une invitation à découvrir nos pièces.">
   <section class="wrap qr">
-    <p class="eyebrow reveal">Bienvenue</p>
-    <h1 class="display reveal">On vous a parlé<br /><em class="signed">de nous.</em></h1>
-    <p class="lead muted reveal">Le métal de Michel, le cuir d’Harmonie : une chaise et un sac, en éditions numérotées.</p>
+    <p class="eyebrow reveal">{t.surtitre}</p>
+    <h1 class="display reveal" set:html={riche(t.titre).replaceAll('<em>', '<em class="signed">')} />
+    <p class="lead muted reveal" set:html={riche(t.texte)} />
     <div class="ctas reveal">
-      {piece ? <a class="btn" href={u(`/pieces/${piece.slug}`)}>Voir {piece.name} →</a> : <a class="btn" href={u("/#pieces")}>Découvrir la collection →</a>}
-      <a class="link-line" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
+      {piece ? <a class="btn" href={u(`/pieces/${piece.slug}`)}>Voir {piece.name} →</a> : <a class="btn" href={u("/#pieces")}>{t.bouton} →</a>}
+      <a class="link-line" href={contactHref('rendez-vous')}>{t.lien}</a>
     </div>
   </section>
 </Base>

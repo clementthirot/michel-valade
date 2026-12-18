@@ -16,6 +16,8 @@
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Geist', system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, monospace;
+  --btn-on: var(--cognac);  /* survol de tous les boutons : fond, puis texte */
+  --btn-on-txt: #F4F1EB;
   --gutter: clamp(20px, 4vw, 72px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -39,11 +41,12 @@ img { max-width: 100%; display: block; }
 .link-line::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: currentColor; transform-origin: right; transition: transform 0.6s var(--ease); }
 .link-line:hover::after { transform: scaleX(0); }
 
-.btn { display: inline-flex; align-items: center; gap: 14px; border: 1px solid var(--line); padding: 18px 28px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; transition: background 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s; background: transparent; color: var(--bone); cursor: pointer; font-family: var(--sans); }
-.btn:hover { background: var(--bone); color: var(--ivoire); border-color: var(--bone); }
+.btn { display: inline-flex; align-items: center; gap: 14px; border: 1px solid var(--line); padding: 18px 28px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; transition: background 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s var(--ease); background: transparent; color: var(--bone); cursor: pointer; font-family: var(--sans); }
 /* bouton plein (action principale) */
 .btn.solid { background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
-.btn.solid:hover { background: transparent; color: var(--encre); }
+/* un seul effet au survol, le même pour tous : la couleur change */
+.btn:hover, .btn.solid:hover { background: var(--btn-on); color: var(--btn-on-txt); border-color: var(--btn-on); }
+.btn:focus-visible { outline: 2px solid var(--cognac); outline-offset: 4px; }
 
 .js .reveal { opacity: 0; transform: translateY(28px); }
 .grain { pointer-events: none; position: fixed; inset: 0; z-index: 100; opacity: 0.07; mix-blend-mode: overlay;
@@ -63,11 +66,6 @@ img { max-width: 100%; display: block; }
 .ctr { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ctr-d { display: inline-block; height: 1.2em; overflow: hidden; vertical-align: -0.24em; }
 .ctr-col { display: block; line-height: 1.2; }
-/* R3 bande horizontale */
-.band { overflow: hidden; white-space: nowrap; padding-block: clamp(24px, 5vh, 56px); }
-.band-track { display: inline-flex; will-change: transform; }
-.band-track span { font-family: var(--serif); font-size: clamp(4rem, 14vw, 14rem); line-height: 1; letter-spacing: -0.02em; padding-right: 0.3em; }
-.band-track em { font-style: italic; color: var(--cognac); }
 /* R4 mot qui change */
 .swap { display: inline-grid; overflow: hidden; vertical-align: bottom; }
 .swap-w { grid-area: 1 / 1; }
@@ -87,25 +85,14 @@ html.pt-cover, .pt-cover body { background: var(--sable); }
 /* ---------- v4 · effets ---------- */
 #fx-veil { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99; pointer-events: none; mix-blend-mode: soft-light; }
 .has-veil .grain { opacity: 0.035; }
+@media (prefers-reduced-motion: no-preference) { .js [data-chars]:not(.is-split) { visibility: hidden; } } /* montré par fx.ts (chars) */
 .fx-ch { display: inline-block; will-change: transform, filter, opacity; }
 canvas[data-leather] { display: block; width: 100%; height: 100%; }
-/* plans d'architecte */
-.bp { width: 100%; height: auto; overflow: visible; color: var(--bone); }
-.bp [data-draw] { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.bp .bp-grid { stroke: currentColor; stroke-width: 1; opacity: 0.08; vector-effect: non-scaling-stroke; }
-.bp .bp-dim { stroke: var(--cognac); }
-.bp text { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; fill: currentColor; text-transform: uppercase; }
-.bp text.c { fill: var(--cognac); }
+/* parallaxe : cadre fixe, image agrandie de 12 % qui glisse de ±5 % (fx.ts, data-parallax) */
+[data-parallax] { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) { .js [data-parallax] img { scale: 1.12; translate: 0 var(--py, 0); } }
 
 /* ---------- v5 · blanc et gris : sections claires où les objets 3D et les matières dominent ---------- */
 /* .light remet les tokens de base (utile si une section .light est imbriquée dans une .warm) */
 .light { background: #EAE6DF; color: #141414; --bone: #141414; --bone-dim: rgba(20, 20, 20, 0.56); --line: #D1CBC1; }
-/* reflet métallique sur les boutons : un balayage d'acier poli */
-.btn { position: relative; overflow: hidden; isolation: isolate; }
-.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(190,195,200,.35) 52%, transparent 65%); transform: translateX(-120%); transition: transform 1.1s var(--ease); }
-.btn:hover::before { transform: translateX(120%); }
-/* images vues à travers le verre cannelé (fx.ts, data-glass) */
-.gl-wrap { position: relative; display: block; }
-.gl-wrap > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.gl-wrap.is-gl > img, .gl-wrap.is-gl > picture { visibility: hidden; }
 picture { display: contents; }

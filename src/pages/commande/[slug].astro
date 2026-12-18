@@ -31,8 +31,8 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
 <Base title={title} description={`${item.kindLabel} ${item.name}, édition numérotée de ${item.edition}. ${item.leadTime}.`}>
   <section class="warm order wrap">
     <div class="order-grid">
-      <figure class="visual co-in" style="--i:0" data-glass>
-        <Photo name={bySlug(slug).photo} eager sizes="(max-width: 900px) 520px, 45vw" />
+      <figure class="visual co-in" style="--i:0">
+        <div class="cadre"><Photo name={bySlug(slug).photo} eager sizes="(max-width: 900px) 100vw, 45vw" /></div>
         <figcaption class="mono">Photo · édition de {item.edition}</figcaption>
       </figure>
 
@@ -105,7 +105,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
 
           <div class="submit co-in" style="--i:6">
             <p class="error" role="alert" data-error hidden></p>
-            <button class="btn primary" type="submit"><span data-label>{cta}</span><span aria-hidden="true">→</span></button>
+            <button class="btn solid primary" type="submit"><span data-label>{cta}</span><span aria-hidden="true">→</span></button>
             <p class="status mono" data-status aria-live="polite" hidden>{preorder ? 'Inscription…' : 'Redirection sécurisée…'}</p>
             <p class="mention">{mention}</p>
             <p class="legal">{item.leadTime}. {item.legalNote} Réparation à l’atelier, certificat numéroté, réponse sous 48 h.</p>
@@ -207,11 +207,12 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
   .order { min-height: 100vh; padding-top: clamp(120px, 18vh, 180px); padding-bottom: clamp(80px, 12vh, 140px); }
   .order-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 120px); align-items: start; max-width: 1440px; margin-inline: auto; }
   .visual { margin: 0; position: sticky; top: 120px; }
-  .visual :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #e7e1d7; }
+  /* cadre droit ; plafonné pour que la photo et sa légende tiennent dans l'écran */
+  .cadre { aspect-ratio: 4 / 5; width: 100%; max-height: calc(100svh - 250px); overflow: hidden; background: var(--ink-2); }
+  .cadre :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .visual figcaption { margin-top: 14px; color: var(--pierre); }
 
   .back { color: var(--pierre); font-size: 11px; margin-bottom: 40px; }
-  .back:hover { color: var(--encre); }
   .panel .eyebrow { display: block; }
   .title { font-family: var(--serif); font-weight: 400; font-size: clamp(56px, 7vw, 112px); line-height: 0.95; letter-spacing: -0.02em; margin: 12px 0 18px; }
   .meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--pierre); margin: 0 0 56px; }
@@ -268,9 +269,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
   .recap .total dd { font-family: var(--serif); font-size: 28px; }
 
   .submit { padding-top: 8px; }
-  .primary { width: 100%; justify-content: space-between; min-height: 56px; background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
-  .primary:hover { background: var(--cognac); border-color: var(--cognac); color: var(--ivoire); }
-  .primary:focus-visible { outline: 2px solid var(--cognac); outline-offset: 4px; }
+  .primary { width: 100%; justify-content: space-between; min-height: 56px; }
   .primary:disabled { opacity: 0.6; cursor: progress; }
   .status { margin: 14px 0 0; color: var(--cognac); }
   .mention { font-size: 12px; color: var(--pierre); margin: 16px 0 0; }
@@ -281,7 +280,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
   :global(.js) .co-in { animation: co-in 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms + 120ms); }
   :global(.js) .visual.co-in { animation-name: co-in-img; animation-duration: 1.4s; }
   @keyframes co-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  @keyframes co-in-img { from { opacity: 0; clip-path: inset(8% 0 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+  @keyframes co-in-img { from { opacity: 0; filter: blur(16px); transform: translateY(40px); } to { opacity: 1; filter: none; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     :global(.js) .co-in { animation: none; }
     .dot, .opt span, .step-btn, .field input, .field select { transition: none; }
@@ -289,8 +288,8 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
 
   @media (max-width: 900px) {
     .order-grid { grid-template-columns: 1fr; }
-    .visual { position: static; max-width: 520px; }
-    .visual :global(img) { aspect-ratio: 1 / 1; }
+    .visual { position: static; }
+    .cadre { max-height: none; }
     .fields { grid-template-columns: 1fr; }
   }
 </style>

@@ -1,0 +1,9 @@
+Polices du site hébergées par nous (hors Google Fonts).
+
+1. Déposer ici les fichiers .woff2 (de préférence), .woff, .otf ou .ttf.
+2. Les déclarer dans src/data/typo.ts (« Copier ma sélection » du labo typo donne le bloc tout prêt).
+
+Garder exactement le même nom de fichier des deux côtés, sans accent ni espace si possible.
+Tout ce qui est ici est public et téléchargeable : n'y mettre que des polices dont la licence autorise
+l'usage sur un site web (« webfont »). Une licence bureau (« desktop ») ne suffit pas.
+Mode d'emploi complet : docs/typographies.md

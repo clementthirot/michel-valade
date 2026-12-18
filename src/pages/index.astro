@@ -12,6 +12,9 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Plan from '../components/Plan.astro';
 import ContactCard from '../components/ContactCard.astro';
+import { riche } from '../lib/texte';
+import t from '../textes/accueil.json';
+import { services, servicesTitre } from '../textes/commun.json';
 import { SITE_NAME, COLLECTION } from '../data/site';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
@@ -30,42 +33,40 @@ const buyPhoto = { aplomb: 'scene-chaise-profil', fermoir: 'sac-trois-quarts' } 
 // même lien de commande que la fiche produit (coloris par défaut pour le sac)
 const orderHref = (p: typeof aplomb) => u(`/commande/${p.slug}`) + (p.variants ? `?coloris=${encodeURIComponent(p.variants[0].name)}` : '');
 // Les rôles, dans le hook (remplace l'ancien manifeste)
-const roles = [
-  { house: 'Metal Nature', name: 'Michel', mat: 'L’acier', txt: 'Dessine la structure, cintre la barre, la soude et la polit jusqu’au miroir.' },
-  { house: 'Brunette Paris', name: 'Harmonie', mat: 'Le cuir', txt: 'Choisit les peaux une à une, coupe, coud au point sellier et teint chaque tranche à la main.' },
-];
+const roles = [t.roles.michel, t.roles.harmonie];
 // Un seul ruban : la chaise (le cadre 3D) en tête, ces quatre photos à la suite (sac / chaise, vue large / détail), la collection en dernier.
 const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'scene-chaise-dos'] as const;
 ---
-<Base description="Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris." jsonld={jsonld} preloadChair>
+<Base description={t.description} jsonld={jsonld} preloadChair>
   <!-- 1 · Hook : le cadre, la chaise, le titre -->
-  <section class="hook" id="hook">
+  <section class="hook is-static" id="hook">
+    {/* sans JS et en mouvement réduit, le hook reste une page normale (is-static) ; retiré ici, avant le premier affichage */}
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.remove('is-static');</script>
     <div class="hook-in">
       <div class="frame" id="frame">
         <div class="stage" id="stage" aria-hidden="true"></div>
       </div>
       <p class="eyebrow hook-kicker" id="hook-kicker">{SITE_NAME} · {COLLECTION}</p>
-      <h1 class="hook-title" id="hook-title"><span class="hl">L’acier</span> <em class="hl">tient le cuir.</em></h1>
+      <h1 class="hook-title" id="hook-title"><span class="hl">{t.ouverture.ligne1}</span> <em class="hl">{t.ouverture.ligne2}</em></h1>
       <p class="mono hook-cue" id="hook-cue" aria-hidden="true">Faire défiler<span></span></p>
       <!-- les rôles : la chaise glisse à droite, le texte arrive à gauche -->
       <div class="roles wrap" id="roles">
-        <p class="eyebrow">Deux artisans, deux matières</p>
-        <p class="roles-lead" id="roles-lead">L’un apporte la ligne, l’autre la chaleur. Ensemble, des pièces qu’aucun des deux n’aurait faites seul.</p>
+        <p class="eyebrow">{t.roles.surtitre}</p>
+        <p class="roles-lead" id="roles-lead" set:html={riche(t.roles.phrase)} />
         <div class="roles-cols">
           {roles.map((r) => (
             <div class="role">
-              <p class="mono muted">{r.house}</p>
-              <p class="role-name serif">{r.name}</p>
-              <p class="role-mat">{r.mat}</p>
-              <p class="muted role-txt">{r.txt}</p>
+              <p class="mono muted">{r.maison}</p>
+              <p class="role-name serif">{r.nom}</p>
+              <p class="role-mat">{r.matiere}</p>
+              <p class="muted role-txt" set:html={riche(r.texte)} />
             </div>
           ))}
         </div>
       </div>
       <!-- le tube : un seul ruban de photos qui tournoie ; le texte au centre, les photos passent devant et derrière -->
       <div class="tube-txt" id="tube-txt">
-        <p class="tube-t"><span class="mono">{aplomb.name} · {fermoir.name}</span><span class="tube-big serif">Deux matières,<br /><em>une seule ligne.</em></span></p>
-        <p class="tube-t"><span class="mono">Acier · veau pleine fleur</span><span class="tube-big serif">Dessinées ensemble,<br /><em>faites à la main.</em></span></p>
+        {t.ruban.map((r) => <p class="tube-t"><span class="mono">{r.surtitre}</span><span class="tube-big serif" set:html={riche(r.titre)} /></p>)}
       </div>
       <div class="helix" id="helix" aria-hidden="true">
         {helix.map((n) => (
@@ -75,8 +76,8 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
       <!-- 2 · La collection : la dernière photo du ruban, qui reprend le plein écran -->
       <section class="next wrap" id="pieces">
         <header class="sec-head">
-          <p class="eyebrow">La collection</p>
-          <h2 class="h2">Deux pièces, deux éditions.</h2>
+          <p class="eyebrow">{t.collection.surtitre}</p>
+          <h2 class="h2">{t.collection.titre}</h2>
         </header>
         <div class="cards">
           {duo.map((p) => (
@@ -101,17 +102,17 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     <div class="artisans wrap" id="artisans">
       <div class="art-ph" aria-hidden="true"></div>
       <div class="art-txt">
-        <p class="eyebrow">Les artisans</p>
-        <h2 class="h2">Deux ateliers, une collection.</h2>
+        <p class="eyebrow">{t.artisans.surtitre}</p>
+        <h2 class="h2">{t.artisans.titre}</h2>
         <ul class="art-who">
-          <li><span class="serif">Michel</span><span class="mono muted">Metal Nature · l’acier</span></li>
-          <li><span class="serif">Harmonie</span><span class="mono muted">Brunette Paris · le cuir</span></li>
+          <li><span class="serif">{t.roles.michel.nom}</span><span class="mono muted">{t.artisans.michel}</span></li>
+          <li><span class="serif">{t.roles.harmonie.nom}</span><span class="mono muted">{t.artisans.harmonie}</span></li>
         </ul>
-        <p class="muted">Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
-        <a class="link-line" href={u('/artisans')}>Rencontrer les artisans</a>
-        <ul class="sv" aria-label="Après l’atelier">
-          {[['Livraison', 'France et Europe'], ['Réparation', 'À l’atelier, par les mains qui ont fait la pièce'], ['Certificat', 'Numéroté, signé'], ['Réponse', 'Sous 48 h']].map(([a, b]) => (
-            <li><span class="serif">{a}</span><span class="muted">{b}</span></li>
+        <p class="muted" set:html={riche(t.artisans.texte)} />
+        <a class="link-line" href={u('/artisans')}>{t.artisans.lien}</a>
+        <ul class="sv" aria-label={servicesTitre}>
+          {services.map((s) => (
+            <li><span class="serif">{s.titre}</span><span class="muted">{s.texte}</span></li>
           ))}
         </ul>
       </div>
@@ -121,9 +122,9 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   <!-- 3 · Acquérir : les deux pièces, leur prix, le geste d'achat -->
   <section class="acq section wrap" id="acquerir">
     <div class="acq-head">
-      <p class="eyebrow" data-blur>Acquérir</p>
-      <h2 class="acq-t" data-chars>Une pièce, chez vous.</h2>
-      <p class="muted" data-blur>Chaque pièce est numérotée, livrée avec son certificat en France et en Europe. Une question avant de choisir : réponse sous 48 h.</p>
+      <p class="eyebrow" data-blur>{t.acquerir.surtitre}</p>
+      <h2 class="acq-t" data-chars set:html={riche(t.acquerir.titre)} />
+      <p class="muted" data-blur set:html={riche(t.acquerir.texte)} />
     </div>
     <ul class="acq-list">
       {duo.map((p, i) => (
@@ -135,7 +136,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
             <p class="muted acq-line">{p.line}</p>
           </div>
           <p class="acq-price serif">{priceLabel(p)}</p>
-          <a class="btn acq-btn" href={orderHref(p)}>{p.status === 'avenir' ? 'Rejoindre la précommande' : 'Commander'}</a>
+          <a class="btn acq-btn" href={orderHref(p)}>{p.status === 'avenir' ? t.acquerir.precommander : t.acquerir.commander}</a>
         </li>
       ))}
     </ul>
@@ -150,13 +151,13 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
 <script>
   import { gsap, ScrollTrigger, SplitText } from '../scripts/gsap';
   import { reduce, mobile, debug, fontsReady } from '../scripts/env';
-  import { initPlan } from '../scripts/plan';
+  import { initPlan, follow } from '../scripts/plan';
 
   const data = (window as any).__HOME__;
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
   const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
 
-  const hook = $('#hook'), hookIn = $('.hook-in', hook), frame = $('#frame'), stage = $('#stage');
+  const hook = $('#hook'), frame = $('#frame'), stage = $('#stage');
   const title = $('#hook-title'), kicker = $('#hook-kicker'), cue = $('#hook-cue');
   const roles = $('#roles'), lead = $('#roles-lead'), tubeTxt = $('#tube-txt'), next = $('#pieces');
   const photos = $$('.hx', $('#helix'));
@@ -167,7 +168,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   const centered = (w: number, h: number): Box => ({ t: (H - h) / 2, r: (W - w) / 2, b: (H - h) / 2, l: (W - w) / 2 });
   let W = 0, H = 0, G = { S: {} as Box, C: {} as Box, nS: 0.3, cw: 200, R: 400, P: 300, shiftX: 0, shiftY: 0 };
   const measure = () => {
-    W = innerWidth; H = hookIn.clientHeight;
+    W = innerWidth; H = frame.clientHeight;
     const w = mobile ? W * 0.68 : Math.min(Math.max(W * 0.27, 300), 470);
     const h = Math.min(w * 1.32, H * (mobile ? 0.56 : 0.66));
     const top = (H - h) / 2 + H * 0.03;
@@ -218,7 +219,6 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   /* ---------- pin ---------- */
   let target = 0, cur = 0;
   const pin = reduce ? null : ScrollTrigger.create({ trigger: hook, pin: true, start: 'top top', end: mobile ? '+=450%' : '+=530%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
-  if (reduce) hook.classList.add('is-static');
   // #pieces est la fin de la séquence épinglée : le navigateur ne sait pas y aller seul
   if (pin) {
     const toPieces = () => scrollTo(0, pin.end);
@@ -261,6 +261,10 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     Object.assign(v.rig, A); v.renderer.toneMappingExposure = 1.05; v.keyFollow = true;
     const chair = await v.showSingle(data.aplomb);
     (v.shadow.material as any).opacity = 0.35;
+    // l'ombre portée au sol, claire tant que le titre passe dessus (gris moyen, elle l'effacerait), pleine ensuite
+    const cast = (v.scene.children as any[]).find((o) => o.material?.isShadowMaterial)?.material ?? { opacity: 0 };
+    const castFull = cast.opacity, castSoft = castFull * 0.3;
+    cast.opacity = castSoft;
     if (reduce) { gsap.set(stage, { opacity: 1 }); return; }
 
     // la chaise monte par plan de coupe en tournant
@@ -273,12 +277,21 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     // 3. cette photo part sur un ruban (un seul fil) qui tournoie, les photos suivent, un texte au centre du tube ;
     // 4. la dernière photo du ruban est la collection ;
     // 5. elle s'agrandit jusqu'au plein écran, le pin se termine.
+    // L'entrée des textes est à part (follow, plan.ts) : état de départ posé dès la création, vitesse limitée pour que le flou
+    // et les mots se voient même sur un coup de molette. La sortie, sur le conteneur, reste dans la timeline du scroll.
+    await fontsReady;
+    const [t1, t2] = $$('.tube-t', tubeTxt);
+    const tubeIn = (t: Element) => gsap.timeline({ paused: true }).fromTo(t.children, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out' });
+    const rolesIn = follow(gsap.timeline({ paused: true })
+      .fromTo(roles.querySelector('.eyebrow'), { opacity: 0, filter: 'blur(8px)', y: 18 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.03 }, 0)
+      .fromTo(leadWords, { opacity: 0, filter: 'blur(8px)', y: 10 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.03, stagger: 0.0035, ease: 'power1.out' }, 0.01)
+      .fromTo($$('.role', roles), { opacity: 0, filter: 'blur(10px)', y: 30 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.02, ease: 'power2.out' }, 0.05), 0.155, 0.265, 1.1);
+    const tubeIns = [follow(tubeIn(t1), 0.46, 0.51, 0.7), follow(tubeIn(t2), 0.67, 0.72, 0.7)];
     const iv = { immediateRender: false };
     let tl: gsap.core.Timeline;
     const build = () => {
-      const p = tl ? tl.progress() : 0; tl?.kill();
-      const roleKids = [roles.querySelector('.eyebrow'), ...$$('.role', roles)];
-      const [t1, t2] = $$('.tube-t', tubeTxt).map((t) => [...t.children]);
+      // au resize, on rembobine avant de reconstruire : sinon l'état courant deviendrait l'état de départ
+      const p = tl ? tl.progress() : 0; tl?.progress(0).kill();
       tl = gsap.timeline({ paused: true });
       rb.ns = G.nS;
       // 1
@@ -286,12 +299,10 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
         .fromTo(v.rig, { ...A }, { ...Z, duration: 0.12, ease: 'power1.inOut', ...iv }, 0)
         .fromTo(title, { opacity: 1, filter: 'blur(0px)', yPercent: 0, scale: 1 }, { opacity: 0, filter: 'blur(18px)', yPercent: -35, scale: 1.06, duration: 0.05, ease: 'power1.in', ...iv }, 0.004)
         .fromTo([kicker, cue], { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(8px)', y: -20, duration: 0.025, ...iv }, 0)
+        .fromTo(cast, { opacity: castSoft }, { opacity: castFull, duration: 0.06, ...iv }, 0.04)
         .fromTo(stage, { x: 0, y: 0 }, { x: G.shiftX, y: G.shiftY, duration: 0.08, ease: 'power3.inOut', ...iv }, 0.11)
         .to(v.rig, { ...Pv, duration: 0.1, ease: 'power2.inOut' }, 0.12)
-        .fromTo(roleKids.slice(0, 1), { opacity: 0, filter: 'blur(8px)', y: 18 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.03, ...iv }, 0.16)
-        .fromTo(leadWords.length ? leadWords : lead, { opacity: 0.06, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.025, stagger: 0.0035, ease: 'power1.out', ...iv }, 0.17)
-        .fromTo(roleKids.slice(1), { opacity: 0, filter: 'blur(10px)', y: 30 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.02, ease: 'power2.out', ...iv }, 0.21)
-      // 2 (texte lisible de 0.25 à 0.31)
+      // 2 (texte lisible jusqu'à 0.31)
         .fromTo(roles, { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(10px)', y: -30, duration: 0.035, ease: 'power1.in', ...iv }, 0.31)
         .to(ins, { ...G.C, duration: 0.09, ease: 'power3.inOut', onUpdate: setFrame }, 0.34)
         .to(stage, { x: 0, y: 0, duration: 0.09, ease: 'power3.inOut' }, 0.34)
@@ -301,10 +312,8 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
         .fromTo(rb, { op: 0 }, { op: 1, duration: 0.05, ...iv }, 0.42)
         .fromTo(rb, { u: 0 }, { u: U_END, duration: 0.47, ease: 'power1.inOut', ...iv }, 0.43)
         .to(v.rig, { theta: Cv.theta - 260, duration: 0.47, ease: 'none' }, 0.44)
-        .fromTo(t1, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out', ...iv }, 0.46)
-        .to(t1, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in' }, 0.63)
-        .fromTo(t2, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out', ...iv }, 0.67)
-        .to(t2, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.03, ease: 'power1.in' }, 0.825)
+        .fromTo(t1, { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in', ...iv }, 0.63)
+        .fromTo(t2, { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.03, ease: 'power1.in', ...iv }, 0.825)
       // 4 → 5
         .to(rb, { tilt: 0, duration: 0.05, ease: 'power2.inOut' }, 0.86)
         .to(rb, { op: 0, duration: 0.045 }, 0.865) // la dernière photo s'efface, la collection reste seule
@@ -313,19 +322,27 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
       tl.eventCallback('onUpdate', drawRibbon);
       tl.progress(p); drawRibbon();
     };
-    await fontsReady; build();
+    build();
     addEventListener('resize', () => { measure(); build(); });
     v.drift = 4;
-    let lastP = -1;
-    gsap.ticker.add(() => {
-      cur += (target - cur) * 0.1; if (Math.abs(target - cur) < 1e-4) cur = target;
+    let lastP = -1, rolesD = 0, tubeD = 0;
+    gsap.ticker.add((_t, ms) => {
+      const dt = Math.min(ms, 100) / 1000;
+      // scroll rapide : le bloc des rôles finit d'apparaître avant de s'effacer (une seconde au plus), sauf si on est déjà loin
+      const hold = cur > 0.14 && cur <= 0.31 && target < 0.6 && rolesD < 1;
+      const goal = hold ? Math.min(target, 0.31) : target;
+      cur += (goal - cur) * 0.1; if (Math.abs(goal - cur) < 1e-4) cur = goal;
       // pendant l'ouverture, on ne touche au scroll que s'il a bougé
       if (!introDone && cur < 0.002) return;
       if (!introDone) { intro.progress(1); introDone = true; }
+      // passé sa sortie, un bloc se cale d'un coup sur le scroll ; avant, il y va à vitesse limitée, et reste affiché en
+      // remontant tant qu'il n'a pas fini de disparaître
+      rolesD = rolesIn(cur, dt, cur >= 0.36);
+      tubeD = Math.max(...tubeIns.map((f) => f(cur, dt, cur >= 0.9)));
+      roles.style.visibility = (cur > 0.14 || rolesD > 0) && cur < 0.36 ? 'visible' : 'hidden';
+      tubeTxt.style.visibility = (cur > 0.44 || tubeD > 0) && cur < 0.9 ? 'visible' : 'hidden';
       if (cur === lastP) return; lastP = cur;
       tl.progress(cur);
-      roles.style.visibility = cur > 0.14 && cur < 0.36 ? 'visible' : 'hidden';
-      tubeTxt.style.visibility = cur > 0.44 && cur < 0.9 ? 'visible' : 'hidden';
       next.style.pointerEvents = cur > 0.98 ? 'auto' : 'none';
     });
     if (debug) (window as any).__home = { v, get tl() { return tl; }, intro, rb, setP: (p: number) => { target = cur = p; } };
@@ -336,13 +353,15 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
 <style>
   /* 1 · hook */
   .hook { position: relative; background: var(--ink); }
-  .hook-in { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  .hook-in { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--ink); } /* fond opaque ici : le titre se mélange à lui (mix-blend-mode) */
   .frame { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 64%, #F7F4EF 0%, #DED8CF 58%, #CCC5BA 100%); will-change: clip-path; }
   .stage { position: absolute; inset: 0; opacity: 0; }
   .is-static .stage { opacity: 1; }
   .stage :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
   .hook-title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-46%); margin: 0; z-index: 3000; pointer-events: none; text-align: center;
-    font-family: var(--serif); font-weight: 400; font-size: clamp(3.4rem, 10.5vw, 12rem); line-height: 0.92; letter-spacing: -0.025em; color: var(--bone); }
+    font-family: var(--serif); font-weight: 400; font-size: clamp(3.4rem, 10.5vw, 12rem); line-height: 0.92; letter-spacing: -0.025em;
+    /* différence avec ce qui est derrière : encre sur le fond ivoire (fond − encre ≈ cette teinte), ivoire sur le cuir noir */
+    color: rgb(218 215 210); mix-blend-mode: difference; }
   .hook-title .hl { display: block; }
   .hook-title em { font-style: italic; }
   .hook-kicker { position: absolute; left: 0; right: 0; top: calc(84px + 2vh); margin: 0; text-align: center; z-index: 3000; }
@@ -362,7 +381,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   .is-static .roles { position: relative; top: auto; transform: none; width: auto; visibility: visible; padding-block: clamp(64px, 12vh, 140px); }
   .is-static .hook-in { height: auto; }
   .is-static .frame { position: relative; height: 100svh; min-height: 560px; }
-  .is-static .hook-title { top: max(50svh, 280px); }
+  .is-static .hook-title { top: calc(max(50svh, 280px) - var(--up, 0px)); }
   .is-static .hook-cue { display: none; }
   /* le cylindre de photos */
   .hook-in { perspective: 1500px; }
@@ -409,6 +428,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
 
   /* artisans (fin du plan) : la place des portraits à gauche, le texte à droite */
   .artisans { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(32px, 6vw, 112px); align-items: center; min-height: 100svh; padding-block: clamp(96px, 13vh, 132px) clamp(32px, 6vh, 64px); }
+  :global(html:not(.js)) .art-ph { display: none; }
   .art-ph { width: min(42vw, calc(100svh - 240px)); aspect-ratio: 1; }
   .art-txt { display: grid; gap: 22px; justify-items: start; max-width: 560px; }
   .art-txt p { margin: 0; max-width: 42ch; }
@@ -436,7 +456,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   .sv .muted { font-size: 14px; }
 
   @media (max-width: 900px) {
-    .hook-title { font-size: clamp(3rem, 15vw, 5.4rem); }
+    .hook-title { font-size: clamp(3rem, 15vw, 5.4rem); --up: 16vw; top: calc(50% - var(--up)); } /* la 2e ligne passe entre le dossier et l'assise */
     .hook-kicker { top: calc(72px + 1vh); padding-inline: var(--gutter); }
     .roles { top: calc(76px + 1vh); transform: none; width: 100%; gap: 14px; }
     .roles-lead { font-size: clamp(22px, 6.4vw, 30px); max-width: 22ch; }

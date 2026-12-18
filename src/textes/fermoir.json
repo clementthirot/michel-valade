@@ -1,0 +1,50 @@
+{
+  "line": "Un volume ovale en veau pleine fleur, porté à l’épaule.",
+  "teaser": "Un corps ovale et un couvercle ajusté, en veau pleine fleur. Une bandoulière nouée, réglable. Plusieurs coloris pastel. Édition de huit, en préparation.",
+  "intro": "Harmonie coupe le corps et le couvercle dans un veau pleine fleur, les coud au point sellier et teint chaque tranche à la main. La bandoulière se noue et se règle à sa hauteur. Le sac existera en plusieurs coloris pastel, en édition de huit pièces numérotées.",
+  "materials": [
+    "Veau pleine fleur",
+    "Couture sellier, tranches teintes"
+  ],
+  "madeIn": "Fabriqué à l’atelier, France",
+  "hotspots": [
+    {
+      "label": "Couvercle",
+      "text": "Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières."
+    },
+    {
+      "label": "Bandoulière",
+      "text": "Une sangle de cuir nouée, que l’on règle à sa hauteur."
+    },
+    {
+      "label": "Tranche",
+      "text": "Teintée, poncée puis lissée à l’os, en sept passes."
+    }
+  ],
+  "care": [
+    {
+      "titre": "Entretien",
+      "texte": "Nourrir le cuir une à deux fois par an avec une crème neutre, à l’abri de l’eau et de la chaleur. Ranger le sac dans sa housse."
+    },
+    {
+      "titre": "Livraison",
+      "texte": "Livré dans sa housse en toile de coton, en France et en Europe, ou remis en main propre à l’atelier."
+    },
+    {
+      "titre": "Réparation",
+      "texte": "Une couture, une tranche, une patine : nous reprenons le sac à l’atelier."
+    },
+    {
+      "titre": "Certificat",
+      "texte": "Chaque sac est livré avec un certificat qui porte son numéro."
+    }
+  ],
+  "linkLabel": "Découvrir le sac",
+  "title": "Fermoir · Sac en veau pleine fleur | Metal Nature × Brunette Paris",
+  "meta": "Sac Fermoir : veau pleine fleur, couvercle ajusté, bandoulière nouée, en coloris pastel. Édition de huit, 600 €. Metal Nature × Brunette Paris.",
+  "description": "Sac en veau pleine fleur, corps ovale, couvercle ajusté et bandoulière nouée. Coloris pastel. Édition numérotée de huit, faite en France.",
+  "matiere": {
+    "titre": "Veau pleine fleur.",
+    "texte": "Un cuir souple au grain visible, cousu au point sellier. Chaque tranche est teinte, poncée puis lissée à l’os."
+  }
+}

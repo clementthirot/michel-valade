@@ -1,8 +1,6 @@
 ---
 import { u, contactHref } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
-import Blueprint from '../../components/Blueprint.astro';
-import Band from '../../components/Band.astro';
 import Photo from '../../components/Photo.astro';
 import FicheScene from '../../components/FicheScene.astro';
 import { SITE_NAME } from '../../data/site';
@@ -10,6 +8,10 @@ import { pieces, pad, priceLabel, statusLabel, type Piece } from '../../data/pie
 export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } })); }
 const { piece } = Astro.props as { piece: Piece };
 const other = pieces.find((p) => p.slug !== piece.slug)!;
+// section finale : une image large pour les écrans en paysage, une autre pour les téléphones (pièce entière)
+const decor = other.kind === 'sac'
+  ? { large: 'scene-chaise-sac', haut: 'scene-sac', at: '50% 66%' } as const
+  : { large: 'scene-chaise-trois-quarts', haut: 'scene-chaise-profil', at: '50% 14%' } as const;
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -28,10 +30,10 @@ const primary = piece.status === 'avenir'
 const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 ---
 <Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld}>
-  <!-- F1 · La fiche : la scène à gauche (photos ou modèle 3D), le descriptif à droite -->
+  <!-- F1 · La fiche : images (ou modèle 3D) sur 8 colonnes, descriptif collant sur 4 -->
   <section class="f-head wrap">
-    <div class="f-scene"><FicheScene piece={piece} /></div>
-    <div class="f-info">
+    <FicheScene piece={piece} />
+    <div class="f-info" id="info">
       <p class="mono muted">{piece.kindLabel} · {statusLabel[piece.status]} · N° {pad(piece.serie.number)} / {pad(piece.serie.total)}</p>
       <h1 class="f-name">{piece.name}</h1>
       <p class="lead accroche">{piece.line}</p>
@@ -74,33 +76,28 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     <canvas class="f-mat-canvas" data-leather={leatherHex} data-stitch={piece.kind === 'sac' ? '1' : undefined} aria-hidden="true"></canvas>
     <div class={`wrap f-mat-body ${piece.variants ? 'is-light' : ''}`}>
       <p class="eyebrow">Matière</p>
-      <h2 class="display f-mat-title" data-chars>{piece.kind === 'sac' ? 'Veau pleine fleur.' : 'Sangles tressées.'}</h2>
-      <p class="lead f-mat-text" data-words>{piece.kind === 'sac'
-        ? 'Un cuir souple au grain visible, cousu au point sellier. Chaque tranche est teinte, poncée puis lissée à l’os.'
-        : 'Des sangles de veau pleine fleur, croisées et tendues une à une sur l’acier. Le cuir se patine, l’acier garde son poli.'}</p>
+      <h2 class="display f-mat-title" data-chars>{piece.matiere.titre}</h2>
+      <p class="lead f-mat-text" data-words>{piece.matiere.texte}</p>
       <p class="mono f-mat-note">Rendu en temps réel{piece.variants ? ' · suit le coloris choisi' : ''}</p>
     </div>
   </section>
-  {piece.kind === 'chaise' && (
-    <section class="section wrap f-plan">
-      <p class="eyebrow">Plan</p>
-      <h2 class="h2" data-r1>Cotes et structure</h2>
-      <Blueprint />
-    </section>
-  )}
 
-  <!-- F5 · L'autre pièce -->
-  <section class="autre light">
-    <Band words={[other.name, other.kindLabel, other.name, 'Fait à la main en France']} />
-    <div class="wrap autre-body">
-      <p class="eyebrow">L’autre pièce</p>
-      <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
-        <span class="autre-mask" data-glass><Photo name={other.photo} class="autre-img" sizes="420px" /></span>
-        <span class={`autre-name`}>{other.name}</span>
-        <span class="autre-line muted">{other.line}</span>
-        <span class="link-line">{other.linkLabel} →</span>
-      </a>
-    </div>
+  <!-- F5 · L'autre pièce : un plein écran cliquable, juste avant le pied de page -->
+  <section class="autre" aria-label="L’autre pièce">
+    <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
+      <span class="autre-fond" style={`--at:${decor.at}`} data-parallax>
+        <Photo name={decor.large} alt="" sizes="(max-aspect-ratio: 1/1) 1px, 100vw" class="large" />
+        <Photo name={decor.haut} alt="" sizes="(max-aspect-ratio: 1/1) 100svh, 1px" class="haut" />
+      </span>
+      <span class="autre-texte wrap">
+        <span class="mono">L’autre pièce · {other.kindLabel}</span>
+        <span class="autre-name" data-r1>{other.name}</span>
+        <span class="autre-bas">
+          <span class="lead">{other.line}</span>
+          <span class="link-line">{other.linkLabel} →</span>
+        </span>
+      </span>
+    </a>
   </section>
 
   <div class="cta-bar" id="ctabar">
@@ -147,6 +144,11 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   const fromHash = () => { if (location.hash === '#modele-3d') setMode('3d'); };
   addEventListener('hashchange', fromHash);
 
+  // le modèle est en haut de la page : on y remonte si on était plus bas (avant la bascule sur grand écran, car la page raccourcit)
+  const toTop = () => {
+    if (scene.querySelector('.sc-bar')!.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: mobile && !reduce ? 'smooth' : 'instant' });
+  };
+
   // coloris du sac : les photos montrent le premier, les autres se voient sur le modèle
   let tint: string | null = null;
   document.querySelectorAll<HTMLInputElement>('.sw input').forEach((b) => b.addEventListener('change', () => {
@@ -157,11 +159,23 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     // la matière suit le coloris, et la commande le reprend
     leatherOf(document.querySelector<HTMLCanvasElement>('.f-mat-canvas'))?.setColor(swatch);
     document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => { const url = new URL(a.href); url.searchParams.set('coloris', b.value); a.href = url.pathname + url.search; });
-    if (tint) setMode('3d');
+    if (tint) { if (!mobile) toTop(); setMode('3d'); toTop(); } // mobile : remontée animée, une fois la bascule faite
     model?.then((m) => m.setTint());
-    // sur mobile la scène est au-dessus : on y remonte pour voir la teinte
-    if (mobile && tint) scene.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }));
+
+  // descriptif collant : plus haut que l'écran, il glisse avec la page dans les deux sens et reste entièrement atteignable
+  const info = document.getElementById('info')!;
+  if (!mobile) {
+    const TOP = 92, GAP = 24;
+    let top = TOP, last = scrollY;
+    const place = (dy: number) => {
+      top = Math.min(TOP, Math.max(Math.min(TOP, innerHeight - info.offsetHeight - GAP), top - dy));
+      info.style.top = `${top}px`;
+    };
+    addEventListener('scroll', () => { place(scrollY - last); last = scrollY; }, { passive: true });
+    new ResizeObserver(() => place(0)).observe(info);
+    addEventListener('resize', () => place(0));
+  }
 
   // les sections suivantes se recalent quand un accordéon s'ouvre
   document.querySelectorAll('.acc details').forEach((d) => d.addEventListener('toggle', () => ScrollTrigger.refresh()));
@@ -174,7 +188,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   async function loadModel() {
     const [{ Viewer }, THREE] = await Promise.all([import('../../scripts/viewer'), import('three')]);
     const v = new Viewer(el);
-    v.camera.zoom = isBag ? 0.9 : 1.06; // cadre 4:5, plus étroit que l'écran : la bandoulière reste entière
+    v.camera.zoom = isBag ? 0.9 : 1.06; // cadre étroit : la bandoulière reste entière
     const obj = await v.showSingle(data.spec);
     const c = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
     const home = isBag
@@ -252,13 +266,10 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .f-mat-body .eyebrow, .f-mat-note { color: inherit; opacity: .7; margin: 0; }
   .f-mat-title { font-size: clamp(3.2rem, 9vw, 9rem); }
   .f-mat-text { margin: 0; max-width: 30ch; }
-  .f-plan { display: grid; gap: 28px; }
-  .autre-mask { display: block; overflow: hidden; width: min(420px, 70vw); margin-bottom: 12px; }
-  .autre-mask :global(.autre-img) { margin-bottom: 0; }
   /* F1 · la fiche */
   .f-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(12px, 1.6vw, 28px); padding-block: 92px clamp(72px, 12vh, 140px); }
-  .f-scene { grid-column: 1 / span 7; min-width: 0; }
-  .f-info { grid-column: 9 / span 4; display: grid; gap: 20px; align-content: start; padding-top: 16px; }
+  .f-info { grid-column: 9 / span 4; align-self: start; display: grid; gap: 20px; padding: 12px 0 0 clamp(8px, 1.6vw, 32px); }
+  @media (min-width: 901px) { :global(.js) .f-info { position: sticky; top: 92px; } }
   .f-info > p { margin: 0; }
   .f-name { font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 6.6vw, 116px); line-height: .9; letter-spacing: -0.03em; margin: 0 0 4px -0.04em; }
   .accroche { font-size: clamp(22px, 1.9vw, 28px); line-height: 1.2; }
@@ -273,27 +284,40 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .sw input:checked { border-color: var(--bone); }
   .sw input:focus-visible { outline: 1px solid var(--cognac); outline-offset: 3px; }
   .spec { width: 100%; margin-top: 12px; border-collapse: collapse; border-top: 1px solid var(--line); }
-  .spec th, .spec td { text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 300; }
+  .spec th, .spec td { text-align: left; padding: 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 300; }
   .spec th { width: 38%; color: var(--bone-dim); font-weight: 400; }
-  .acc details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+  .acc details { border-bottom: 1px solid var(--line); padding: 14px 0; }
   .acc summary { cursor: pointer; list-style: none; font-family: var(--serif); font-size: 22px; display: flex; justify-content: space-between; }
   .acc summary::after { content: '+'; font-family: var(--sans); font-weight: 300; }
   .acc details[open] summary::after { content: '−'; }
 
-  .autre { padding-block: clamp(64px, 10vh, 120px) clamp(96px, 14vh, 160px); overflow: hidden; }
-  .autre-body { display: grid; gap: 24px; margin-top: 32px; }
-  .autre-link { display: grid; gap: 14px; justify-items: start; }
-  :global(.autre-img) { width: min(420px, 70vw); height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 12px; transition: transform 1.2s var(--ease); }
-  .autre-link:hover :global(.autre-img) { transform: scale(1.02); }
-  .autre-name { font-family: var(--serif); font-size: clamp(56px, 8vw, 128px); line-height: 0.95; letter-spacing: -0.02em; }
-  .autre-link:hover .autre-name { font-style: italic; color: var(--cognac); }
-  .autre-line { font-size: 18px; }
+  /* F5 · l'autre pièce */
+  .autre-link { position: relative; display: grid; align-items: end; height: 100svh; min-height: 560px; overflow: hidden; color: var(--ivoire); }
+  .autre-fond { position: absolute; inset: 0; }
+  .autre-fond[data-parallax] :global(img) { position: absolute; left: 0; top: -6%; width: 100%; height: 112%; scale: none; /* marge en hauteur : image plus nette que zoomée */ object-fit: cover; object-position: var(--at); transition: transform 1.8s var(--ease); }
+  .autre-fond :global(.haut) { display: none; }
+  @media (max-aspect-ratio: 1/1) {
+    .autre-fond :global(.large) { display: none; }
+    .autre-fond :global(.haut) { display: block; }
+    .autre-link { --voile: 42%; } /* le texte monte plus haut */
+  }
+  .autre-link:hover .autre-fond :global(img) { transform: scale(1.03); }
+  /* voile sombre sous le texte, pour le contraste */
+  .autre-link::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(22,20,15,.86), rgba(22,20,15,.62) var(--voile, 32%), transparent 72%); }
+  .autre-texte { position: relative; z-index: 1; display: grid; gap: 12px; padding-bottom: clamp(32px, 6vh, 64px); }
+  .autre-name { font-family: var(--serif); font-size: clamp(88px, 19vw, 340px); line-height: .9; letter-spacing: -0.03em; margin-left: -0.04em; }
+  .autre-bas { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; }
+  .autre-bas .lead { max-width: 30ch; line-height: 1.2; }
+  .autre-link .link-line::after { transform: none; } /* un seul effet au survol : le zoom de l'image */
+  .autre-link:focus-visible { outline: 2px solid var(--ivoire); outline-offset: -8px; }
+  @media (prefers-reduced-motion: reduce) { .autre-fond[data-parallax] :global(img) { top: 0; height: 100%; transform: none; } }
 
   .cta-bar { display: none; }
   @media (max-width: 900px) {
-    .f-head { padding-top: 84px; row-gap: 28px; }
-    .f-scene, .f-info { grid-column: 1 / -1; }
-    .f-info { padding-top: 0; }
+    /* deux colonnes : les images (FicheScene) et le descriptif, placé juste après la première */
+    .f-head { grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 84px; }
+    .f-info { grid-column: 1 / -1; order: 1; padding: 20px 0 48px; }
+    .autre-texte { padding-bottom: calc(108px + env(safe-area-inset-bottom)); } /* au-dessus de la barre d'achat */
     .cta-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); background: var(--ivoire); color: var(--encre); border-top: 1px solid var(--filet); transform: translateY(100%); transition: transform .6s var(--ease); }
     .cta-bar.on { transform: none; }
     .cta-bar .serif { font-size: 24px; }

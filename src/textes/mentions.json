@@ -1,0 +1,11 @@
+{
+  "titre": "Mentions légales",
+  "note": "Document provisoire — la structure juridique de la collaboration est en cours de définition. Les éléments entre crochets seront complétés.",
+  "sections": [
+    { "titre": "Éditeur", "texte": "[Raison sociale à définir] — [forme juridique à définir]\nSiège : [adresse de l’atelier], France\nSIRET : [à compléter] · TVA : [à compléter]\nDirecteur de la publication : [à compléter]\nContact : [formulaire de contact](/contact)" },
+    { "titre": "Hébergement", "texte": "[Nom de l’hébergeur] — [adresse] — [téléphone]" },
+    { "titre": "Propriété intellectuelle", "texte": "Les dessins, modèles, photographies et textes présentés sur ce site sont la propriété de leurs auteurs, Michel (Metal Nature) et Brunette Paris. Toute reproduction sans autorisation est interdite." },
+    { "titre": "Données personnelles", "texte": "Les informations transmises via le formulaire de contact servent uniquement à vous répondre. Elles ne sont ni cédées ni utilisées à des fins commerciales. Conformément au RGPD, vous pouvez demander leur consultation, rectification ou suppression via la page contact." },
+    { "titre": "Cookies", "texte": "Ce site n’utilise pas de cookies publicitaires. [Mesure d’audience éventuelle à préciser.]" }
+  ]
+}

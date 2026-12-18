@@ -2,6 +2,9 @@
 import { u, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
+import { riche } from '../lib/texte';
+import t from '../textes/artisans.json';
+import { services, servicesTitre } from '../textes/commun.json';
 import { SITE_NAME } from '../data/site';
 import { bySlug, priceLabel, statusLabel, type Piece } from '../data/pieces';
 
@@ -20,35 +23,35 @@ const jsonld = {
   address: { '@type': 'PostalAddress', addressCountry: 'FR' },
 };
 ---
-<Base title="Les artisans" description="Michel, Metal Nature, travaille l’acier. Harmonie, Brunette Paris, travaille le cuir. Deux ateliers français, une chaise et un sac." jsonld={jsonld}>
+<Base title={t.onglet} description={t.description} jsonld={jsonld}>
   <section class="wrap g12 duo">
-    <p class="eyebrow">Les artisans</p>
-    <div class="titre"><h1 class="display" data-chars><span>Deux </span><span>mains, </span><span>deux </span><span>matières</span></h1></div>
-    <p class="lead chapo">L’acier de Michel, le cuir d’Harmonie. Chaque pièce est dessinée ensemble, puis fabriquée dans leurs ateliers, en France.</p>
+    <p class="eyebrow">{t.surtitre}</p>
+    <div class="titre"><h1 class="display" data-chars>{t.titre.split(' ').map((m, i, l) => <span>{m + (i < l.length - 1 ? ' ' : '')}</span>)}</h1></div>
+    <p class="lead chapo" set:html={riche(t.chapo)} />
     <article class="person">
-      <div class="portrait reveal"><Photo name="artisan-michel" sizes="(max-width: 900px) 100vw, 31vw" eager /></div>
+      <div class="portrait reveal" data-parallax><Photo name="artisan-michel" sizes="(max-width: 900px) 100vw, 31vw" eager /></div>
       <div class="bio">
-        <p class="eyebrow">Metal Nature · le métal</p>
-        <h2 class="h2">Michel</h2>
-        <p class="muted">Michel dessine les structures. Il cintre l’acier à la main, le soude, puis le polit jusqu’au miroir. Une structure d’Aplomb part de barres droites ; elle sort de l’atelier sans une vis apparente.</p>
+        <p class="eyebrow">{t.michel.surtitre}</p>
+        <h2 class="h2">{t.michel.nom}</h2>
+        <p class="muted" set:html={riche(t.michel.texte)} />
       </div>
       <dl class="facts mono">
-        <div><dt>Matière</dt><dd>Acier, laiton</dd></div>
-        <div><dt>Gestes</dt><dd>Cintrage, soudure, polissage</dd></div>
-        <div><dt>Signe</dt><dd>La structure d’Aplomb</dd></div>
+        <div><dt>Matière</dt><dd>{t.michel.matiere}</dd></div>
+        <div><dt>Gestes</dt><dd>{t.michel.gestes}</dd></div>
+        <div><dt>Signe</dt><dd>{t.michel.signe}</dd></div>
       </dl>
     </article>
     <article class="person">
-      <div class="portrait reveal"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 100vw, 31vw" eager /></div>
+      <div class="portrait reveal" data-parallax><Photo name="artisan-harmonie" sizes="(max-width: 900px) 100vw, 31vw" eager /></div>
       <div class="bio">
-        <p class="eyebrow">Brunette Paris · le cuir</p>
-        <h2 class="h2">Harmonie</h2>
-        <p class="muted">Harmonie choisit les peaux, les coupe et les coud au point sellier. Elle teint et lisse chaque tranche à la main, couche après couche.</p>
+        <p class="eyebrow">{t.harmonie.surtitre}</p>
+        <h2 class="h2">{t.harmonie.nom}</h2>
+        <p class="muted" set:html={riche(t.harmonie.texte)} />
       </div>
       <dl class="facts mono">
-        <div><dt>Matière</dt><dd>Veau pleine fleur</dd></div>
-        <div><dt>Gestes</dt><dd>Coupe, couture sellier, tranches</dd></div>
-        <div><dt>Signe</dt><dd>L’assise d’Aplomb, le sac Fermoir</dd></div>
+        <div><dt>Matière</dt><dd>{t.harmonie.matiere}</dd></div>
+        <div><dt>Gestes</dt><dd>{t.harmonie.gestes}</dd></div>
+        <div><dt>Signe</dt><dd>{t.harmonie.signe}</dd></div>
       </dl>
     </article>
   </section>
@@ -58,30 +61,27 @@ const jsonld = {
   </section>
 
   <section class="wrap section gestes">
-    <p class="eyebrow">Les gestes</p>
+    <p class="eyebrow">{t.gestes.surtitre}</p>
     <ol>
-      <li class="g12 reveal"><span class="n">i</span><p>Acier cintré à la main, soudé, poli jusqu’au miroir.</p></li>
-      <li class="g12 reveal"><span class="n">ii</span><p>Veau pleine fleur, choisi pour sa façon de vieillir.</p></li>
-      <li class="g12 reveal"><span class="n">iii</span><p>Couture sellier : deux aiguilles, un fil de lin ciré.</p></li>
-      <li class="g12 reveal"><span class="n">iv</span><p>Chaque pièce numérotée, livrée avec son certificat.</p></li>
+      {t.gestes.liste.map((g, i) => <li class="g12 reveal"><span class="n">{['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'][i]}</span><p set:html={riche(g)} /></li>)}
     </ol>
   </section>
 
   <section class="wrap section pieces" aria-labelledby="pieces-titre">
     <header class="g12 tete">
-      <p class="eyebrow reveal">Leurs pièces</p>
-      <h2 class="h2 reveal" id="pieces-titre">Une chaise, un sac</h2>
+      <p class="eyebrow reveal">{t.pieces.surtitre}</p>
+      <h2 class="h2 reveal" id="pieces-titre">{t.pieces.titre}</h2>
     </header>
     <div class="g12">
-      <a class="pc-item reveal" href={u("/pieces/aplomb")}>
-        <div class="pc-img" data-glass><Photo name={aplomb.photo} sizes="(max-width: 900px) 100vw, 47vw" /></div>
-        <p class="mono">Chaise · Michel et Harmonie</p>
+      <a class="pc-item" data-blur="el" href={u("/pieces/aplomb")}>
+        <div class="pc-img" data-parallax><Photo name={aplomb.photo} sizes="(max-width: 900px) 100vw, 47vw" /></div>
+        <p class="mono">{t.pieces.aplomb}</p>
         <p class="serif pc-t">{aplomb.name}</p>
         <p class="muted">{resume(aplomb)}</p>
       </a>
-      <a class="pc-item reveal" href={u("/pieces/fermoir")}>
-        <div class="pc-img" data-glass><Photo name={fermoir.photo} sizes="(max-width: 900px) 100vw, 47vw" /></div>
-        <p class="mono">Sac · Harmonie</p>
+      <a class="pc-item" data-blur="el" data-blur-delay="0.12" href={u("/pieces/fermoir")}>
+        <div class="pc-img" data-parallax><Photo name={fermoir.photo} sizes="(max-width: 900px) 100vw, 47vw" /></div>
+        <p class="mono">{t.pieces.fermoir}</p>
         <p class="serif pc-t">{fermoir.name}</p>
         <p class="muted">{resume(fermoir)}</p>
       </a>
@@ -89,23 +89,20 @@ const jsonld = {
   </section>
 
   <section class="wrap section service">
-    <p class="eyebrow reveal">Après l’atelier</p>
+    <p class="eyebrow reveal">{servicesTitre}</p>
     <ul class="g12 sv">
-      <li class="reveal"><span class="serif">Livraison</span><span class="muted">France et Europe</span></li>
-      <li class="reveal"><span class="serif">Réparation</span><span class="muted">À l’atelier, par les mains qui ont fait la pièce</span></li>
-      <li class="reveal"><span class="serif">Certificat</span><span class="muted">Numéroté, signé</span></li>
-      <li class="reveal"><span class="serif">Réponse</span><span class="muted">Sous 48 h</span></li>
+      {services.map((s) => <li class="reveal"><span class="serif">{s.titre}</span><span class="muted">{s.texte}</span></li>)}
     </ul>
   </section>
 
   <section class="wrap section nuancier warm" aria-labelledby="nuancier-titre">
     <header class="g12 tete">
-      <p class="eyebrow reveal">Nuancier</p>
-      <h2 class="h2 reveal" id="nuancier-titre">Ce que nous travaillons</h2>
+      <p class="eyebrow reveal">{t.nuancier.surtitre}</p>
+      <h2 class="h2 reveal" id="nuancier-titre">{t.nuancier.titre}</h2>
     </header>
     <div class="g12">
       <div class="nu-col">
-        <p class="mono nu-h">Cuirs</p>
+        <p class="mono nu-h">{t.nuancier.cuirs}</p>
         <ul class="nu">
           {[
             ['Noir', 'Veau pleine fleur · végétal', 'radial-gradient(circle at 30% 30%, #2a2522, #0d0b0a)'],
@@ -117,7 +114,7 @@ const jsonld = {
         </ul>
       </div>
       <div class="nu-col">
-        <p class="mono nu-h">Finitions métal</p>
+        <p class="mono nu-h">{t.nuancier.metaux}</p>
         <ul class="nu">
           {[
             ['Brut ciré', 'Acier · calamine, cire', 'linear-gradient(120deg, #3b3936, #6d6a65 45%, #34322f)'],
@@ -130,8 +127,8 @@ const jsonld = {
       </div>
     </div>
     <div class="g12 nu-foot">
-      <p class="signed reveal">D’autres cuirs et finitions sont possibles, parlons-en à l’atelier.</p>
-      <a class="btn solid reveal" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
+      <p class="signed reveal" set:html={riche(t.nuancier.note)} />
+      <a class="btn solid reveal" href={contactHref('rendez-vous')}>{t.nuancier.bouton}</a>
     </div>
   </section>
 </Base>

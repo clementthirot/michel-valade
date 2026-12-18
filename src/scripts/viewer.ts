@@ -117,23 +117,44 @@ function buildBag(p: PieceSpec) {
 }
 
 
-/* ---------- studio photo généré : softboxes sur fond sombre, pour des reflets chromés nets ---------- */
-function studioScene() {
+/* ---------- studio photo généré : panneaux et softboxes autour de la pièce (reflets, lumière d'ambiance) ---------- */
+type Look = {
+  walls: [string, number][];                                    // +x, -x, haut, bas, face, arrière : teinte et intensité
+  fade: number; env: number; tone: THREE.ToneMapping; exposure: number;
+  key: [string, number]; rim: [string, number]; top: [string, number]; fill: number;
+};
+/** Chaise : pièce claire aux murs de valeurs différentes, chaque face de la barre carrée accroche un ton. */
+const LOOK_CHAIR: Look = {
+  walls: [['#fff5ea', 1.15], ['#e6ebf2', 0.62], ['#fffaf4', 0.95], ['#c9b8a0', 0.6], ['#f6efe6', 0.85], ['#fff8f0', 1.0]],
+  fade: 0.5, env: 0.55, tone: THREE.ACESFilmicToneMapping, exposure: 0.95,
+  key: ['#FFEBD6', 40], rim: ['#DDE8FF', 2.2], top: ['#fff1e0', 0.5], fill: 0.12,
+};
+/** Sac : lumière blanche et douce, rendu des couleurs fidèle (tone mapping neutre) : le cuir garde la teinte de sa pastille. */
+const LOOK_BAG: Look = {
+  walls: [['#ffffff', 1], ['#ffffff', 0.75], ['#ffffff', 1.1], ['#f3efe9', 0.5], ['#ffffff', 0.9], ['#ffffff', 0.7]],
+  fade: 0.1, env: 0.95, tone: THREE.NeutralToneMapping, exposure: 1,
+  key: ['#fffaf4', 22], rim: ['#ffffff', 0.6], top: ['#ffffff', 0], fill: 0.1,
+};
+function studioScene(look: Look) {
   const sc = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), new THREE.MeshBasicMaterial({ color: '#24211e', side: THREE.BackSide }));
+  const col = (c: string, k: number) => new THREE.Color(c).multiplyScalar(k);
+  // murs en dégradé (clairs en haut, sombres en bas) : le poli prend du relief le long des barres
+  const geo = new THREE.BoxGeometry(12, 8, 12); const shade: number[] = [];
+  for (let i = 0; i < geo.attributes.position.count; i++) { const f = look.fade, k = geo.attributes.position.getY(i) > 0 ? 1 + f : 1 - f; shade.push(k, k, k); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
+  const room = new THREE.Mesh(geo, look.walls.map(([c, k]) => new THREE.MeshBasicMaterial({ color: col(c, k), vertexColors: true, side: THREE.BackSide })));
   room.position.y = 2; sc.add(room);
   const box = (w: number, h: number, color: string, x: number, y: number, z: number, ry = 0, rx = 0, k = 1) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col(color, k), side: THREE.DoubleSide }));
     m.position.set(x, y, z); m.rotation.set(rx, ry, 0); sc.add(m);
   };
-  box(8, 2.2, '#fff1e0', 0, 5.8, 0, 0, Math.PI / 2, 5);         // grand plafonnier, chaud
-  box(1.6, 5, '#ffe2c4', 5.9, 2.2, 1.5, -Math.PI / 2, 0, 5);    // strip latérale chaude (clé)
-  box(1.2, 5, '#d8e4ff', -5.9, 2.2, -1, Math.PI / 2, 0, 3.5);   // strip froide (contre)
-  box(4, 3, '#ffffff', -2, 2.5, 5.9, Math.PI, 0, 2.2);          // softbox face
-  box(2.5, 4, '#fff6ea', 3, 2.5, -5.9, 0, 0, 2);                // softbox arrière
-  box(12, 0.12, '#b59a6a', 0, 0.6, -5.9, 0, 0, 3);              // filet laiton à l'horizon
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: '#3a332c' }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.9; sc.add(floor);
+  box(5, 2, '#fffaf4', 0, 5.8, 0, 0, Math.PI / 2, 2.6);        // plafonnier
+  box(1.6, 5, '#fff2e2', 5.9, 2.2, 1.5, -Math.PI / 2, 0, 3);   // strip latérale (clé)
+  box(1.2, 5, '#eef3ff', -5.9, 2.2, -1, Math.PI / 2, 0, 2.2);  // strip du contre
+  box(3, 3, '#ffffff', -2, 2.5, 5.9, Math.PI, 0, 1.6);         // softbox face
+  box(0.9, 6, '#1c1a18', 3.2, 2, 5.9, Math.PI, 0, 1);          // drapeaux noirs : un filet sombre dans le poli
+  box(0.9, 6, '#1c1a18', -5.9, 2, 2.6, Math.PI / 2, 0, 1);
+  box(0.9, 6, '#1c1a18', 5.9, 2, -2.4, -Math.PI / 2, 0, 1);
   return sc;
 }
 
@@ -142,7 +163,7 @@ type HsItem = { obj: THREE.Object3D; h: Hotspot; dot: HTMLButtonElement; group: 
 
 export class Viewer {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera: THREE.PerspectiveCamera;
-  key: THREE.SpotLight; rim: THREE.DirectionalLight; shadow: THREE.Mesh;
+  key: THREE.SpotLight; rim: THREE.DirectionalLight; top: THREE.DirectionalLight; fill: THREE.HemisphereLight; shadow: THREE.Mesh;
   rig: Rig = { theta: 25, phi: 8, r: 4.4, tx: 0, ty: 0.05, tz: 0, fov: 32 };
   /** Décalage horizontal de l'image (fraction de largeur, négatif = objet vers la droite). */
   viewShift = 0;
@@ -153,28 +174,23 @@ export class Viewer {
   private hs: HsItem[] = []; private hsActive = -1; private hsEl?: HTMLElement; hsMode: 'all' | 'active' = 'all';
   private seatY = FLOOR + 0.45 * CHAIR_H / 0.82 * 0.82;
   onFrame?: () => void;
-  /** Passe de post-traitement optionnelle (mur de verre du header). */
-  post?: { render: () => void; resize: () => void };
 
   constructor(public el: HTMLElement, opts: { pixelRatio?: number } = {}) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('poster') });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, opts.pixelRatio ?? (mobile ? 1.5 : 2)));
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 0.95;
     this.renderer.localClippingEnabled = true;
     el.appendChild(this.renderer.domElement);
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.02, 50);
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(studioScene(), 0.02).texture;
-    this.scene.environmentIntensity = 0.55;
-    // éclairage de studio contrasté : une clé chaude et dure (ombres portées), un contre froid qui détache les volumes,
-    // très peu d'ambiance pour garder des noirs profonds
+    // éclairage de studio : une clé (ombres portées), un contre qui détache les volumes, peu d'ambiance.
+    // Teintes et intensités dépendent de la pièce : setLook()
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.key = new THREE.SpotLight('#FFD8B0', 70, 16, 0.55, 0.45, 1.2); this.key.position.set(2.5, 4, 2.5);
+    this.key = new THREE.SpotLight('#fff', 1, 16, 0.55, 0.45, 1.2); this.key.position.set(2.5, 4, 2.5);
     this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.02; this.key.shadow.radius = 4;
     this.scene.add(this.key, this.key.target);
-    this.rim = new THREE.DirectionalLight('#DDE8FF', 4); this.rim.position.set(-3, 2.5, -3); this.scene.add(this.rim);
-    const top = new THREE.DirectionalLight('#fff1e0', 1.2); top.position.set(0, 5, 0.5); this.scene.add(top);
-    this.scene.add(new THREE.HemisphereLight('#fff4e6', '#1a1714', 0.12));
+    this.rim = new THREE.DirectionalLight('#fff', 1); this.rim.position.set(-3, 2.5, -3); this.scene.add(this.rim);
+    this.top = new THREE.DirectionalLight('#fff', 1); this.top.position.set(0, 5, 0.5); this.scene.add(this.top);
+    this.fill = new THREE.HemisphereLight('#fff4e6', '#1a1714', 0.12); this.scene.add(this.fill);
+    this.renderer.toneMapping = LOOK_CHAIR.tone; this.renderer.toneMappingExposure = LOOK_CHAIR.exposure; this.setLook(LOOK_CHAIR);
     const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.55 }));
     floorShadow.rotation.x = -Math.PI / 2; floorShadow.position.y = FLOOR; floorShadow.receiveShadow = true; this.scene.add(floorShadow);
     // ombre de contact douce
@@ -191,23 +207,31 @@ export class Viewer {
     const draco = new DRACOLoader(); draco.setDecoderPath(u('/draco/'));
     this.loader = new GLTFLoader(); this.loader.setDRACOLoader(draco);
     new ResizeObserver(() => this.resize()).observe(el); this.resize();
-    new IntersectionObserver(([e]) => (this.visible = e.isIntersecting)).observe(el);
+    new IntersectionObserver((es) => (this.visible = es[es.length - 1].isIntersecting)).observe(el);
     let last = performance.now();
     const loop = () => {
       requestAnimationFrame(loop);
       const now = performance.now(); const dt = (now - last) / 1000; last = now;
       if (!this.visible) return;
       this.strap?.update(dt);
-      this.applyRig(); if (this.post) this.post.render(); else this.renderer.render(this.scene, this.camera); this.updateHotspots(); this.onFrame?.();
+      this.applyRig(); this.renderer.render(this.scene, this.camera); this.updateHotspots(); this.onFrame?.();
     };
     loop();
     if (params.get('debug') === 'hs') this.debugClicks();
   }
 
+  /** Lumière et rendu des couleurs d'une pièce. L'exposition de la chaise reste réglable par la page. */
+  private setLook(k: Look) {
+    const pmrem = new THREE.PMREMGenerator(this.renderer); const old = this.scene.environment;
+    this.scene.environment = pmrem.fromScene(studioScene(k), 0.02).texture; pmrem.dispose(); old?.dispose();
+    this.scene.environmentIntensity = k.env;
+    ([[this.key, k.key], [this.rim, k.rim], [this.top, k.top]] as const).forEach(([l, [c, i]]) => { l.color.set(c); l.intensity = i; });
+    this.fill.intensity = k.fill;
+  }
   private portrait() { const a = this.camera.aspect; return a < 1 ? 0.85 / Math.max(a, 0.55) : 1; }
   resize() {
     const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return;
-    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.applyRig(); this.post?.resize();
+    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.applyRig();
   }
   applyRig() {
     const R = this.rig; const d2r = Math.PI / 180;
@@ -240,11 +264,11 @@ export class Viewer {
     return obj;
   }
 
-  /** Chaise : GLB Tripo, acier séparé du cuir (assets/models-source/tripo-separer-metal.py). Matières : `metal` (chromé), `cuir`. */
+  /** Chaise : celle des photos (shoot-blender/scripts/chaise_web.py). Matières : `metal` (barre carrée polie), `cuir`, `passant`, `tranche`, `patin`. */
   async loadChair(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
     if (p.model) {
       try {
-        const obj = await this.loadNormalized(p.model, CHAIR_H, timeout, (o: any) => { const m = o.material; if (m.name === 'metal') { m.envMapIntensity = 2.4; m.roughness = 0.14; } else m.envMapIntensity = 0.9; });
+        const obj = await this.loadNormalized(p.model, CHAIR_H, timeout, (o: any) => { const m = o.material; m.envMapIntensity = m.name === 'metal' ? 1.9 : 1.15; });
         const wrap = new THREE.Group(); wrap.add(obj); wrap.position.y = FLOOR; wrap.name = 'chair'; return wrap;
       } catch (e) { console.warn('GLB indisponible, rendu procédural', e); }
     }
@@ -261,7 +285,7 @@ export class Viewer {
         const leather: THREE.MeshStandardMaterial[] = [];
         const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => {
           const m = o.material as THREE.MeshStandardMaterial;
-          m.envMapIntensity = m.name === 'metal' ? 1.6 : 0.8;
+          m.envMapIntensity = m.name === 'metal' ? 1.2 : 1;
           if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(1.0); }
         });
         this.bagLeather = leather.map((m) => ({ m, base: m.color.clone() }));
@@ -360,7 +384,7 @@ export class Viewer {
   /** Fiche produit : une pièce seule. */
   async showSingle(spec: PieceSpec) {
     let obj: THREE.Object3D;
-    if (spec.kind === 'sac') { obj = await this.loadBag(spec); obj.position.y = FLOOR; obj.rotation.y = -0.35; this.shadow.scale.setScalar(0.5); }
+    if (spec.kind === 'sac') { this.setLook(LOOK_BAG); this.renderer.toneMapping = LOOK_BAG.tone; this.renderer.toneMappingExposure = LOOK_BAG.exposure; obj = await this.loadBag(spec); obj.position.y = FLOOR; obj.rotation.y = -0.35; this.shadow.scale.setScalar(0.5); }
     else { obj = await this.loadChair(spec); this.shadow.scale.setScalar(0.75); }
     obj.traverse((o: any) => { if (o.isMesh) o.material.clippingPlanes = [this.clip]; });
     this.current = obj; this.scene.add(obj);
@@ -408,7 +432,8 @@ export class Viewer {
     const theta = (Math.atan2(dir.x, dir.z) * 180) / Math.PI;
     const t = c.clone().lerp(p, it.obj.name === 'bag' ? 0.35 : 0.6);
     const phi = p.y < c.y - 0.15 ? -2 : p.y > c.y + 0.2 ? 22 : 12;
-    return { theta, phi, r, tx: t.x, ty: t.y, tz: t.z };
+    const view = it.h.view;
+    return { theta: view?.[0] ?? theta, phi: view?.[1] ?? phi, r, tx: t.x, ty: t.y, tz: t.z };
   }
   to(r: Partial<Rig>, vars: gsap.TweenVars = {}) {
     // l'azimut prend le chemin le plus court

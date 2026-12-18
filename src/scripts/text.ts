@@ -1,4 +1,4 @@
-// Recettes de texte R1–R4 (brief product design §4).
+// Recettes de texte R1, R2, R4 (brief product design §4).
 import { gsap, ScrollTrigger, SplitText } from './gsap';
 import { reduce, fontsReady } from './env';
 export { reduce }; // compatibilité : préférer l'import depuis ./env
@@ -55,13 +55,6 @@ export function counter(el: HTMLElement, opts: { manual?: boolean; delay?: numbe
   return { play: () => tl.play() };
 }
 
-/** R3 — bande horizontale pilotée par le scroll (contenu dupliqué dans le markup). */
-export function band(el: HTMLElement) {
-  if (reduce) return;
-  const track = el.querySelector<HTMLElement>('.band-track')!;
-  gsap.fromTo(track, { xPercent: 0 }, { xPercent: -50, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1 } });
-}
-
 /** R4 — mot qui change : deux mots superposés dans un masque d'une ligne. */
 export function swap(el: HTMLElement, index: number) {
   const words = [...el.querySelectorAll<HTMLElement>('.swap-w')];
@@ -78,5 +71,4 @@ export function swap(el: HTMLElement, index: number) {
 export function autoText(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>('[data-r1]').forEach((el) => lines(el));
   root.querySelectorAll<HTMLElement>('.ctr[data-auto]').forEach((el) => counter(el));
-  root.querySelectorAll<HTMLElement>('.band').forEach((el) => band(el));
 }

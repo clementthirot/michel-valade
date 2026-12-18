@@ -1,0 +1,27 @@
+{
+  "menu": {
+    "artisans": "Les artisans",
+    "contact": "Contact",
+    "bouton": "Prendre rendez-vous",
+    "boutonCourt": "Rendez-vous",
+    "signature": "acier poli et cuir pleine fleur"
+  },
+  "carte": {
+    "surtitre": "Contact",
+    "titre": "Un projet en tête ? *Parlons-en.*",
+    "texte": "Une pièce à commander, une question sur les matières, une visite de l’atelier : écrivez-nous. Michel et Harmonie vous répondent sous 48 h.",
+    "lien": "Prendre rendez-vous",
+    "bouton": "Nous contacter"
+  },
+  "pied": {
+    "texte": "Une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Deux éditions numérotées.",
+    "mention": "Fait en France"
+  },
+  "services": [
+    { "titre": "Livraison", "texte": "France et Europe" },
+    { "titre": "Réparation", "texte": "À l’atelier, par les mains qui ont fait la pièce" },
+    { "titre": "Certificat", "texte": "Numéroté, signé" },
+    { "titre": "Réponse", "texte": "Sous 48 h" }
+  ],
+  "servicesTitre": "Après l’atelier"
+}

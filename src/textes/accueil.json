@@ -1,0 +1,67 @@
+{
+  "description": "Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris.",
+  "ouverture": {
+    "ligne1": "L’acier",
+    "ligne2": "tient le cuir."
+  },
+  "roles": {
+    "surtitre": "Deux artisans, deux matières",
+    "phrase": "L’un apporte la ligne, l’autre la chaleur. Ensemble, des pièces qu’aucun des deux n’aurait faites seul.",
+    "michel": {
+      "maison": "Metal Nature",
+      "nom": "Michel",
+      "matiere": "L’acier",
+      "texte": "Dessine la structure, cintre la barre, la soude et la polit jusqu’au miroir."
+    },
+    "harmonie": {
+      "maison": "Brunette Paris",
+      "nom": "Harmonie",
+      "matiere": "Le cuir",
+      "texte": "Choisit les peaux une à une, coupe, coud au point sellier et teint chaque tranche à la main."
+    }
+  },
+  "ruban": [
+    {
+      "surtitre": "Aplomb · Fermoir",
+      "titre": "Deux matières,\n*une seule ligne.*"
+    },
+    {
+      "surtitre": "Acier · veau pleine fleur",
+      "titre": "Dessinées ensemble,\n*faites à la main.*"
+    }
+  ],
+  "collection": {
+    "surtitre": "La collection",
+    "titre": "Deux pièces, deux éditions."
+  },
+  "plan": {
+    "surtitre": "Le processus · du plan à la pièce",
+    "chapitres": [
+      {
+        "qui": "Michel · Metal Nature",
+        "titre": "Le trait, puis l’acier.",
+        "texte": "Michel dessine chaque pièce : une ligne, une proportion, un équilibre. Puis il cintre la barre d’acier, la soude et la polit jusqu’au miroir."
+      },
+      {
+        "qui": "Harmonie · Brunette Paris",
+        "titre": "La peau, choisie à la main.",
+        "texte": "Harmonie choisit les cuirs un à un, pour leur grain et leur souplesse. Elle trace, coupe, coud au point sellier et teint chaque tranche."
+      }
+    ]
+  },
+  "artisans": {
+    "surtitre": "Les artisans",
+    "titre": "Deux ateliers, une collection.",
+    "michel": "Metal Nature · l’acier",
+    "harmonie": "Brunette Paris · le cuir",
+    "texte": "Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.",
+    "lien": "Rencontrer les artisans"
+  },
+  "acquerir": {
+    "surtitre": "Acquérir",
+    "titre": "Une pièce, chez vous.",
+    "texte": "Chaque pièce est numérotée, livrée avec son certificat en France et en Europe. Une question avant de choisir : réponse sous 48 h.",
+    "commander": "Commander",
+    "precommander": "Rejoindre la précommande"
+  }
+}

@@ -1,12 +1,14 @@
 ---
+import { riche } from '../lib/texte';
+import t from '../textes/contact.json';
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Prendre rendez-vous" description="On vous reçoit sur rendez-vous, à l’atelier. Une question, un devis ou une visite : dites-nous ce qui vous amène.">
+<Base title={t.onglet} description={t.description}>
   <section class="wrap section contact">
     <div class="head">
-      <p class="eyebrow">Contact</p>
-      <h1 class="display" data-r1>Prendre rendez-vous</h1>
-      <p class="lead muted reveal">On vous reçoit sur rendez-vous, à l’atelier. Une question, un devis ou une visite : dites-nous ce qui vous amène.</p>
+      <p class="eyebrow">{t.surtitre}</p>
+      <h1 class="display" data-r1 set:html={riche(t.titre)} />
+      <p class="lead muted reveal" set:html={riche(t.chapo)} />
     </div>
 
     <form id="contact-form" class="form" action="#" method="post" novalidate>
@@ -33,12 +35,12 @@ import Base from '../layouts/Base.astro';
         <label class="field full"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
       </div>
 
-      <button class="btn" type="submit">Envoyer</button>
-      <p class="hint muted">Vos informations servent uniquement à vous répondre.</p>
+      <button class="btn" type="submit">{t.bouton}</button>
+      <p class="hint muted" set:html={riche(t.note)} />
     </form>
 
     <div class="thanks" id="contact-thanks" hidden aria-live="polite">
-      <p class="lead">Merci. Michel ou Harmonie vous répond personnellement sous 48 heures.</p>
+      <p class="lead" set:html={riche(t.merci)} />
     </div>
   </section>
 </Base>

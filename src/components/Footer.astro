@@ -1,5 +1,7 @@
 ---
 import { u, contactHref } from '../lib/url';
+import { riche } from '../lib/texte';
+import { pied as t } from '../textes/commun.json';
 import { SITE_NAME } from '../data/site';
 const cols = [
   { id: 'pieces', title: 'Pièces', links: [
@@ -25,7 +27,7 @@ const cols = [
   <div class="grid">
     <div class="marque">
       <a class="serif nom" href={u('/')}>{SITE_NAME}</a>
-      <p>Une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Deux éditions numérotées.</p>
+      <p set:html={riche(t.texte)} />
     </div>
     {cols.map((c) => (
       <nav class="col" aria-labelledby={`pied-${c.id}`}>
@@ -36,7 +38,7 @@ const cols = [
   </div>
   <div class="legal">
     <p>© 2026 {SITE_NAME}</p>
-    <p>Fait en France</p>
+    <p>{t.mention}</p>
     <a href={u('/mentions-legales')}>Mentions légales</a>
   </div>
 </footer>

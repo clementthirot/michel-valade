@@ -5,11 +5,17 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageTransition from '../components/PageTransition.astro';
 import { SITE_NAME } from '../data/site';
+import { typo } from '../data/typo';
+import { urlGoogle, cssTypo, aReglages, instrumenter } from '../lib/typo';
 interface Props { title?: string; fullTitle?: string; description?: string; jsonld?: object; image?: string; preloadChair?: boolean; }
 const { title, image = '/snaps/og.jpg', description = 'Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection ' + SITE_NAME + '.', jsonld, preloadChair = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(u(image), Astro.site).href;
 const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE_NAME}` : SITE_NAME);
+const google = urlGoogle(typo);
+const reglages = aReglages(typo);
+// labo typo (?typo) : actif jusqu'à sa fermeture ; son amorce ne se charge que dans ce cas
+const labo = `try{if(new URLSearchParams(location.search).has("typo"))sessionStorage.setItem("typo","1");if(sessionStorage.getItem("typo"))document.write('<script src="${u('/typo-debut.js')}"><\\/script>')}catch(e){}`;
 ---
 <!doctype html>
 <html lang="fr">
@@ -29,16 +35,19 @@ const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE_NAME}` : 
   <meta property="og:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href={canonical} />
-  {preloadChair && <link rel="preload" as="fetch" crossorigin href={u("/models/chair.glb")} />}
+  {preloadChair && <link rel="preload" as="fetch" crossorigin href={u("/models/chair.glb?v=2")} />}
   {preloadChair && <link rel="preload" as="fetch" crossorigin href={u("/draco/draco_wasm_wrapper.js")} />}
   {preloadChair && <link rel="preload" as="fetch" crossorigin href={u("/draco/draco_decoder.wasm")} />}
   <link rel="manifest" href={u("/manifest.webmanifest")} />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  {google && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+  {google && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+  {google && <link href={google} rel="stylesheet" />}
+  <style is:inline id="typo-site" set:html={cssTypo(typo, u)}></style>
+  <script is:inline set:html={labo}></script>
   {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
 </head>
 <body>
+  {reglages && <script is:inline set:html={`(${instrumenter.toString()})();addEventListener("load",${instrumenter.toString()})`}></script>}
   <PageTransition />
   <div class="grain" aria-hidden="true"></div>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -53,6 +62,8 @@ const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE_NAME}` : 
     // après les scripts de page (le pin de la home doit exister avant les déclencheurs placés en dessous)
     const startFx = () => setTimeout(() => { initFx(); import('../scripts/gsap').then(({ ScrollTrigger }) => ScrollTrigger.refresh()); }, 0);
     document.readyState === 'complete' ? startFx() : addEventListener('load', startFx, { once: true });
+    // labo typo (?typo) : jamais téléchargé par un visiteur normal
+    if ((window as any).__typo) import('../scripts/typo-lab');
     // PWA (démo en événement) : uniquement en production
     if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register(u('/sw.js'));
   </script>

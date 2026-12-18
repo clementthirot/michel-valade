@@ -1,0 +1,46 @@
+{
+  "onglet": "Les artisans",
+  "description": "Michel, Metal Nature, travaille l’acier. Harmonie, Brunette Paris, travaille le cuir. Deux ateliers français, une chaise et un sac.",
+  "surtitre": "Les artisans",
+  "titre": "Deux mains, deux matières",
+  "chapo": "L’acier de Michel, le cuir d’Harmonie. Chaque pièce est dessinée ensemble, puis fabriquée dans leurs ateliers, en France.",
+  "michel": {
+    "surtitre": "Metal Nature · le métal",
+    "nom": "Michel",
+    "texte": "Michel dessine les structures. Il cintre l’acier à la main, le soude, puis le polit jusqu’au miroir. Une structure d’Aplomb part de barres droites ; elle sort de l’atelier sans une vis apparente.",
+    "matiere": "Acier, laiton",
+    "gestes": "Cintrage, soudure, polissage",
+    "signe": "La structure d’Aplomb"
+  },
+  "harmonie": {
+    "surtitre": "Brunette Paris · le cuir",
+    "nom": "Harmonie",
+    "texte": "Harmonie choisit les peaux, les coupe et les coud au point sellier. Elle teint et lisse chaque tranche à la main, couche après couche.",
+    "matiere": "Veau pleine fleur",
+    "gestes": "Coupe, couture sellier, tranches",
+    "signe": "L’assise d’Aplomb, le sac Fermoir"
+  },
+  "gestes": {
+    "surtitre": "Les gestes",
+    "liste": [
+      "Acier cintré à la main, soudé, poli jusqu’au miroir.",
+      "Veau pleine fleur, choisi pour sa façon de vieillir.",
+      "Couture sellier : deux aiguilles, un fil de lin ciré.",
+      "Chaque pièce numérotée, livrée avec son certificat."
+    ]
+  },
+  "pieces": {
+    "surtitre": "Leurs pièces",
+    "titre": "Une chaise, un sac",
+    "aplomb": "Chaise · Michel et Harmonie",
+    "fermoir": "Sac · Harmonie"
+  },
+  "nuancier": {
+    "surtitre": "Nuancier",
+    "titre": "Ce que nous travaillons",
+    "cuirs": "Cuirs",
+    "metaux": "Finitions métal",
+    "note": "D’autres cuirs et finitions sont possibles, parlons-en à l’atelier.",
+    "bouton": "Prendre rendez-vous"
+  }
+}

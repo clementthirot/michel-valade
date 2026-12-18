@@ -1,12 +1,13 @@
 ---
 import { u, contactHref } from '../lib/url';
+import { menu as t } from '../textes/commun.json';
 import { COLLECTION } from '../data/site';
 // Une seule liste : en ligne dans la barre au-dessus de 900 px, en panneau plein écran en dessous.
 const links = [
   { path: '/pieces/aplomb', label: 'Aplomb' },
   { path: '/pieces/fermoir', label: 'Fermoir' },
-  { path: '/artisans', label: 'Les artisans' },
-  { path: '/contact', label: 'Contact' },
+  { path: '/artisans', label: t.artisans },
+  { path: '/contact', label: t.contact },
 ];
 const here = Astro.url.pathname.replace(/\/$/, '');
 ---
@@ -14,16 +15,16 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   <a href={u('/')} class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
     <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
   </a>
-  <a class="rdv-court" href={contactHref('rendez-vous')}>Rendez-vous</a>
+  <a class="rdv-court" href={contactHref('rendez-vous')}>{t.boutonCourt}</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu" class="menu" aria-label="Menu principal">
     <ul>
       {links.map((l, i) => (
         <li style={`--i:${i}`}><a href={u(l.path)} aria-current={here === u(l.path) ? 'page' : undefined}>{l.label}</a></li>
       ))}
-      <li style={`--i:${links.length}`}><a class="rdv" href={contactHref('rendez-vous')}>Prendre rendez-vous</a></li>
+      <li style={`--i:${links.length}`}><a class="rdv" href={contactHref('rendez-vous')}>{t.bouton}</a></li>
     </ul>
-    <p class="eyebrow">{COLLECTION} · acier poli et cuir pleine fleur</p>
+    <p class="eyebrow">{COLLECTION} · {t.signature}</p>
   </nav>
 </header>
 <style>
@@ -41,7 +42,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     .menu a { display: flex; align-items: center; min-height: 44px; text-decoration: underline transparent 1px; text-underline-offset: 7px; transition: text-decoration-color .3s, background-color .4s, color .4s; }
     .menu a:hover, .menu a[aria-current] { text-decoration-color: currentColor; }
     .menu .rdv { min-height: 42px; padding-inline: 18px; border: 1px solid currentColor; text-decoration: none; }
-    .menu .rdv:hover { background: var(--bone); color: var(--ivoire); }
+    .menu .rdv:hover { background: var(--btn-on); border-color: var(--btn-on); color: var(--btn-on-txt); }
     .menu .eyebrow { display: none; }
   }
 
@@ -84,7 +85,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
 
   // Fond clair dès qu'on quitte le haut de page ; sur l'accueil, seulement après l'ouverture épinglée (chaise plein écran)
   const hook = document.getElementById('hook');
-  const solid = () => hdr.classList.toggle('is-solid', hook ? hook.getBoundingClientRect().bottom < 84 : scrollY > 24);
+  const solid = () => hdr.classList.toggle('is-solid', hook ? hook.getBoundingClientRect().bottom < innerHeight - 24 : scrollY > 24);
   addEventListener('scroll', solid, { passive: true });
   solid();
 </script>

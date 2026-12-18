@@ -1,11 +1,10 @@
 // Effets « creative coding » v4 : voile de bruit fractal, cuir éclairé à la souris, reveals de texte,
-// transitions de sections et plans d'architecte. WebGL brut (pas de three.js) pour rester léger.
+// rideau entre sections et parallaxe d'image. WebGL brut (pas de three.js) pour rester léger.
 // Règles de perf : résolution plafonnée, rendu coupé hors écran / onglet caché,
 // une seule image fixe en prefers-reduced-motion.
 import { gsap, SplitText } from './gsap';
 import { reduce, coarse, fontsReady } from './env';
 import { hexToRgb } from '../lib/color';
-import { GLASS_GLSL } from './glass-glsl';
 import { u } from '../lib/url';
 
 /* ---------- mini moteur WebGL ---------- */
@@ -90,24 +89,11 @@ export function initVeil() {
 
 /* ---------- 2 · Cuir : grain photographié (carte de relief), lumière qui suit le pointeur ---------- */
 // La texture vient des photos de Clément (tools/textures/relief.py) : R,G = normale, B = détail de teinte.
-// Le drapé (grandes ondulations) et les marquages à chaud (arches) sont calculés dans le shader.
+// Le drapé (grandes ondulations) est calculé dans le shader.
 const LEATHER = NOISE + `
 varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uRes, uLight; uniform vec3 uColor;
-uniform float uTile, uBump, uSheen, uStitch, uSweep, uEmboss, uDrape;
+uniform float uTile, uBump, uSheen, uStitch, uSweep, uDrape;
 float drape(vec2 p){ vec2 q = p + .6 * vec2(fbm(p * .5), fbm(p * .5 + 3.7)); return fbm(q * .7) + .35 * sin(q.x * 1.3 + q.y * .6); }
-// arche (motif du site) : fût droit + demi-cercle, distance signée en pixels
-float archSd(vec2 q, float r){ return q.y > 0. ? length(q) - r : max(abs(q.x) - r, -q.y - 4000.); }
-// marquage à chaud : une arche creusée (sillon), une arche « à blanc » légèrement bombée
-vec2 emboss(vec2 px){
-  float H = uRes.y, W = uRes.x; bool narrow = W < H * 1.1;
-  float r = H * (narrow ? .26 : .3);
-  vec2 c1 = vec2(W * (narrow ? .5 : .56), H * .38), c2 = vec2(W * .8, H * .38);
-  float d1 = archSd(px - c1, r), d2 = archSd(px - c2, r);
-  float w = H * .012;
-  float groove = exp(-pow(d1 / w, 2.)) + .55 * exp(-pow((d1 + w * 3.2) / (w * .7), 2.));
-  float plate = narrow ? 0. : smoothstep(w * 1.2, -w * 1.2, d2) * .55;
-  return vec2(plate - groove, groove);
-}
 void main(){
   vec2 px = vUv * uRes; vec2 asp = vec2(uRes.x / uRes.y, 1.);
   vec3 t = texture2D(tMap, px / uTile).rgb;
@@ -116,11 +102,7 @@ void main(){
   vec2 dM = vec2(0.);
   if (uDrape > 0.){ vec2 p = vUv * asp * 2.2; float E = .03;
     dM = vec2(drape(p + vec2(E, 0.)) - drape(p - vec2(E, 0.)), drape(p + vec2(0., E)) - drape(p - vec2(0., E))) / (2. * E) * uDrape; }
-  vec2 dE = vec2(0.); float pressed = 0.;
-  if (uEmboss > .5){ float e = uRes.y * .003; vec2 m = emboss(px); pressed = m.y;
-    dE = vec2(emboss(px + vec2(e, 0.)).x - emboss(px - vec2(e, 0.)).x, emboss(px + vec2(0., e)).x - emboss(px - vec2(0., e)).x) / (2. * e) * uRes.y * .018; }
-  // le cuir pressé au fer est plus lisse : le grain s'efface au fond du sillon
-  vec3 n = normalize(vec3(nm * uBump * (1. - pressed * .7) - dM * .16 - dE, 1.));
+  vec3 n = normalize(vec3(nm * uBump - dM * .16, 1.));
   // lumière ponctuelle au-dessus du cuir, à la position du pointeur
   vec3 Lp = vec3(uLight * uRes, uRes.y * .55); vec3 Lv = Lp - vec3(px, 0.);
   float dist = length(Lv.xy) / uRes.y; vec3 L = normalize(Lv);
@@ -129,7 +111,7 @@ void main(){
   float diff = max(dot(n, L), 0.);
   float spec = pow(max(dot(n, H), 0.), 36.) * uSheen;                       // satiné, jamais brillant
   float sweep = exp(-pow((vUv.x + vUv.y * .4 - uSweep) * 3.2, 2.)) * .25;  // balayage lié au scroll
-  vec3 base = pow(uColor, vec3(2.2)) * (1. + (t.b - .5) * .9) * (1. - pressed * .12);
+  vec3 base = pow(uColor, vec3(2.2)) * (1. + (t.b - .5) * .9);
   vec3 lin = base * (.5 + .72 * diff * att - .12 * (1. - att)) + mix(vec3(1., .97, .92), base * 2., .35) * spec * (att * att + sweep);
   vec3 col = pow(lin, vec3(1. / 2.2));
   // couture sellier optionnelle (points obliques en bas)
@@ -153,7 +135,7 @@ function loadRelief(name: string) {
 export type LeatherHandle = { setColor: (hex: string, d?: number) => void; el: HTMLCanvasElement };
 /**
  * Cuir éclairé à la souris. Markup : `<canvas data-leather="#hex">` dans un hôte `[data-leather-host]`.
- * Options : data-tile (taille de la tuile en px CSS, 360 par défaut), data-emboss (arches marquées à chaud),
+ * Options : data-tile (taille de la tuile en px CSS, 360 par défaut),
  * data-flat (pas de drapé : panneau tendu), data-stitch (couture), data-relief (nom de la matière).
  * Souris : la lumière suit le pointeur. Tactile : elle glisse avec le scroll (et suit le doigt au toucher).
  * Mouvement réduit : une seule image, lumière fixe.
@@ -184,7 +166,7 @@ export function leather(canvas: HTMLCanvasElement): LeatherHandle | null {
     gl.uniform2f(loc('uRes'), w, h); gl.uniform2f(loc('uLight'), light.x, light.y);
     gl.uniform3fv(loc('uColor'), col.v); gl.uniform1f(loc('uTile'), tile * k);
     gl.uniform1f(loc('uSheen'), Number(ds.sheen ?? 0.16)); gl.uniform1f(loc('uBump'), Number(ds.bump ?? 0.75)); gl.uniform1f(loc('uStitch'), ds.stitch ? 1 : 0);
-    gl.uniform1f(loc('uEmboss'), ds.emboss !== undefined ? 1 : 0); gl.uniform1f(loc('uDrape'), ds.flat !== undefined ? 0 : 1);
+    gl.uniform1f(loc('uDrape'), ds.flat !== undefined ? 0 : 1);
     gl.uniform1f(loc('uSweep'), sweep.v);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -219,10 +201,10 @@ export function leather(canvas: HTMLCanvasElement): LeatherHandle | null {
 /** Lettres qui sortent du flou, une à une (titres courts). */
 export function chars(el: HTMLElement) {
   if (reduce) return;
-  el.style.visibility = 'hidden';
+  // masqué par global.css dès le premier affichage (sinon le titre apparaît net avant l'effet)
   fontsReady.then(() => {
     const s = SplitText.create(el, { type: 'chars,words', aria: 'auto', charsClass: 'fx-ch' });
-    el.style.visibility = '';
+    el.classList.add('is-split');
     gsap.from(s.chars, { opacity: 0, filter: 'blur(14px)', yPercent: 30, scale: 1.08, duration: 1.4, ease: 'expo.out', stagger: { each: 0.035, from: 'start' },
       scrollTrigger: { trigger: el, start: 'top 85%', once: true }, clearProps: 'filter' });
   });
@@ -258,13 +240,7 @@ export function wordsScrub(el: HTMLElement) {
   });
 }
 
-/* ---------- 4 · Transitions de sections ---------- */
-/** Arche : la section suivante s'ouvre comme une baie cintrée (motif d'architecture). */
-function arch(el: HTMLElement) {
-  if (reduce) return;
-  gsap.fromTo(el, { clipPath: 'inset(14% 22% 0% 22% round 50vw 50vw 0 0)' }, { clipPath: 'inset(0% 0% 0% 0% round 0vw 0vw 0 0)', ease: 'none',
-    scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 15%', scrub: true } });
-}
+/* ---------- 4 · Sections et images ---------- */
 /** Rideau : la section monte par-dessus la précédente, qui s'assombrit et recule. */
 function curtain(el: HTMLElement) {
   if (reduce) return;
@@ -273,72 +249,13 @@ function curtain(el: HTMLElement) {
   if (prev && !prev.classList.contains('pin-spacer')) gsap.to(prev, { opacity: 0.35, scale: 0.97, ease: 'none', transformOrigin: '50% 100%',
     scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 10%', scrub: true } });
 }
-/** Plan d'architecte : les traits SVG se dessinent avec le scroll, les cotes apparaissent ensuite. */
-function blueprint(svg: SVGSVGElement) {
-  const paths = [...svg.querySelectorAll<SVGGeometryElement>('[data-draw]')];
-  const labels = [...svg.querySelectorAll<SVGElement>('[data-cote]')];
+/**
+ * Parallaxe d'image : le cadre `[data-parallax]` reste fixe, l'image glisse dedans au scroll.
+ * La marge (image agrandie) et le glissement passent par `scale` / `translate` (global.css) : `transform` reste libre pour le survol.
+ */
+function parallax(frame: HTMLElement) {
   if (reduce) return;
-  paths.forEach((p) => { const L = p.getTotalLength(); p.style.strokeDasharray = `${L}`; p.style.strokeDashoffset = `${L}`; });
-  const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: 'top 80%', end: 'bottom 55%', scrub: 0.6 } });
-  tl.to(paths, { strokeDashoffset: 0, ease: 'none', stagger: 0.08, duration: 1 })
-    .from(labels, { opacity: 0, y: 6, stagger: 0.06, duration: 0.3 }, '-=0.6');
-}
-
-/* ---------- 5 · Image vue à travers le verre cannelé, découpée en arche ; l'arche s'ouvre au scroll ---------- */
-const GLASS_IMG = `
-varying vec2 vUv; uniform sampler2D tImg; uniform vec2 uRes, uImg, uLight; uniform float uOpen, uDpr, uColW;
-vec3 src(vec2 uv){
-  float ra = uRes.x / uRes.y, ri = uImg.x / uImg.y;
-  vec2 sc = ra > ri ? vec2(1., ri / ra) : vec2(ra / ri, 1.);
-  vec2 t = clamp((uv - .5) * sc + .5, 0., 1.); return texture2D(tImg, vec2(t.x, 1. - t.y)).rgb; }
-` + GLASS_GLSL + `
-void main(){ vec2 px = vUv * uRes;
-  vec3 c = glassScene(px, uRes, vec4(0., uRes.x, uRes.y, -10.), uColW, 1., uOpen, uLight, uDpr);
-  gl_FragColor = vec4(c * gWallMask, gWallMask); }`;
-
-function glassImage(host: HTMLElement) {
-  const img = host.tagName === 'IMG' ? host as HTMLImageElement : host.querySelector('img');
-  if (!img) return;
-  const wrap = document.createElement('span'); wrap.className = 'gl-wrap';
-  if (getComputedStyle(img).position === 'absolute') wrap.style.cssText = 'position:absolute;inset:0';
-  // un <picture> reste entier (sinon le navigateur perd ses <source> AVIF)
-  const media: HTMLElement = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img;
-  media.replaceWith(wrap); wrap.appendChild(media);
-  const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); wrap.appendChild(canvas);
-  const g = makeGl(canvas, GLASS_IMG, { premultipliedAlpha: true }); if (!g) { canvas.remove(); return; }
-  const { gl, loc } = g;
-  const tex = gl.createTexture(); const open = { v: reduce ? 1 : 0 };
-  const light = { x: 0.3, y: 0.7, tx: 0.3, ty: 0.7 };
-  let ready = false, visible = false, raf = 0, dirty = true;
-  const draw = () => {
-    const k = Math.min(devicePixelRatio, 1.75); const [w, h] = fit(canvas, gl, k);
-    light.x += (light.tx - light.x) * 0.08; light.y += (light.ty - light.y) * 0.08;
-    gl.uniform2f(loc('uRes'), w, h); gl.uniform2f(loc('uImg'), img.naturalWidth, img.naturalHeight);
-    gl.uniform2f(loc('uLight'), light.x, light.y); gl.uniform1f(loc('uOpen'), open.v);
-    gl.uniform1f(loc('uDpr'), k); gl.uniform1f(loc('uColW'), Math.max(18, canvas.clientWidth / 14) * k);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-  const loop = () => { raf = 0; if (!visible || !ready) return;
-    const moving = Math.abs(light.tx - light.x) + Math.abs(light.ty - light.y) > 0.002;
-    if (moving || dirty) { draw(); dirty = false; } if (moving) raf = requestAnimationFrame(loop); };
-  const kick = () => { dirty = true; if (!raf) raf = requestAnimationFrame(loop); };
-  const upload = () => {
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.uniform1i(loc('tImg'), 0); ready = true; wrap.classList.add('is-gl'); kick();
-  };
-  img.loading = 'eager';
-  if (img.complete && img.naturalWidth) upload(); else img.addEventListener('load', upload, { once: true });
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }, { rootMargin: '200px' }).observe(wrap);
-  new ResizeObserver(kick).observe(wrap);
-  if (!reduce) {
-    gsap.fromTo(open, { v: 0 }, { v: 0.95, ease: 'none', onUpdate: kick, scrollTrigger: { trigger: wrap, start: 'top 90%', end: 'top 20%', scrub: true } });
-    (host.closest('a, article, figure, section') || wrap).addEventListener('pointermove', (e: Event) => {
-      const r = wrap.getBoundingClientRect(); const pe = e as PointerEvent;
-      light.tx = (pe.clientX - r.left) / r.width; light.ty = 1 - (pe.clientY - r.top) / r.height; kick(); });
-  }
+  gsap.fromTo(frame, { '--py': '-5%' }, { '--py': '5%', ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } });
 }
 
 /** Branche tout ce qui est déclaré dans le markup. */
@@ -347,10 +264,8 @@ export function initFx(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>('[data-chars]').forEach(chars);
   root.querySelectorAll<HTMLElement>('[data-words]').forEach(wordsScrub);
   root.querySelectorAll<HTMLElement>('[data-blur]').forEach(blurIn);
-  root.querySelectorAll<HTMLElement>('[data-arch]').forEach(arch);
   root.querySelectorAll<HTMLElement>('[data-curtain]').forEach(curtain);
-  root.querySelectorAll<SVGSVGElement>('svg[data-blueprint]').forEach(blueprint);
-  root.querySelectorAll<HTMLElement>('[data-glass]').forEach(glassImage);
+  root.querySelectorAll<HTMLElement>('[data-parallax]').forEach(parallax);
   const handles = new Map<HTMLCanvasElement, LeatherHandle>();
   root.querySelectorAll<HTMLCanvasElement>('canvas[data-leather]').forEach((c) => { const h = leather(c); if (h) handles.set(c, h); });
   leathers = handles;

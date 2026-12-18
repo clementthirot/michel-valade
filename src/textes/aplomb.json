@@ -1,0 +1,54 @@
+{
+  "line": "Une ligne d’acier poli. Un tressage de cuir pleine fleur.",
+  "teaser": "Un tube d’acier cintré, poli jusqu’au miroir. Une assise et un dossier en sangles de veau pleine fleur, tressées à la main. Édition de douze, réalisée à la commande.",
+  "intro": "Michel cintre la structure, la soude puis la polit jusqu’à ce qu’elle reflète la pièce où elle se trouve. Harmonie tresse l’assise et le dossier en sangles de veau pleine fleur, tendues une à une. Hauteur d’assise 45 cm, 6,5 kg. Douze chaises numérotées, réalisées en 6 à 8 semaines.",
+  "materials": [
+    "Acier poli miroir",
+    "Sangles de veau pleine fleur tressées"
+  ],
+  "madeIn": "Fabriquée à l’atelier, France",
+  "delay": "6 à 8 semaines",
+  "dimensions": "H 82 × L 52 × P 56 cm",
+  "weight": "6,5 kg",
+  "assise": "45 cm",
+  "hotspots": [
+    {
+      "label": "Soudure",
+      "text": "Chaque jonction est soudée, reprise à la lime, puis polie jusqu’à disparaître."
+    },
+    {
+      "label": "Tressage",
+      "text": "Les sangles de veau sont croisées et tendues à la main, une à une."
+    },
+    {
+      "label": "Numéro gravé",
+      "text": "Le numéro de la chaise est gravé sous l’assise, sur la traverse."
+    }
+  ],
+  "care": [
+    {
+      "titre": "Entretien",
+      "texte": "Nourrir le cuir une à deux fois par an avec une crème neutre. Essuyer l’acier avec un chiffon doux et sec."
+    },
+    {
+      "titre": "Livraison",
+      "texte": "Livrée en caisse bois, en France et en Europe, ou remise en main propre à l’atelier."
+    },
+    {
+      "titre": "Réparation",
+      "texte": "Une sangle à remplacer, un poli à reprendre : nous reprenons la chaise à l’atelier."
+    },
+    {
+      "titre": "Certificat",
+      "texte": "Chaque chaise est livrée avec un certificat qui porte son numéro."
+    }
+  ],
+  "linkLabel": "Découvrir la chaise",
+  "title": "Aplomb · Chaise en acier poli et cuir tressé | Metal Nature × Brunette Paris",
+  "meta": "Chaise Aplomb : acier poli miroir et sangles de veau pleine fleur tressées à la main. Édition de douze, 250 € la pièce, réalisée à la commande en France.",
+  "description": "Chaise en acier poli miroir, assise et dossier en sangles de veau pleine fleur tressées à la main. Édition numérotée de douze, faite en France.",
+  "matiere": {
+    "titre": "Sangles tressées.",
+    "texte": "Des sangles de veau pleine fleur, croisées et tendues une à une sur l’acier. Le cuir se patine, l’acier garde son poli."
+  }
+}
