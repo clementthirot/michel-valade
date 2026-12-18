@@ -1,7 +1,8 @@
 ---
 // Le plan (croquis de Clément, 2026-12-18) : section épinglée qui suit la collection.
 // 1. un quadrillage se dessine en traits très discrets ;
-// 2. à gauche le processus (Michel, puis Harmonie), à droite le plan de la chaise puis celui du sac, calés sur la grille ;
+// 2. à gauche le processus (Michel, puis Harmonie), à droite le plan de la chaise puis celui du sac, calés sur la grille ; chaque plan se
+//    dessine trait par trait dans le temps, dès que son chapitre arrive ;
 // 3. les plans s'effacent, les portraits de Michel et Harmonie apparaissent, chacun dans une case, à deux hauteurs ;
 // 4. la grille s'agrandit (zoom à gauche de l'écran) et disparaît ; les portraits restent, carrés, à gauche, et le
 //    texte des artisans arrive à droite (le <slot />, dont .art-ph marque la place des deux portraits).
@@ -10,31 +11,39 @@ import Photo from './Photo.astro';
 
 // Dessins en centimètres, y vers le haut (0 = le sol). Retournés en coordonnées SVG par Y().
 const Y = (y: number) => -y;
-const rect = (x: number, y: number, w: number, h: number) => `M${x} ${Y(y)} h${w} v${-h} h${-w} Z`;
 const ln = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${Y(y1)} L${x2} ${Y(y2)}`;
+const poly = (...p: number[][]) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${Y(y)}`).join(' ');
+// Un trait = un path d'un seul tenant, tracé de son début à sa fin, dans l'ordre du tableau.
+// Une barre d'acier = deux traits : un long bord et son bout, puis l'autre bord en sens inverse (a, b, c, d : les coins).
+const bar = (a: number[], b: number[], c: number[], d: number[]) => [poly(a, b, c), poly(c, d, a)];
+const post = (x: number, y: number, w: number, h: number) => bar([x, y], [x, y + h], [x + w, y + h], [x + w, y]);
+const rail = (x: number, y: number, w: number, h: number) => bar([x, y + h], [x + w, y + h], [x + w, y], [x, y]);
+// Une cote = le trait de cote, ses deux repères, puis sa valeur (texte)
+type Dim = { d: string[]; x: number; y: number; t: string };
 
 // Chaise Aplomb, cotes provisoires 45 × 85 × 45 cm : face (x 0 → 45) et profil (x 65 → 110), barre carrée 1,5 cm
 const PX = 65;
 const chair = {
   main: [
-    rect(0, 0, 1.5, 85), rect(43.5, 0, 1.5, 85), // montants (face : pieds et dossier alignés)
-    rect(0, 43, 45, 3.5), rect(0, 10, 45, 1.5), // assise, entretoise
-    `M0 ${Y(64)} L45 ${Y(64)} L45 ${Y(83)} Q22.5 ${Y(85.5)} 0 ${Y(83)} Z`, // dossier tressé
-    rect(PX, 0, 1.5, 46.5), // profil : pied avant
-    `M${PX + 43.5} ${Y(0)} L${PX + 45} ${Y(0)} L${PX + 48.5} ${Y(85)} L${PX + 47} ${Y(85)} Z`, // pied arrière incliné
-    rect(PX, 43, 45, 3.5), rect(PX + 1.5, 10, 42.3, 1.5),
+    ...post(0, 0, 1.5, 85), ...post(43.5, 0, 1.5, 85), // montants (face : pieds et dossier alignés)
+    ...rail(0, 43, 45, 3.5), ...rail(0, 10, 45, 1.5), // assise, entretoise
+    `M0 ${Y(83)} Q22.5 ${Y(85.5)} 45 ${Y(83)}`, ln(45, 64, 0, 64), // dossier tressé
+    ...post(PX, 0, 1.5, 46.5), // profil : pied avant
+    ...bar([PX + 43.5, 0], [PX + 47, 85], [PX + 48.5, 85], [PX + 45, 0]), // pied arrière incliné
+    ...rail(PX, 43, 45, 3.5), ...rail(PX + 1.5, 10, 42.3, 1.5),
     `M${PX + 45.3} ${Y(64)} Q${PX + 49.5} ${Y(74)} ${PX + 48.4} ${Y(84)}`, // dossier vu de côté
   ],
   fine: [
-    ...Array.from({ length: 7 }, (_, i) => ln(3.5 + i * 6.3, 43, 3.5 + i * 6.3, 46.5)),
-    ...Array.from({ length: 6 }, (_, i) => ln(5 + i * 7, 64, 5 + i * 7, 83.6)),
-    ...Array.from({ length: 6 }, (_, i) => ln(PX + 4 + i * 7.4, 43, PX + 4 + i * 7.4, 46.5)),
+    ...Array.from({ length: 6 }, (_, i) => ln(5 + i * 7, 83.6, 5 + i * 7, 64)),
+    ...Array.from({ length: 7 }, (_, i) => ln(3.5 + i * 6.3, 46.5, 3.5 + i * 6.3, 43)),
+    ...Array.from({ length: 6 }, (_, i) => ln(PX + 4 + i * 7.4, 46.5, PX + 4 + i * 7.4, 43)),
   ],
   dims: [
-    `${ln(-7, 0, -7, 85)} ${ln(-9, 0, -5, 0)} ${ln(-9, 85, -5, 85)}`,
-    `${ln(0, -7, 45, -7)} ${ln(0, -9, 0, -5)} ${ln(45, -9, 45, -5)}`,
-    `${ln(PX, -7, PX + 45, -7)} ${ln(PX, -9, PX, -5)} ${ln(PX + 45, -9, PX + 45, -5)}`,
-  ],
+    { d: [ln(-7, 0, -7, 85), ln(-9, 0, -5, 0), ln(-9, 85, -5, 85)], x: -9, y: 88, t: 'H 85' },
+    { d: [ln(0, -7, 45, -7), ln(0, -9, 0, -5), ln(45, -9, 45, -5)], x: 17, y: -11.5, t: 'L 45' },
+    { d: [ln(PX, -7, PX + 45, -7), ln(PX, -9, PX, -5), ln(PX + 45, -9, PX + 45, -5)], x: PX + 17, y: -11.5, t: 'P 45' },
+  ] as Dim[],
+  views: [{ x: 0, y: 98, t: 'A — Face' }, { x: PX, y: 98, t: 'B — Profil' }],
   vb: { x: -18, y: -100, w: 140, h: 116 },
 };
 // Sac Fermoir, 28 × 11,5 × 17 cm (Clément, 2026-12-18) : face (x 0 → 28) et dessus (x 40 → 68)
@@ -43,7 +52,7 @@ const bean = (o: number) => `M${BX + o} ${Y(7.75)} Q${BX + o} ${Y(13.5 - o)} ${B
 const bag = {
   main: [
     `M0 ${Y(15.5)} L0 ${Y(5)} Q0 ${Y(0)} 5 ${Y(0)} L23 ${Y(0)} Q28 ${Y(0)} 28 ${Y(5)} L28 ${Y(15.5)} Z`, // corps
-    `M-0.5 ${Y(15.5)} L28.5 ${Y(15.5)} L28.5 ${Y(17)} L-0.5 ${Y(17)} Z`, // couvercle
+    ...rail(-0.5, 15.5, 29, 1.5), // couvercle
     `M1.2 ${Y(11)} L1.2 ${Y(44)} Q1.2 ${Y(55)} 14 ${Y(55)} Q26.8 ${Y(55)} 26.8 ${Y(44)} L26.8 ${Y(11)}`, // bandoulière (schématique)
     bean(0), // dessus : volume en haricot
   ],
@@ -53,10 +62,11 @@ const bag = {
     bean(1.2),
   ],
   dims: [
-    `${ln(-6, 0, -6, 17)} ${ln(-8, 0, -4, 0)} ${ln(-8, 17, -4, 17)}`,
-    `${ln(0, -6, 28, -6)} ${ln(0, -8, 0, -4)} ${ln(28, -8, 28, -4)}`,
-    `${ln(BX + 32, 2, BX + 32, 13.5)} ${ln(BX + 30, 2, BX + 34, 2)} ${ln(BX + 30, 13.5, BX + 34, 13.5)}`,
-  ],
+    { d: [ln(-6, 0, -6, 17), ln(-8, 0, -4, 0), ln(-8, 17, -4, 17)], x: -13, y: 19.5, t: 'H 17' },
+    { d: [ln(0, -6, 28, -6), ln(0, -8, 0, -4), ln(28, -8, 28, -4)], x: 10, y: -10, t: 'L 28' },
+    { d: [ln(BX + 32, 2, BX + 32, 13.5), ln(BX + 30, 2, BX + 34, 2), ln(BX + 30, 13.5, BX + 34, 13.5)], x: BX + 35, y: 7, t: 'P 11,5' },
+  ] as Dim[],
+  views: [{ x: 0, y: 58, t: 'A — Face' }, { x: BX, y: 17, t: 'B — Dessus' }],
   vb: { x: -14, y: -62, w: 96, h: 74 },
 };
 const vb = (d: { x: number; y: number; w: number; h: number }) => `${d.x} ${d.y} ${d.w} ${d.h}`;
@@ -88,12 +98,13 @@ const chapters = [
       <svg viewBox={vb(chair.vb)} role="img" aria-label="Plan de la chaise Aplomb, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm.">
         {chair.main.map((d) => <path class="bp-l" d={d} pathLength="1" />)}
         {chair.fine.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
-        {chair.dims.map((d) => <path class="bp-l bp-f bp-d" d={d} pathLength="1" />)}
-        <text class="bp-t" x="-9" y={Y(88)}>H 85</text>
-        <text class="bp-t" x="17" y={Y(-11.5)}>L 45</text>
-        <text class="bp-t" x={PX + 17} y={Y(-11.5)}>P 45</text>
-        <text class="bp-t" x="0" y={Y(93)}>A — Face</text>
-        <text class="bp-t" x={PX} y={Y(93)}>B — Profil</text>
+        {chair.dims.map((c) => (
+          <g class="bp-dim">
+            {c.d.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
+            <text class="bp-t" x={c.x} y={Y(c.y)}>{c.t}</text>
+          </g>
+        ))}
+        {chair.views.map((v) => <text class="bp-t bp-v" x={v.x} y={Y(v.y)}>{v.t}</text>)}
       </svg>
       <figcaption class="mono muted">Aplomb · plan schématique · 45 × 45 × 85 cm</figcaption>
     </figure>
@@ -101,12 +112,13 @@ const chapters = [
       <svg viewBox={vb(bag.vb)} role="img" aria-label="Plan du sac Fermoir, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm.">
         {bag.main.map((d) => <path class="bp-l" d={d} pathLength="1" />)}
         {bag.fine.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
-        {bag.dims.map((d) => <path class="bp-l bp-f bp-d" d={d} pathLength="1" />)}
-        <text class="bp-t" x="-13" y={Y(19.5)}>H 17</text>
-        <text class="bp-t" x="10" y={Y(-10)}>L 28</text>
-        <text class="bp-t" x={BX + 35} y={Y(7)}>P 11,5</text>
-        <text class="bp-t" x="0" y={Y(58)}>A — Face</text>
-        <text class="bp-t" x={BX} y={Y(17)}>B — Dessus</text>
+        {bag.dims.map((c) => (
+          <g class="bp-dim">
+            {c.d.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
+            <text class="bp-t" x={c.x} y={Y(c.y)}>{c.t}</text>
+          </g>
+        ))}
+        {bag.views.map((v) => <text class="bp-t bp-v" x={v.x} y={Y(v.y)}>{v.t}</text>)}
       </svg>
       <figcaption class="mono muted">Fermoir · plan schématique · 28 × 11,5 × 17 cm</figcaption>
     </figure>
@@ -132,13 +144,13 @@ const chapters = [
   .plan-p { max-width: 40ch; font-size: 17px; line-height: 1.6; color: var(--bone-dim); }
   .plan-bp { position: absolute; left: 0; top: 0; margin: 0; }
   .plan-bp svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .plan-bp figcaption { margin-top: 10px; }
-  .bp-l { fill: none; stroke: var(--bone); stroke-width: var(--sw, .3); stroke-linejoin: round; stroke-dasharray: 1; }
+  .plan-bp figcaption { margin-top: 10px; white-space: nowrap; }
+  .bp-l { fill: none; stroke: var(--bone); stroke-width: var(--sw, .3); stroke-linejoin: round; stroke-dasharray: 1.05 1.2; } /* 1,05 : une courbe se ferme jusqu’au bout */
   .bp-f { stroke-width: calc(var(--sw, .3) * .6); opacity: .7; }
   .bp-t { font-family: var(--mono); font-size: var(--fs, 3px); letter-spacing: .06em; fill: var(--bone-dim); text-transform: uppercase; }
   /* avant le script (et sans JS) : rien du plan ne s'affiche ; mouvement réduit : la section se résume aux artisans */
   :global(html.js) .plan:not(.is-static) .plan-ch > *, :global(html.js) .plan:not(.is-static) .plan-bp, :global(html.js) .plan:not(.is-static) .plan-txt > .eyebrow { opacity: 0; }
-  :global(html.js) .plan:not(.is-static) .bp-l { stroke-dashoffset: 1; }
+  :global(html.js) .plan:not(.is-static) .bp-l { stroke-dashoffset: 1.05; }
   :global(html.js) .plan:not(.is-static) .bp-t, :global(html.js) .plan:not(.is-static) .plan-bp figcaption { opacity: 0; }
   :global(html.js) .plan:not(.is-static) .plan-grid :global(line) { opacity: 0; }
   .is-static .plan-txt, .is-static .plan-bp, .is-static .plan-grid { display: none; }
@@ -148,5 +160,6 @@ const chapters = [
     .plan-txt > .eyebrow { margin-bottom: 18px; }
     .plan-ch { gap: 12px; }
     .plan-p { font-size: 15px; }
+    .plan-bp figcaption { letter-spacing: 0; }
   }
 </style>

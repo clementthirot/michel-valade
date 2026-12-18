@@ -5,12 +5,13 @@
 //    au centre du tube ; la dernière photo est la collection (#pieces), qui reprend le plein écran ;
 // 2. le plan épinglé (Plan.astro + scripts/plan.ts) : grille, processus et plans chaise/sac, zoom sur les portraits
 //    jusqu'aux artisans (#artisans, passé en slot) ;
-// 3. acquérir (les deux pièces, prix, commande) ; 4. restons en contact ; 5. pied de page en cuir.
+// 3. acquérir (les deux pièces, prix, commande) ; 4. la carte de contact en cuir foncé (ContactCard.astro) ; 5. pied de page.
 // Les textes apparaissent en flou + translation (fx.ts : data-chars, data-blur).
-import { u, contactHref } from '../lib/url';
+import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Plan from '../components/Plan.astro';
+import ContactCard from '../components/ContactCard.astro';
 import { SITE_NAME, COLLECTION } from '../data/site';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
@@ -25,7 +26,7 @@ const jsonld = {
 };
 const home = { aplomb: spec(aplomb) };
 const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } as const;
-const buyPhoto = { aplomb: 'chaise-trois-quarts', fermoir: 'sac-trois-quarts' } as const;
+const buyPhoto = { aplomb: 'scene-chaise-profil', fermoir: 'sac-trois-quarts' } as const;
 // même lien de commande que la fiche produit (coloris par défaut pour le sac)
 const orderHref = (p: typeof aplomb) => u(`/commande/${p.slug}`) + (p.variants ? `?coloris=${encodeURIComponent(p.variants[0].name)}` : '');
 // Les rôles, dans le hook (remplace l'ancien manifeste)
@@ -33,8 +34,8 @@ const roles = [
   { house: 'Metal Nature', name: 'Michel', mat: 'L’acier', txt: 'Dessine la structure, cintre la barre, la soude et la polit jusqu’au miroir.' },
   { house: 'Brunette Paris', name: 'Harmonie', mat: 'Le cuir', txt: 'Choisit les peaux une à une, coupe, coud au point sellier et teint chaque tranche à la main.' },
 ];
-// Un seul ruban : la chaise (le cadre 3D) en tête, ces photos à la suite, la collection en dernier.
-const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressage', 'scene-sac', 'sac-anse-nouee', 'scene-chaise-sac', 'sac-porte-face'] as const;
+// Un seul ruban : la chaise (le cadre 3D) en tête, ces quatre photos à la suite (sac / chaise, vue large / détail), la collection en dernier.
+const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'scene-chaise-dos'] as const;
 ---
 <Base description="Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris." jsonld={jsonld} preloadChair>
   <!-- 1 · Hook : le cadre, la chaise, le titre -->
@@ -80,12 +81,12 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
         <div class="cards">
           {duo.map((p) => (
             <a class="card" href={u(`/pieces/${p.slug}`)}>
-              <div class="card-img"><Photo name={cardPhoto[p.slug]} sizes="(max-width: 900px) 50vw, 45vw" eager /></div>
+              <div class="card-img"><Photo name={cardPhoto[p.slug]} sizes="(max-width: 900px) 60vw, 32vw" eager /></div>
               <div class="card-txt">
-                <p class="mono muted">{p.kindLabel} · {statusLabel[p.status]} · {p.serie.total} exemplaires</p>
+                <p class="mono muted card-meta"><span>{p.kindLabel}</span><span>{statusLabel[p.status]}</span><span>{p.serie.total} exemplaires</span></p>
                 <h3 class="card-name">{p.name}</h3>
                 <p class="card-line">{p.line}</p>
-                <p class="card-foot"><span class="serif card-price">{priceLabel(p)}</span><span class="link-line">{p.linkLabel} →</span></p>
+                <p class="card-foot"><span class="serif card-price">{priceLabel(p)}</span><span class="link-line">{p.linkLabel}<span class="card-arrow" aria-hidden="true"> →</span></span></p>
               </div>
             </a>
           ))}
@@ -140,16 +141,8 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
     </ul>
   </section>
 
-  <!-- 4 · Restons en contact -->
-  <section class="contact section wrap" id="contact">
-    <p class="eyebrow" data-blur>Restons en contact</p>
-    <h2 class="contact-t" data-chars>Une question sur une pièce, une visite d’atelier ?</h2>
-    <p class="muted contact-p" data-blur>Écrivez-nous. Michel et Harmonie vous répondent sous 48 h.</p>
-    <div class="contact-cta" data-blur="el">
-      <a class="btn solid" href={contactHref('question')}>Nous écrire</a>
-      <a class="link-line" href={contactHref('rendez-vous')}>Prendre rendez-vous à l’atelier</a>
-    </div>
-  </section>
+  <!-- 4 · Contact : la carte en cuir foncé -->
+  <ContactCard />
 
 </Base>
 
@@ -196,14 +189,15 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
   // rb.u : avancée le long du fil (en tours) ; tilt : inclinaison de l'axe ; op : apparition des photos ;
   // ns : échelle de la collection (miniature dans le ruban → 1 en plein écran)
   const items = [frame, ...photos, next];
-  const GAP = 1 / 3.6, U_END = (items.length - 1) * GAP, TILT = -14, WIN = 0.5; // WIN : demi-fenêtre visible du fil (en tours)
+  // GAP : écart entre deux photos, WIN + FADE : demi-fenêtre visible du fil (en tours) ; 2 à 3 photos à l'écran
+  const GAP = 0.4, U_END = (items.length - 1) * GAP, TILT = -14, WIN = 0.38, FADE = 0.22;
   const rb = { u: 0, tilt: 0, op: 0, ns: 0.3 };
   const pos = (d: number, cosT: number, sinT: number) => {
     const a = d * Math.PI * 2, x = G.R * Math.sin(a), z = G.R * Math.cos(a);
     const y = d * G.P + (z - G.R) * 0.2; // l'anneau vu d'un peu au-dessus
     return { a, z, X: x * cosT - y * sinT, Y: x * sinT + y * cosT };
   };
-  const fade = (d: number) => Math.min(1, Math.max(0, 1 - (Math.abs(d) - WIN) / 0.25));
+  const fade = (d: number) => Math.min(1, Math.max(0, 1 - (Math.abs(d) - WIN) / FADE));
   const drawRibbon = () => {
     const tr = rb.tilt * Math.PI / 180, cosT = Math.cos(tr), sinT = Math.sin(tr);
     items.forEach((el, i) => {
@@ -212,7 +206,6 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
       const facing = Math.cos(a), deg = (d * 360 + (facing < 0 ? 180 : 0)).toFixed(2);
       let o = (0.3 + 0.7 * (facing + 1) / 2) * fade(d);
       if (el !== frame && el !== next) o *= rb.op;
-      if (el === next && rb.op < 0.01) o = 0;
       el.style.opacity = o.toFixed(3);
       el.style.visibility = o < 0.004 ? 'hidden' : 'visible';
       el.style.zIndex = String(Math.round(1000 + z));
@@ -224,8 +217,17 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
 
   /* ---------- pin ---------- */
   let target = 0, cur = 0;
-  if (!reduce) ScrollTrigger.create({ trigger: hook, pin: true, start: 'top top', end: mobile ? '+=480%' : '+=560%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
-  else hook.classList.add('is-static');
+  const pin = reduce ? null : ScrollTrigger.create({ trigger: hook, pin: true, start: 'top top', end: mobile ? '+=450%' : '+=530%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
+  if (reduce) hook.classList.add('is-static');
+  // #pieces est la fin de la séquence épinglée : le navigateur ne sait pas y aller seul
+  if (pin) {
+    const toPieces = () => scrollTo(0, pin.end);
+    if (location.hash === '#pieces') ScrollTrigger.addEventListener('refresh', function go() { ScrollTrigger.removeEventListener('refresh', go); toPieces(); });
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href$="#pieces"]');
+      if (a && new URL(a.href).pathname === location.pathname) { e.preventDefault(); history.replaceState(null, '', '#pieces'); toPieces(); }
+    });
+  }
   // le plan épinglé, créé juste après le pin du hook (ordre de haut en bas)
   initPlan($('#plan'));
 
@@ -302,9 +304,10 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
         .fromTo(t1, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out', ...iv }, 0.46)
         .to(t1, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in' }, 0.63)
         .fromTo(t2, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out', ...iv }, 0.67)
-        .to(t2, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in' }, 0.84)
+        .to(t2, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.03, ease: 'power1.in' }, 0.825)
       // 4 → 5
         .to(rb, { tilt: 0, duration: 0.05, ease: 'power2.inOut' }, 0.86)
+        .to(rb, { op: 0, duration: 0.045 }, 0.865) // la dernière photo s'efface, la collection reste seule
         .fromTo(rb, { ns: G.nS }, { ns: 1, duration: 0.08, ease: 'power3.inOut', ...iv }, 0.91)
         .set({}, {}, 1);
       tl.eventCallback('onUpdate', drawRibbon);
@@ -377,33 +380,32 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
   .tube-big em { font-style: italic; }
   .is-static .tube-txt { display: none; }
   /* la collection : dernière photo du ruban, puis plein écran */
-  .next { position: absolute; inset: 0; z-index: 900; background: var(--ink); padding-top: clamp(96px, 13vh, 132px); padding-bottom: clamp(24px, 5vh, 56px);
-    display: grid; grid-template-rows: auto minmax(0, 1fr); will-change: transform, opacity; box-shadow: 0 40px 90px -40px rgba(30, 24, 16, .45); }
+  /* grille de 12 colonnes : chaque carte en prend 6, la photo entière (4:5) 4, le texte 2 ; --head : tout ce qui n'est pas la photo */
+  .next { --g: clamp(16px, 1.7vw, 32px); --head: clamp(228px, 31vh, 320px);
+    position: absolute; inset: 0; z-index: 900; background: var(--ink); padding-top: clamp(88px, 12vh, 132px); padding-bottom: clamp(24px, 4vh, 56px);
+    display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; will-change: transform, opacity; box-shadow: 0 40px 90px -40px rgba(30, 24, 16, .45); }
   :global(html.js) .hook:not(.is-static) .next { visibility: hidden; }
-  .next .sec-head { margin-bottom: clamp(20px, 4vh, 44px); gap: 12px; }
-  .next .cards { min-height: 0; }
-  .next .card { grid-template-rows: minmax(0, 1fr) auto; gap: 18px; min-height: 0; }
-  .next .card-img { aspect-ratio: auto; min-height: 0; }
-  .next .card-txt { gap: 8px; }
-  .next .card-name { font-size: clamp(40px, 4.4vw, 76px); }
-  .is-static .next { position: relative; inset: auto; height: auto; }
-  .is-static .next .card-img { aspect-ratio: 6 / 7; }
+  .next .sec-head { margin-bottom: clamp(20px, 3.4vh, 40px); gap: 10px; }
+  .is-static .next { position: relative; inset: auto; min-height: 100svh; }
   :global(html.js) .hook:not(.is-static) .hook-kicker, :global(html.js) .hook:not(.is-static) .hook-cue { opacity: 0; }
 
   /* 2 · cartes */
   .sec-head { display: grid; gap: 18px; margin-bottom: clamp(40px, 7vh, 80px); }
   .sec-head p { margin: 0; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 48px); }
-  .card { display: grid; gap: 24px; align-content: start; }
-  .card-img { position: relative; aspect-ratio: 6 / 7; overflow: hidden; background: var(--ink-2); }
-  .card-img :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.01); transition: transform 1.4s var(--ease), filter 1.2s var(--ease); }
-  .card:hover .card-img :global(img) { transform: scale(1.06); }
-  .card-txt { display: grid; gap: 12px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); align-items: start; align-self: center; min-height: 0; }
+  .card { display: flex; gap: var(--g); }
+  .card-img { flex: none; width: min((100% + var(--g)) * 2 / 3 - var(--g), (100svh - var(--head)) * .8); aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
+  .card-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+  .card:hover .card-img :global(img) { transform: scale(1.03); }
+  /* le texte occupe la hauteur de la photo : le nom en haut, le prix et le lien en bas */
+  .card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
   .card-txt p { margin: 0; }
-  .card-name { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 6vw, 96px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; }
-  .card-line { max-width: 40ch; color: var(--bone-dim); }
-  .card-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 6px !important; }
-  .card-price { font-size: 26px; }
+  .card-meta span { display: block; }
+  .card-name { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 4.2vw, 84px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; }
+  .card-line { max-width: 26ch; color: var(--bone-dim); }
+  .card-foot { margin-top: auto !important; display: grid; gap: 14px; justify-items: start; }
+  .card-price { font-size: clamp(24px, 2vw, 34px); line-height: 1; }
+  .card-foot .link-line { font-size: 11px; letter-spacing: .1em; }
 
   /* artisans (fin du plan) : la place des portraits à gauche, le texte à droite */
   .artisans { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(32px, 6vw, 112px); align-items: center; min-height: 100svh; padding-block: clamp(96px, 13vh, 132px) clamp(32px, 6vh, 64px); }
@@ -421,18 +423,13 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
   .acq-list { list-style: none; margin: 0; padding: 0; }
   .acq-row { display: grid; grid-template-columns: clamp(96px, 12vw, 180px) minmax(0, 1fr) auto auto; gap: clamp(16px, 2.4vw, 40px); align-items: center; padding: clamp(20px, 3vh, 32px) 0; border-top: 1px solid var(--line); }
   .acq-row:last-child { border-bottom: 1px solid var(--line); }
-  .acq-img { display: block; aspect-ratio: 1; overflow: hidden; background: var(--ink-2); }
+  .acq-img { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
   .acq-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
   .acq-row:hover .acq-img :global(img) { transform: scale(1.06); }
   .acq-info { display: grid; gap: 8px; }
   .acq-info p { margin: 0; }
   .acq-name { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 3.6vw, 60px); line-height: 1; margin: 0; }
   .acq-price { font-size: clamp(22px, 2vw, 30px); margin: 0; white-space: nowrap; }
-  /* contact */
-  .contact { display: grid; gap: 26px; justify-items: start; padding-bottom: clamp(96px, 16vh, 200px); }
-  .contact p { margin: 0; }
-  .contact-t { font-family: var(--serif); font-weight: 300; font-size: clamp(36px, 5vw, 80px); line-height: 1.04; letter-spacing: -0.015em; margin: 0; max-width: 18ch; }
-  .contact-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 10px; }
   .sv { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; width: 100%; }
   .sv li { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
   .sv .serif { font-size: 22px; }
@@ -453,11 +450,19 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
     .acq-row { grid-template-columns: 96px minmax(0, 1fr); row-gap: 14px; }
     .acq-price { grid-column: 2; }
     .acq-btn { grid-column: 1 / -1; justify-content: center; }
-    .cards { gap: 12px; }
-    .next .card-line { display: none; }
-    .next .card-name { font-size: 30px; }
-    .next .card-foot { flex-direction: column; gap: 4px; padding-top: 8px; }
-    .next .card-price { font-size: 18px; }
-    .next .mono { font-size: 10px; }
+    /* mobile : les deux cartes l'une sous l'autre, chacune sur la moitié de la hauteur restante */
+    .next { --head: 212px; --g: 16px; padding-top: 84px; padding-bottom: 20px; }
+    .next .sec-head { gap: 4px; margin-bottom: 16px; }
+    .next .h2 { font-size: clamp(26px, 7.6vw, 40px); }
+    .cards { grid-template-columns: 1fr; gap: 28px; }
+    .card-arrow { display: none; }
+    .card-img { width: min(62%, (100svh - var(--head)) * .4); }
+    .card-txt { gap: 8px; padding-top: 8px; }
+    .card-name { font-size: 32px; }
+    .card-line { font-size: 13px; line-height: 1.4; }
+    .card-foot { gap: 8px; }
+    .card-price { font-size: 22px; }
+    .card-meta { font-size: 10px; }
+    .card-foot .link-line { font-size: 10px; letter-spacing: .04em; }
   }
 </style>

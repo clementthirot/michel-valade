@@ -3,6 +3,11 @@ import { u, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import { SITE_NAME } from '../data/site';
+import { bySlug, priceLabel, statusLabel, type Piece } from '../data/pieces';
+
+const aplomb = bySlug('aplomb'), fermoir = bySlug('fermoir');
+// « 250 € · édition de 12 · réalisée à la commande » ; une pièce à venir se précommande
+const resume = (p: Piece) => [priceLabel(p), `édition de ${p.serie.total}`, p.status === 'avenir' ? 'en précommande' : statusLabel[p.status].toLowerCase()].join(' · ');
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -16,29 +21,30 @@ const jsonld = {
 };
 ---
 <Base title="Les artisans" description="Michel, Metal Nature, travaille l’acier. Harmonie, Brunette Paris, travaille le cuir. Deux ateliers français, une chaise et un sac." jsonld={jsonld}>
-  <section class="wrap section intro">
+  <section class="wrap g12 duo">
     <p class="eyebrow">Les artisans</p>
-    <h1 class="display" data-chars>Deux mains, deux matières</h1>
-    <p class="lead chapo reveal">L’acier de Michel, le cuir d’Harmonie. Chaque pièce est dessinée ensemble, puis fabriquée dans leurs ateliers, en France.</p>
-  </section>
-
-  <section class="wrap duo">
-    <article class="person reveal">
-      <div class="portrait"><Photo name="artisan-michel" sizes="(max-width: 900px) 100vw, 45vw" /></div>
-      <p class="eyebrow">Metal Nature · le métal</p>
-      <h2 class="h2">Michel</h2>
-      <p class="muted">Michel dessine les structures. Il cintre l’acier à la main, le soude, puis le polit jusqu’au miroir. Une structure d’Aplomb part de barres droites ; elle sort de l’atelier sans une vis apparente.</p>
+    <div class="titre"><h1 class="display" data-chars><span>Deux </span><span>mains, </span><span>deux </span><span>matières</span></h1></div>
+    <p class="lead chapo">L’acier de Michel, le cuir d’Harmonie. Chaque pièce est dessinée ensemble, puis fabriquée dans leurs ateliers, en France.</p>
+    <article class="person">
+      <div class="portrait reveal"><Photo name="artisan-michel" sizes="(max-width: 900px) 100vw, 31vw" eager /></div>
+      <div class="bio">
+        <p class="eyebrow">Metal Nature · le métal</p>
+        <h2 class="h2">Michel</h2>
+        <p class="muted">Michel dessine les structures. Il cintre l’acier à la main, le soude, puis le polit jusqu’au miroir. Une structure d’Aplomb part de barres droites ; elle sort de l’atelier sans une vis apparente.</p>
+      </div>
       <dl class="facts mono">
         <div><dt>Matière</dt><dd>Acier, laiton</dd></div>
         <div><dt>Gestes</dt><dd>Cintrage, soudure, polissage</dd></div>
         <div><dt>Signe</dt><dd>La structure d’Aplomb</dd></div>
       </dl>
     </article>
-    <article class="person reveal">
-      <div class="portrait"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 100vw, 45vw" /></div>
-      <p class="eyebrow">Brunette Paris · le cuir</p>
-      <h2 class="h2">Harmonie</h2>
-      <p class="muted">Harmonie choisit les peaux, les coupe et les coud au point sellier. Elle teint et lisse chaque tranche à la main, couche après couche.</p>
+    <article class="person">
+      <div class="portrait reveal"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 100vw, 31vw" eager /></div>
+      <div class="bio">
+        <p class="eyebrow">Brunette Paris · le cuir</p>
+        <h2 class="h2">Harmonie</h2>
+        <p class="muted">Harmonie choisit les peaux, les coupe et les coud au point sellier. Elle teint et lisse chaque tranche à la main, couche après couche.</p>
+      </div>
       <dl class="facts mono">
         <div><dt>Matière</dt><dd>Veau pleine fleur</dd></div>
         <div><dt>Gestes</dt><dd>Coupe, couture sellier, tranches</dd></div>
@@ -54,35 +60,37 @@ const jsonld = {
   <section class="wrap section gestes">
     <p class="eyebrow">Les gestes</p>
     <ol>
-      <li class="reveal"><span class="n">i</span><p>Acier cintré à la main, soudé, poli jusqu’au miroir.</p></li>
-      <li class="reveal"><span class="n">ii</span><p>Veau pleine fleur, choisi pour sa façon de vieillir.</p></li>
-      <li class="reveal"><span class="n">iii</span><p>Couture sellier : deux aiguilles, un fil de lin ciré.</p></li>
-      <li class="reveal"><span class="n">iv</span><p>Chaque pièce numérotée, livrée avec son certificat.</p></li>
+      <li class="g12 reveal"><span class="n">i</span><p>Acier cintré à la main, soudé, poli jusqu’au miroir.</p></li>
+      <li class="g12 reveal"><span class="n">ii</span><p>Veau pleine fleur, choisi pour sa façon de vieillir.</p></li>
+      <li class="g12 reveal"><span class="n">iii</span><p>Couture sellier : deux aiguilles, un fil de lin ciré.</p></li>
+      <li class="g12 reveal"><span class="n">iv</span><p>Chaque pièce numérotée, livrée avec son certificat.</p></li>
     </ol>
   </section>
 
   <section class="wrap section pieces" aria-labelledby="pieces-titre">
-    <p class="eyebrow reveal">Leurs pièces</p>
-    <h2 class="h2 reveal" id="pieces-titre">Une chaise, un sac</h2>
-    <div class="pc">
+    <header class="g12 tete">
+      <p class="eyebrow reveal">Leurs pièces</p>
+      <h2 class="h2 reveal" id="pieces-titre">Une chaise, un sac</h2>
+    </header>
+    <div class="g12">
       <a class="pc-item reveal" href={u("/pieces/aplomb")}>
-        <div class="pc-img" data-glass><Photo name="chaise-face" sizes="(max-width: 900px) 100vw, 45vw" /></div>
+        <div class="pc-img" data-glass><Photo name={aplomb.photo} sizes="(max-width: 900px) 100vw, 47vw" /></div>
         <p class="mono">Chaise · Michel et Harmonie</p>
-        <p class="serif pc-t">Aplomb</p>
-        <p class="muted">250 € · édition de 12 · réalisée à la commande</p>
+        <p class="serif pc-t">{aplomb.name}</p>
+        <p class="muted">{resume(aplomb)}</p>
       </a>
       <a class="pc-item reveal" href={u("/pieces/fermoir")}>
-        <div class="pc-img" data-glass><Photo name="sac-anse-nouee" sizes="(max-width: 900px) 100vw, 45vw" /></div>
+        <div class="pc-img" data-glass><Photo name={fermoir.photo} sizes="(max-width: 900px) 100vw, 47vw" /></div>
         <p class="mono">Sac · Harmonie</p>
-        <p class="serif pc-t">Fermoir</p>
-        <p class="muted">600 € · édition de 8 · en précommande</p>
+        <p class="serif pc-t">{fermoir.name}</p>
+        <p class="muted">{resume(fermoir)}</p>
       </a>
     </div>
   </section>
 
   <section class="wrap section service">
     <p class="eyebrow reveal">Après l’atelier</p>
-    <ul class="sv">
+    <ul class="g12 sv">
       <li class="reveal"><span class="serif">Livraison</span><span class="muted">France et Europe</span></li>
       <li class="reveal"><span class="serif">Réparation</span><span class="muted">À l’atelier, par les mains qui ont fait la pièce</span></li>
       <li class="reveal"><span class="serif">Certificat</span><span class="muted">Numéroté, signé</span></li>
@@ -91,10 +99,12 @@ const jsonld = {
   </section>
 
   <section class="wrap section nuancier warm" aria-labelledby="nuancier-titre">
-    <p class="eyebrow reveal">Nuancier</p>
-    <h2 class="h2 reveal" id="nuancier-titre">Ce que nous travaillons</h2>
-    <div class="nu-cols">
-      <div>
+    <header class="g12 tete">
+      <p class="eyebrow reveal">Nuancier</p>
+      <h2 class="h2 reveal" id="nuancier-titre">Ce que nous travaillons</h2>
+    </header>
+    <div class="g12">
+      <div class="nu-col">
         <p class="mono nu-h">Cuirs</p>
         <ul class="nu">
           {[
@@ -106,7 +116,7 @@ const jsonld = {
           ].map(([n, d, bg]) => <li class="reveal"><span class="sw" style={`background:${bg}`}></span><span class="serif">{n}</span><span class="mono muted">{d}</span></li>)}
         </ul>
       </div>
-      <div>
+      <div class="nu-col">
         <p class="mono nu-h">Finitions métal</p>
         <ul class="nu">
           {[
@@ -119,55 +129,105 @@ const jsonld = {
         </ul>
       </div>
     </div>
-    <p class="signed nu-foot reveal">D’autres cuirs et finitions sont possibles, parlons-en à l’atelier.</p>
-    <a class="btn solid reveal" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
+    <div class="g12 nu-foot">
+      <p class="signed reveal">D’autres cuirs et finitions sont possibles, parlons-en à l’atelier.</p>
+      <a class="btn solid reveal" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
+    </div>
   </section>
 </Base>
 
 <style>
-  .intro { padding-top: clamp(160px, 26vh, 280px); }
-  .chapo { max-width: 34ch; margin: clamp(40px, 7vh, 80px) 0 0 auto; }
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 10vw, 180px); padding-block: clamp(48px, 8vh, 120px); }
-  .person:nth-child(2) { margin-top: clamp(80px, 16vh, 220px); }
-  .portrait { aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 36px; background: var(--ink-2); }
-  .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .facts { display: grid; gap: 0; margin: 32px 0 0; border-top: 1px solid var(--line); max-width: 46ch; }
-  .facts div { display: grid; grid-template-columns: 110px 1fr; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .facts dt { color: var(--bone-dim); } .facts dd { margin: 0; }
+  /* Une seule grille pour toute la page : 12 colonnes, même gouttière, bords = --gutter */
+  .g12 { --g: clamp(16px, 2vw, 36px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); }
+
+  /* Ouverture : titre, Michel, Harmonie (4 colonnes chacun) ; dessous, chapô et textes, puis les faits ligne à ligne */
+  .duo { position: relative; padding-top: clamp(88px, 11vh, 120px); padding-bottom: clamp(72px, 12vh, 150px); }
+  .duo > .eyebrow { grid-column: 1 / -1; margin: 0 0 16px; }
+  .titre { grid-column: 1 / span 4; grid-row: 2; container-type: inline-size; }
+  /* corps réglé sur la colonne : capitale en haut des portraits, dernière ligne de base en bas */
+  .titre .display { font-size: 33.5cqi; line-height: 0.996; margin-top: -0.1em; }
+  .titre span { display: block; }
+  .chapo { grid-column: 1 / span 4; grid-row: 3; margin: 32px 0 0; }
+  .person, .facts, .facts div { display: contents; }
+  .person { --c: 5; }
+  .person + .person { --c: 9; }
+  .portrait { grid-column: var(--c) / span 4; grid-row: 2; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
+  /* léger zoom : la photo d’Harmonie a un liseré noir en bas */
+  .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.012); transform-origin: 50% 0; }
+  .bio { grid-column: var(--c) / span 4; grid-row: 3; padding: 32px 0 48px; }
+  .bio .eyebrow { margin: 0 0 12px; }
+  .bio .h2 { margin-bottom: 20px; }
+  .bio .muted { margin: 0; }
+  .facts dt, .facts dd { margin: 0; padding: 14px 0; }
+  .facts dt { position: relative; grid-column: 1 / span 4; color: var(--bone-dim); }
+  .facts dd { grid-column: var(--c) / span 4; }
+  .facts div:nth-child(1) > * { grid-row: 4; }
+  .facts div:nth-child(2) > * { grid-row: 5; }
+  .facts div:nth-child(3) > * { grid-row: 6; }
+
   .cuir-band { position: relative; height: 56vh; overflow: hidden; background: #C9B8A6; }
   .cuir-band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin-top: 56px; }
-  .pc-item { display: grid; gap: 8px; }
-  .pc-img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); margin-bottom: 16px; }
+
+  .gestes ol { list-style: none; padding: 0; margin: 40px 0 0; border-top: 1px solid var(--line); }
+  .gestes li { align-items: baseline; padding: clamp(24px, 3.6vh, 40px) 0; border-bottom: 1px solid var(--line); }
+  .gestes .n { font-family: var(--serif); font-style: italic; color: var(--cognac); font-size: 20px; }
+  .gestes li p { grid-column: 2 / -1; font-family: var(--serif); font-size: clamp(24px, 4.4vw, 92px); line-height: 1.1; letter-spacing: -0.01em; margin: 0; }
+
+  /* Têtes de section : le titre part de la même colonne que le second bloc */
+  .tete { align-items: baseline; margin-bottom: clamp(40px, 6vh, 64px); }
+  .tete .eyebrow { grid-column: span 6; margin: 0; }
+  .tete .h2 { grid-column: span 6; }
+  .pc-item { grid-column: span 6; display: grid; grid-template-columns: 1fr auto; column-gap: var(--g); row-gap: 8px; align-items: baseline; }
+  .pc-item p { margin: 0; }
+  .pc-item .mono { grid-column: 1 / -1; }
+  .pc-img { grid-column: 1 / -1; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); margin-bottom: 16px; }
   .pc-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
   .pc-item:hover .pc-img :global(img) { transform: scale(1.03); }
-  .pc-item p { margin: 0; }
   .pc-t { font-size: clamp(36px, 4vw, 56px); line-height: 1; }
-  .sv { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 1px solid var(--line); }
-  .sv li { display: grid; gap: 8px; padding-top: 24px; }
+
+  .sv { list-style: none; padding: 0; margin: 40px 0 0; border-top: 1px solid var(--line); }
+  .sv li { grid-column: span 3; display: grid; gap: 8px; align-content: start; padding-top: 24px; }
   .sv .serif { font-size: 28px; }
-  @media (max-width: 760px) { .pc, .sv { grid-template-columns: 1fr; } }
-  .person .eyebrow { margin: 0 0 12px; }
-  .person .h2 { margin-bottom: 24px; }
-  .person > p.muted { max-width: 42ch; }
-  .gestes ol { list-style: none; padding: 0; margin: 56px 0 0; border-top: 1px solid var(--line); }
-  .gestes li { display: grid; grid-template-columns: 80px 1fr; align-items: baseline; padding: 36px 0; border-bottom: 1px solid var(--line); }
-  .gestes .n { font-family: var(--serif); font-style: italic; color: var(--cognac); font-size: 20px; }
-  .gestes li p { font-family: var(--serif); font-size: clamp(24px, 3vw, 40px); line-height: 1.2; margin: 0; }
-  @media (max-width: 720px) {
-    .duo { grid-template-columns: 1fr; }
-    .person:nth-child(2) { margin-top: 0; }
-    .gestes li { grid-template-columns: 48px 1fr; }
-    .chapo { margin-left: 0; }
-  }
-  .nuancier { display: grid; gap: 40px; }
-  .nu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); }
+
+  .nu-col { grid-column: span 6; }
   .nu-h { margin: 0 0 16px; color: var(--pierre); }
   .nu { list-style: none; padding: 0; margin: 0; }
   .nu li { display: grid; grid-template-columns: 56px 1fr auto; gap: 20px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--filet); }
   .sw { width: 56px; height: 56px; display: block; }
   .nu .serif { font-size: 24px; }
-  .nu-foot { font-size: 22px; margin: 0; }
-  .nuancier .btn { justify-self: start; }
-  @media (max-width: 760px) { .nu-cols { grid-template-columns: 1fr; } .nu li { grid-template-columns: 48px 1fr; } .nu li .mono { grid-column: 2; } .sw { width: 48px; height: 48px; } }
+  .nu-foot { align-items: center; margin-top: 48px; }
+  .nu-foot > * { grid-column: span 6; }
+  .nu-foot .signed { font-size: 22px; margin: 0; }
+  .nu-foot .btn { justify-self: start; }
+
+  @media (min-width: 901px) {
+    /* filet d'un bord à l'autre ; les intitulés, communs aux deux, ne s'affichent qu'une fois */
+    .facts dt::before { content: ''; position: absolute; top: 0; left: 0; width: calc(300% + 2 * var(--g)); height: 1px; background: var(--line); }
+    .person + .person dt { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (max-width: 900px) {
+    .duo { display: block; }
+    /* deux lignes : « Deux mains, » / « deux matières » */
+    .titre .display { font-size: 21cqi; line-height: 0.98; margin-top: 0; }
+    .titre span { display: inline; }
+    .chapo { margin-top: 24px; }
+    .person { display: block; margin-top: 56px; }
+    .bio { padding: 24px 0 28px; }
+    .facts { display: block; margin: 0; border-bottom: 1px solid var(--line); }
+    .facts div { display: grid; grid-template-columns: 110px 1fr; border-top: 1px solid var(--line); }
+    .facts dt, .facts dd { grid-column: auto; padding: 12px 0; }
+    .gestes .n { grid-column: span 2; }
+    .gestes li p { grid-column: 3 / -1; }
+    .tete { row-gap: 16px; }
+    .tete .eyebrow, .tete .h2, .pc-item, .nu-col, .nu-foot > * { grid-column: 1 / -1; }
+    .pc-item { grid-template-columns: 1fr; }
+    .pc-item + .pc-item, .nu-col + .nu-col { margin-top: 48px; }
+    .sv li { grid-column: span 6; padding-bottom: 8px; }
+    .nu-foot { row-gap: 28px; }
+  }
+  @media (max-width: 640px) {
+    .nu li { grid-template-columns: 48px 1fr; gap: 4px 20px; }
+    .nu li .mono { grid-column: 2; }
+    .sw { width: 48px; height: 48px; grid-row: span 2; }
+  }
 </style>

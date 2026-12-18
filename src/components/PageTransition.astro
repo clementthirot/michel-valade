@@ -14,11 +14,12 @@
   const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)';
   let busy = false;
 
-  // cols[i].animate renvoie une promesse de fin pour la dernière colonne
+  // renvoie la fin de la dernière colonne ; fill 'both' : une colonne garde son état de départ pendant son délai
+  // (sinon les colonnes 2 et 3 laissaient voir la page un instant avant de partir)
   function sweep(from: string, to: string, origin: string) {
     const anims = cols.map((c, i) => {
       c.style.transformOrigin = origin;
-      return c.animate([{ transform: from }, { transform: to }], { duration: DUR, delay: i * STAGGER, easing: EASE, fill: 'forwards' });
+      return c.animate([{ transform: from }, { transform: to }], { duration: DUR, delay: i * STAGGER, easing: EASE, fill: 'both' });
     });
     return anims[anims.length - 1].finished;
   }

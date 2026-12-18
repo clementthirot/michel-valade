@@ -1,0 +1,47 @@
+---
+// Carte de contact : cuir foncé presque pleine largeur, la lumière suit la souris (fx.ts, leather).
+// Sans WebGL ou sans JS : le dégradé CSS du fond reste en place. Un seul bouton plein, vers la page contact.
+import { contactHref } from '../lib/url';
+interface Props { id?: string }
+const { id = 'contact' } = Astro.props;
+---
+<section class="cc-sec" id={id} aria-labelledby={`${id}-t`}>
+  <div class="cc" data-leather-host>
+    <canvas class="cc-cuir" data-leather="#40281a" data-flat data-tile="420" data-bump="1.15" data-sheen="0.16" data-light-x="0.78" data-light-y="0.7" aria-hidden="true"></canvas>
+    <p class="eyebrow">Contact</p>
+    <h2 class="cc-t" id={`${id}-t`} data-chars>Un projet en tête&nbsp;? <em>Parlons-en.</em></h2>
+    <div class="cc-foot">
+      <p class="cc-p" data-blur>Une pièce à commander, une question sur les matières, une visite de l’atelier : écrivez-nous. Michel et Harmonie vous répondent sous 48&nbsp;h.</p>
+      <div class="cc-cta" data-blur="el">
+        <a class="link-line" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
+        <a class="btn solid" href={contactHref('question')}>Nous contacter <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  // contexte WebGL perdu (carte graphique saturée) : on rend la place au dégradé CSS plutôt qu'à un canevas noir
+  document.querySelectorAll<HTMLCanvasElement>('.cc-cuir').forEach((c) => c.addEventListener('webglcontextlost', () => c.classList.remove('is-ready')));
+</script>
+<style>
+  .cc-sec { scroll-margin-top: 68px; padding: clamp(24px, 4vh, 48px) var(--gutter) clamp(72px, 12vh, 144px); }
+  /* les tokens s'inversent dans la carte : encre claire sur cuir foncé (le bouton plein suit) */
+  .cc { --cuir: #2a1d16; --bone: #f4ede4; --bone-dim: rgba(244, 237, 228, .9); --encre: #f4ede4; --ivoire: var(--cuir);
+    position: relative; isolation: isolate; overflow: hidden; min-height: clamp(460px, 72svh, 820px); display: grid; grid-template-rows: auto 1fr auto; gap: clamp(28px, 5vh, 64px);
+    padding: clamp(24px, 3.4vw, 64px); color: var(--bone); background: radial-gradient(ellipse at 78% 30%, #49301f 0%, var(--cuir) 62%); }
+  .cc-cuir { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 1.2s var(--ease); }
+  .cc-cuir:global(.is-ready) { opacity: 1; }
+  .cc p { margin: 0; }
+  .cc-t { align-self: center; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(52px, 9.4vw, 184px); line-height: .94; letter-spacing: -.025em; }
+  .cc-t em { display: block; font-style: italic; }
+  .cc-foot { display: flex; justify-content: space-between; align-items: end; gap: 32px clamp(32px, 6vw, 112px); }
+  .cc-p { max-width: 46ch; font-size: 16px; font-weight: 400; }
+  .cc-cta { display: flex; align-items: center; gap: clamp(24px, 3vw, 48px); flex: none; }
+  .cc a:focus-visible { outline: 2px solid var(--bone); outline-offset: 4px; }
+  @media (max-width: 900px) {
+    .cc-foot { flex-direction: column; align-items: stretch; }
+    .cc-cta { flex-direction: column-reverse; align-items: stretch; }
+    .cc-cta .btn { justify-content: center; }
+    .cc-cta .link-line { align-self: center; }
+  }
+</style>

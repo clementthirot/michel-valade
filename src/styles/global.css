@@ -77,10 +77,12 @@ img { max-width: 100%; display: block; }
 /* ---------- Transition de page : trois colonnes (components/PageTransition.astro) ---------- */
 .pt { position: fixed; inset: 0; z-index: 150; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; }
 .pt-col { background: var(--sable); transform: scaleY(0); transform-origin: 50% 100%; will-change: transform; }
-.pt-col + .pt-col { box-shadow: -1px 0 0 rgba(20, 20, 20, 0.06); }
+.pt-col + .pt-col { margin-left: -1px; box-shadow: -1px 0 0 rgba(20, 20, 20, 0.06); } /* 1 px de recouvrement : pas de jour entre les colonnes */
 /* couvert : posé par le script en tête de page quand on arrive d'une autre page du site */
 .pt-cover .pt, .pt-lock .pt { pointer-events: auto; }
 .pt-cover .pt-col { transform: none; }
+/* même teinte derrière les colonnes si la page se peint avant elles */
+html.pt-cover, .pt-cover body { background: var(--sable); }
 
 /* ---------- v4 · effets ---------- */
 #fx-veil { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99; pointer-events: none; mix-blend-mode: soft-light; }

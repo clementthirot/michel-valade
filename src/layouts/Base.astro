@@ -5,8 +5,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageTransition from '../components/PageTransition.astro';
 import { SITE_NAME } from '../data/site';
-interface Props { title?: string; fullTitle?: string; description?: string; jsonld?: object; image?: string; footerCta?: boolean; preloadChair?: boolean; }
-const { title, image = '/snaps/og.jpg', description = 'Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection ' + SITE_NAME + '.', jsonld, footerCta = true, preloadChair = false } = Astro.props;
+interface Props { title?: string; fullTitle?: string; description?: string; jsonld?: object; image?: string; preloadChair?: boolean; }
+const { title, image = '/snaps/og.jpg', description = 'Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection ' + SITE_NAME + '.', jsonld, preloadChair = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(u(image), Astro.site).href;
 const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE_NAME}` : SITE_NAME);
@@ -44,7 +44,7 @@ const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE_NAME}` : 
   <a class="skip" href="#contenu">Aller au contenu</a>
   <Header />
   <main id="contenu"><slot /></main>
-  <Footer cta={footerCta} />
+  <Footer />
   <script>
     import { initReveals } from '../scripts/reveal';
     import { initFx } from '../scripts/fx';

@@ -1,0 +1,211 @@
+---
+// Scène des fiches : un seul cadre 4:5, deux modes (photos, modèle 3D) et une bascule.
+// Ici : le markup, le style et la visionneuse de photos. La bascule et la 3D sont pilotées par pieces/[slug].astro.
+// Sans JS (et sur mobile) les photos sont une piste que l'on balaie ; au-dessus de 900 px, une pile en fondu.
+import Photo from './Photo.astro';
+import { pad, spec, type Piece } from '../data/pieces';
+interface Props { piece: Piece; }
+const { piece } = Astro.props;
+const total = piece.gallery.length;
+const data = { spec: spec(piece), hotspots: piece.hotspots };
+---
+<div class="scene" id="scene" data-mode="photos">
+  <div class="sc-bar">
+    <div class="sc-tabs" role="tablist" aria-label="Vue de la pièce">
+      <button type="button" role="tab" id="tab-photos" data-mode="photos" aria-controls="photos" aria-selected="true">Photos</button>
+      <button type="button" role="tab" id="tab-3d" data-mode="3d" aria-controls="modele-3d" aria-selected="false" tabindex="-1">Modèle 3D</button>
+    </div>
+    <div class="ph-nav">
+      <p class="mono ph-count" aria-live="polite"><span class="vh">Photo </span><span id="ph-n">01</span> / {pad(total)}</p>
+      <button type="button" class="ph-arrow" data-step="-1" aria-label="Photo précédente">←</button>
+      <button type="button" class="ph-arrow" data-step="1" aria-label="Photo suivante">→</button>
+    </div>
+    <p class="mono muted sc-hint">Faites tourner la pièce</p>
+  </div>
+
+  <div class="sc-body" id="photos" role="tabpanel" aria-labelledby="tab-photos">
+    <div class="cadre">
+      <ul class="ph-track" id="ph-track">
+        {piece.gallery.map((name, i) => (
+          <li class:list={['ph', i === 0 && 'seen on']} id={`photo-${i + 1}`}><Photo name={name} eager={i === 0} sizes="(max-width: 900px) 100vw, 50vw" /></li>
+        ))}
+      </ul>
+    </div>
+    <div class="side">
+      <ul class="thumbs" data-lenis-prevent aria-label="Toutes les photos">
+        {piece.gallery.map((name, i) => (
+          <li><a class="thumb" href={`#photo-${i + 1}`} aria-label={`Photo ${i + 1} sur ${total}`} aria-current={i === 0 ? 'true' : undefined}><Photo name={name} alt="" sizes="110px" /></a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="sc-body" id="modele-3d" role="tabpanel" aria-labelledby="tab-3d" hidden>
+    <div class="cadre cadre-3d light">
+      <div class="viewer" id="viewer" data-piece={JSON.stringify(data)}></div>
+      <p class="mono v-load" id="v-load" role="status">Chargement du modèle</p>
+    </div>
+    <div class="side side-3d">
+      <p class="mono muted hs-head">Points d’intérêt</p>
+      <ul class="hs-list">
+        {piece.hotspots.map((h, i) => <li><button type="button" class="mono hs-btn" data-hs={i} aria-pressed="false">{pad(i + 1)} {h.label}</button></li>)}
+      </ul>
+      <p class="hs-text muted" id="hs-text" aria-live="polite">Choisissez un point pour voir le détail.</p>
+      {piece.kind === 'sac' && (
+        <div class="poses">
+          <button type="button" class="mono pose-btn" data-pose="open" data-on="Fermer le sac" data-off="Ouvrir le sac" aria-pressed="false">Ouvrir le sac</button>
+          <button type="button" class="mono pose-btn" data-pose="under" data-on="Reposer le sac" data-off="Voir le dessous" aria-pressed="false">Voir le dessous</button>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+<script>
+  import { reduce, BP_MOBILE } from '../scripts/env';
+
+  const panel = document.getElementById('photos')!;
+  const track = document.getElementById('ph-track')!;
+  const slides = [...track.children] as HTMLElement[];
+  const thumbs = [...document.querySelectorAll<HTMLAnchorElement>('.thumb')];
+  const list = document.querySelector<HTMLElement>('.thumbs')!;
+  const count = document.getElementById('ph-n')!;
+  const narrow = matchMedia(`(max-width: ${BP_MOBILE}px)`);
+  let cur = 0;
+
+  // compteur et vignettes (la vignette active reste visible dans sa liste, sans faire défiler la page)
+  const mark = (i: number) => {
+    cur = i;
+    count.textContent = String(i + 1).padStart(2, '0');
+    thumbs.forEach((t, j) => (j === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+    const t = thumbs[i].getBoundingClientRect(), l = list.getBoundingClientRect();
+    list.scrollTo({ left: list.scrollLeft + t.left - l.left - (l.width - t.width) / 2, top: list.scrollTop + t.top - l.top - (l.height - t.height) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  };
+  // pile : la photo est affichée (donc chargée) à la demande, avec ses deux voisines d'avance
+  const load = (i: number) => slides[(i + slides.length) % slides.length].classList.add('seen');
+  const go = async (to: number, smooth = !reduce) => {
+    const i = (to + slides.length) % slides.length;
+    if (narrow.matches) { track.scrollTo({ left: slides[i].offsetLeft, behavior: smooth ? 'smooth' : 'auto' }); return; }
+    if (i === cur) return;
+    mark(i); load(i);
+    await slides[i].querySelector('img')!.decode().catch(() => {});
+    if (cur !== i) return; // une autre photo a été demandée entre-temps
+    slides.forEach((s) => { s.classList.toggle('under', s.classList.contains('on')); s.classList.remove('on'); });
+    slides[i].classList.add('on');
+    load(i + 1); load(i - 1);
+  };
+  addEventListener('load', () => { if (!narrow.matches) { load(1); load(-1); } }, { once: true });
+
+  thumbs.forEach((t, i) => t.addEventListener('click', (e) => { e.preventDefault(); go(i); }));
+  document.querySelectorAll<HTMLButtonElement>('.ph-arrow').forEach((b) => b.addEventListener('click', () => go(cur + Number(b.dataset.step))));
+  // flèches du clavier, sauf là où elles servent déjà (onglets, champs)
+  addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.altKey || e.ctrlKey || e.metaKey || panel.hidden || (e.target as HTMLElement).closest?.('[role="tablist"], input, textarea, select')) return;
+    const r = panel.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    e.preventDefault(); go(cur + step);
+  });
+  // balayage au doigt : la photo la plus proche du cadre devient la photo courante
+  track.addEventListener('scroll', () => {
+    if (!narrow.matches || !track.clientWidth) return;
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    if (i !== cur && slides[i]) mark(i);
+  }, { passive: true });
+  // passage d'une mise en page à l'autre (rotation d'une tablette)
+  narrow.addEventListener('change', () => {
+    if (narrow.matches) { track.scrollLeft = slides[cur].offsetLeft; return; }
+    slides.forEach((s, j) => { s.classList.remove('under'); s.classList.toggle('on', j === cur); });
+    load(cur);
+  });
+</script>
+
+<style>
+  .scene { --cadre-h: calc(100svh - 164px); position: sticky; top: 92px; min-width: 0; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* barre : bascule à gauche, navigation des photos à droite */
+  .sc-bar { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-bottom: 8px; }
+  .sc-bar p { margin: 0; }
+  .sc-tabs { display: flex; gap: 28px; }
+  .sc-tabs button { position: relative; height: 44px; padding: 0; border: 0; background: none; color: var(--bone-dim); font-family: var(--sans); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: color .4s var(--ease); }
+  .sc-tabs button::after { content: ''; position: absolute; left: 0; right: .2em; bottom: 8px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+  .sc-tabs button:hover, .sc-tabs button[aria-selected='true'] { color: var(--bone); }
+  .sc-tabs button[aria-selected='true']::after { transform: none; }
+  .ph-nav { display: flex; align-items: center; }
+  .sc-bar .ph-count { margin-right: 12px; font-variant-numeric: tabular-nums; }
+  .ph-arrow { width: 44px; height: 44px; border: 0; background: none; color: var(--bone); font-family: var(--sans); font-size: 17px; cursor: pointer; transition: color .4s var(--ease); }
+  .ph-arrow:last-child { margin-right: -14px; }
+  .ph-arrow:hover { color: var(--cognac); }
+  .scene[data-mode='3d'] .ph-nav, .scene[data-mode='photos'] .sc-hint, :global(html:not(.js)) .sc-bar { display: none; }
+  .scene :is(button, a):focus-visible { outline: 1px solid var(--cognac); outline-offset: 2px; }
+
+  /* cadre 4:5 entier dans l'écran ; la colonne de côté prend le reste */
+  .sc-body { display: flex; gap: 16px; }
+  .sc-body[hidden] { display: none; }
+  #modele-3d { scroll-margin-top: 200px; } /* l'ancre laisse la page en haut */
+  .cadre { position: relative; flex: none; width: min(calc(var(--cadre-h) * .8), calc(100% - 136px)); aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
+  .side { position: relative; flex: 1; min-width: 0; }
+
+  .ph-track { display: flex; height: 100%; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .ph-track::-webkit-scrollbar, .thumbs::-webkit-scrollbar { display: none; }
+  .ph { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+  .ph :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 901px) {
+    :global(.js) .ph-track { display: block; overflow: hidden; }
+    :global(.js) .ph { display: none; position: absolute; inset: 0; opacity: 0; }
+    :global(.js) .ph.seen { display: block; }
+    :global(.js) .ph.under { opacity: 1; z-index: 1; }
+    :global(.js) .ph.on { opacity: 1; z-index: 2; transition: opacity .6s var(--ease); }
+  }
+
+  .thumbs { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; align-content: start; margin: 0; padding: 0; list-style: none; overflow-y: auto; scrollbar-width: none; }
+  .thumb { position: relative; display: block; aspect-ratio: 4 / 5; background: var(--ink-2); }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; opacity: .62; transition: opacity .4s var(--ease); }
+  .thumb:hover :global(img), .thumb[aria-current] :global(img), :global(html:not(.js)) .thumb :global(img) { opacity: 1; }
+  .thumb[aria-current]::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--bone); }
+  .scene .thumb:focus-visible { outline-offset: -3px; }
+
+  /* modèle 3D */
+  .cadre-3d { background: radial-gradient(ellipse at 50% 62%, #F7F4EF 0%, #DAD4CA 76%); }
+  .cadre-3d::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 45% at 50% 55%, var(--tint, transparent), transparent 70%); opacity: .14; }
+  .viewer { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
+  .viewer:active { cursor: grabbing; }
+  .viewer :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  .viewer :global(.hs-tag) { padding: 5px 9px; background: var(--ivoire); }
+  .viewer :global(.hs-tag::before) { display: none; }
+  .v-load { position: absolute; left: 0; right: 0; top: 50%; margin: 0; padding-inline: 24px; text-align: center; color: var(--bone-dim); pointer-events: none; }
+  .v-load:not(.err) { animation: v-load 1.6s ease-in-out infinite alternate; }
+  .v-load[hidden] { display: none; }
+  @keyframes v-load { to { opacity: .35; } }
+  .side-3d { display: flex; flex-direction: column; }
+  .side-3d p { margin: 0; }
+  .side-3d button { width: 100%; min-height: 44px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--bone); text-align: left; cursor: pointer; transition: color .4s var(--ease), border-color .4s var(--ease); }
+  .side-3d button:hover, .side-3d button[aria-pressed='true'] { color: var(--cognac); border-color: var(--cognac); }
+  .hs-head { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .hs-list { margin: 0; padding: 0; list-style: none; }
+  .hs-text { padding-top: 18px; font-family: var(--serif); font-size: 20px; line-height: 1.3; }
+  .poses { margin-top: auto; border-top: 1px solid var(--line); }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .ph.on { transition: none; }
+    .v-load:not(.err) { animation: none; }
+  }
+  @media (max-width: 900px) {
+    .scene { position: static; scroll-margin-top: 76px; }
+    .sc-tabs { gap: 20px; }
+    .sc-tabs button { letter-spacing: .12em; }
+    .sc-bar .ph-count { margin-right: 4px; }
+    .sc-body { display: block; }
+    .cadre { width: 100%; max-height: 76svh; }
+    .side { margin-top: 8px; }
+    .thumbs { position: relative; inset: auto; display: flex; overflow: auto hidden; }
+    .thumbs li { flex: 0 0 56px; }
+    .side-3d { margin-top: 16px; }
+    .hs-head { display: none; }
+    .hs-list, .poses { display: flex; flex-wrap: wrap; gap: 8px; }
+    .side-3d button { width: auto; padding: 10px 12px; border: 1px solid var(--line); }
+    .hs-text { min-height: calc(2.6em + 14px); padding-top: 14px; }
+    .poses { margin-top: 14px; border: 0; }
+  }
+</style>

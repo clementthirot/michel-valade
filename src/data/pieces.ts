@@ -42,7 +42,7 @@ export type Piece = {
 export const pieces: Piece[] = [
   {
     slug: 'aplomb',
-    photo: 'chaise-face',
+    photo: 'scene-chaise-trois-quarts',
     gallery: ['scene-chaise-trois-quarts', 'scene-chaise-angle', 'scene-chaise-montant', 'scene-chaise-assise', 'scene-ensemble', 'scene-chaise-passants', 'scene-chaise-pieds', 'scene-chaise-face', 'scene-chaise-dos', 'scene-chaise-dossier', 'scene-chaise-profil', 'scene-chaise-sac'],
     model: u('/models/chair.glb'), // modèle Tripo de Clément, acier et cuir séparés (tripo-separer-metal.py), Draco + WebP 2K, 520 Ko
     name: 'Aplomb',

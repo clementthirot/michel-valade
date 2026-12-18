@@ -1,33 +1,68 @@
 ---
 import { u, contactHref } from '../lib/url';
-interface Props { cta?: boolean }
-const { cta = true } = Astro.props;
+import { SITE_NAME } from '../data/site';
+const cols = [
+  { id: 'pieces', title: 'Pièces', links: [
+    { href: u('/pieces/aplomb'), label: 'Aplomb, la chaise' },
+    { href: u('/pieces/fermoir'), label: 'Fermoir, le sac' },
+  ] },
+  { id: 'maison', title: 'La maison', links: [
+    { href: u('/artisans'), label: 'Les artisans' },
+    { href: u('/#pieces'), label: 'La collection' },
+  ] },
+  { id: 'commander', title: 'Commander', links: [
+    { href: u('/commande/aplomb'), label: 'Commander Aplomb' },
+    { href: u('/commande/fermoir'), label: 'Précommander Fermoir' },
+    { href: contactHref('devis'), label: 'Entreprises et séries sur mesure' },
+  ] },
+  { id: 'contact', title: 'Contact', links: [
+    { href: contactHref('question'), label: 'Nous écrire' },
+    { href: contactHref('rendez-vous'), label: 'Prendre rendez-vous' },
+  ] },
+];
 ---
-<footer class="ftr" data-leather-host>
-  <canvas class="ftr-cuir" data-leather="#d6d1c9" data-emboss data-flat data-tile="250" data-bump="0.5" data-light-x="0.22" data-light-y="0.62" aria-hidden="true"></canvas>
-  <div class="ftr-in wrap">
-  {cta && (
-    <div>
-      <p class="serif big">Les pièces se découvrent à l’atelier.</p>
-      <a class="link-line" href={contactHref('rendez-vous')}>Prendre rendez-vous</a>
+<footer class="ftr wrap">
+  <div class="grid">
+    <div class="marque">
+      <a class="serif nom" href={u('/')}>{SITE_NAME}</a>
+      <p>Une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Deux éditions numérotées.</p>
     </div>
-  )}
-  <div class="cols">
-    <a href={u("/pieces/aplomb")}>Aplomb</a><a href={u("/pieces/fermoir")}>Fermoir</a><a href={u("/artisans")}>Les artisans</a><a href={u("/mentions-legales")}>Mentions légales</a>
+    {cols.map((c) => (
+      <nav class="col" aria-labelledby={`pied-${c.id}`}>
+        <h2 class="eyebrow" id={`pied-${c.id}`}>{c.title}</h2>
+        <ul>{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+    ))}
   </div>
-  <a class="mono pro" href={contactHref('devis')}>Entreprises et séries sur mesure → demander un devis</a>
-  <p class="eyebrow">Metal Nature × Brunette Paris · Fait en France · © 2026</p>
+  <div class="legal">
+    <p>© 2026 {SITE_NAME}</p>
+    <p>Fait en France</p>
+    <a href={u('/mentions-legales')}>Mentions légales</a>
   </div>
 </footer>
 <style>
-  /* Pied de page en cuir tendu, marqué à chaud de deux arches ; la lumière suit le pointeur (fx.ts, leather). */
-  .ftr { position: relative; overflow: hidden; border-top: 1px solid var(--line); background: #d6d1c9; min-height: min(560px, 80svh); display: grid; }
-  .ftr-cuir { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--ease); }
-  .ftr-cuir.is-ready { opacity: 1; }
-  .ftr-in { position: relative; z-index: 1; padding-block: 96px 40px; display: grid; gap: 48px; align-content: space-between; color: #1d1a16; --bone-dim: rgba(29,26,22,.66); }
-  .big { font-size: clamp(32px, 5vw, 64px); margin: 0 0 24px; line-height: 1.05; }
-  .cols { display: flex; flex-wrap: wrap; gap: 32px; font-size: 13px; color: var(--bone-dim); }
-  .cols a:hover, .pro:hover { color: var(--bone); }
-  .pro { color: #6e5326; justify-self: start; }
-  .ftr-in .eyebrow { color: rgba(29,26,22,.62); }
+  .ftr { --doux: color-mix(in srgb, var(--bone) 70%, var(--ink)); position: relative; background: var(--ink); border-top: 1px solid var(--line); padding-top: clamp(48px, 8vh, 80px); }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 40px clamp(16px, 2vw, 32px); padding-bottom: clamp(48px, 8vh, 80px); }
+  .marque { grid-column: span 4; }
+  .nom { font-size: 24px; line-height: 1.2; }
+  .marque p { max-width: 32ch; margin: 14px 0 0; color: var(--doux); }
+  .col { grid-column: span 2; }
+  .col h2 { margin: 6px 0 12px; font-weight: 400; color: var(--doux); }
+  .col ul { list-style: none; margin: 0; padding: 0; }
+  .col a { display: inline-block; padding-block: 6px; line-height: 1.4; font-weight: 400; }
+  .ftr a { text-decoration: underline transparent 1px; text-underline-offset: 5px; transition: text-decoration-color .3s; }
+  .ftr a:hover { text-decoration-color: currentColor; }
+  .ftr a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 32px; padding-block: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--doux); }
+  .legal p { margin: 0; }
+  .legal a { padding-block: 8px; }
+  @media (max-width: 900px) {
+    .marque { grid-column: 1 / -1; }
+    .col { grid-column: span 6; }
+    .col a { padding-block: 10px; }
+    .legal { justify-content: flex-start; }
+    /* fiches : la barre d'achat fixe ne doit pas couvrir la ligne légale */
+    :global(body:has(.cta-bar)) .ftr { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 359px) { .col { grid-column: 1 / -1; } }
 </style>

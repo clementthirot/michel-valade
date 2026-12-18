@@ -138,5 +138,4 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 
 Ces points changent légèrement le rendu ou le comportement. (Corrigés depuis : compteur de la visite mobile du sac, animation d'entrée de la commande, `color-scheme` du formulaire de contact.)
 
-- **Cartes des pièces de la page Les artisans** : prix et éditions écrits en dur. À brancher sur `pieces.ts` (attention au libellé « en précommande » contre « À venir »).
 - **Briques à extraire ensuite** : `LeatherSection` (section matière de la home et de la fiche, quasi identiques), `GlassImage` (images `data-glass`, 7 occurrences), `SectionHead` (eyebrow + titre), `ServicePromises` (livraison, réparation, certificat, réponse sous 48 h, répétés sur 5 pages), boucle de rendu commune aux effets WebGL de `fx.ts`.

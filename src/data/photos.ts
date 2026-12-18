@@ -1,19 +1,10 @@
-// Catalogue photo (2026-12-16) : photos de la chaise par Clément, détourées et posées sur un fond béton,
-// ombre et lumière de studio refaites ; celles du sac sont des rendus de la scène 3D depuis le 2026-12-18. Fichiers dans public/photos/<nom>-<largeur>.<avif|webp>,
+// Catalogue photo : la chaise et le sac sont des rendus de la scène 3D (shoot-blender/) depuis le 2026-12-18 ; les photos
+// détourées sur fond béton ont été retirées (historique git). Fichiers dans public/photos/<nom>-<largeur>.<avif|webp>,
 // largeurs 640, 1080, 1600, format 4:5. Masters 2400 × 3000 : /mnt/project-files/catalogue/.
 // Une photo = un nom (clé) + un texte alternatif. Les pages passent par <Photo name="…" />.
 export const PHOTO_WIDTHS = [640, 1080, 1600] as const;
 
 export const photos = {
-  // Chaise Aplomb
-  'chaise-face': 'Aplomb vue de trois quarts : acier poli, assise et dossier en sangles de cuir tressées',
-  'chaise-trois-quarts': 'Aplomb vue de côté, le dossier cintré au-dessus de l’assise tressée',
-  'chaise-trois-quarts-droite': 'Aplomb vue de trois quarts arrière droit',
-  'chaise-dossier': 'Aplomb de dos, le dossier en cuir tressé vu de près',
-  'chaise-dos': 'Aplomb vue de l’arrière, la structure en acier poli',
-  'chaise-dos-trois-quarts': 'Aplomb vue de trois quarts arrière gauche',
-  'chaise-detail-acier': 'Détail d’Aplomb : angle de la structure en acier poli sous l’assise',
-  'chaise-detail-tressage': 'Détail d’Aplomb : sangles de veau croisées et tendues sur l’acier',
   // Sac Fermoir : images de synthèse de la même scène 3D (shoot-blender/scripts/shoot_sac.py), sac aux vraies cotes
   'sac-anse-nouee': 'Fermoir fermé sur une enfilade en chêne, la bandoulière posée en boucle devant lui',
   'sac-face': 'Fermoir de face, couvercle fermé, la bandoulière retombant de chaque côté',

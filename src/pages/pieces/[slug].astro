@@ -4,13 +4,12 @@ import Base from '../../layouts/Base.astro';
 import Blueprint from '../../components/Blueprint.astro';
 import Band from '../../components/Band.astro';
 import Photo from '../../components/Photo.astro';
-import Galerie from '../../components/Galerie.astro';
+import FicheScene from '../../components/FicheScene.astro';
 import { SITE_NAME } from '../../data/site';
-import { pieces, pad, priceLabel, statusLabel, spec, type Piece } from '../../data/pieces';
+import { pieces, pad, priceLabel, statusLabel, type Piece } from '../../data/pieces';
 export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } })); }
 const { piece } = Astro.props as { piece: Piece };
 const other = pieces.find((p) => p.slug !== piece.slug)!;
-const data = { spec: spec(piece), hotspots: piece.hotspots };
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -29,86 +28,46 @@ const primary = piece.status === 'avenir'
 const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 ---
 <Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld}>
-  <!-- F1 · Entrée : la photo principale, le nom, le prix et la commande -->
-  <section class="f-head wrap" id="fhead">
-    <div class="f-lead"><div class="f-lead-img" data-parallax-lead><Photo name={piece.gallery[0]} eager sizes="(max-width: 900px) 112vw, 64vw" /></div></div>
+  <!-- F1 · La fiche : la scène à gauche (photos ou modèle 3D), le descriptif à droite -->
+  <section class="f-head wrap">
+    <div class="f-scene"><FicheScene piece={piece} /></div>
     <div class="f-info">
       <p class="mono muted">{piece.kindLabel} · {statusLabel[piece.status]} · N° {pad(piece.serie.number)} / {pad(piece.serie.total)}</p>
-      <h1 class={`f-name`}>{piece.name}</h1>
+      <h1 class="f-name">{piece.name}</h1>
       <p class="lead accroche">{piece.line}</p>
       <p class="desc">{piece.intro}</p>
       <div class="buy">
         <span class="price serif">{priceLabel(piece)}</span>
+        {piece.variants && (
+          <fieldset class="variants">
+            <legend class="mono">Coloris · <span id="var-name">{piece.variants[0].name}</span></legend>
+            <div class="var-row">
+              {piece.variants.map((c, i) => (
+                <label class="sw" style={`--sw:${c.swatch}`}><input type="radio" name="coloris" value={c.name} checked={i === 0} data-hex={c.hex ?? ''} data-swatch={c.swatch} aria-label={c.name} autocomplete="off" /></label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <a class="btn solid order-link" href={primary.href}>{primary.label}</a>
         {piece.status === 'avenir' && <p class="mono muted pre-note">Précommande sans débit · vous êtes prévenu à l’ouverture</p>}
         <a class="link-line" href={primary.alt.href}>{primary.alt.label}</a>
       </div>
-      <a class="link-line to-3d" href="#modele-3d">Voir le modèle 3D ↓</a>
+      <table class="spec">
+        <tbody>
+          {piece.materials.map((m, i) => <tr><th class="mono">{i === 0 ? 'Matières' : ''}</th><td>{m}</td></tr>)}
+          {piece.dimensions && <tr><th class="mono">Dimensions</th><td>{piece.dimensions}</td></tr>}
+          {piece.weight && <tr><th class="mono">Poids</th><td>{piece.weight}</td></tr>}
+          {piece.extra?.map(([k, v]) => <tr><th class="mono">{k}</th><td>{v}</td></tr>)}
+          <tr><th class="mono">Édition</th><td>{piece.serie.total} exemplaires numérotés</td></tr>
+          <tr><th class="mono">Fabrication</th><td>{piece.madeIn}</td></tr>
+          {piece.delay && <tr><th class="mono">Délai</th><td>{piece.delay}</td></tr>}
+        </tbody>
+      </table>
+      <div class="acc">
+        {piece.care.map(([t, x]) => <details><summary>{t}</summary><p class="muted">{x}</p></details>)}
+      </div>
     </div>
   </section>
-
-  <!-- F2 · Photos 4:5 (scène 3D), parallax léger au scroll -->
-  <section class="wrap f-photos" aria-label={`Photos de ${piece.name}`}>
-    <Galerie names={piece.gallery.slice(1)} />
-  </section>
-
-  <!-- F3 · Modèle 3D : titre géant derrière l'objet, points d'intérêt et caractéristiques -->
-  <article class="fiche" data-kind={piece.kind} id="modele-3d">
-    <div class="f-stage light" id="fstage">
-      <p class="giant" id="giant" aria-hidden="true">{piece.name}</p>
-      <div class="viewer" id="viewer" data-piece={JSON.stringify(data)}></div>
-      <p class="mono f-top">Modèle 3D</p>
-      <p class="mono f-num">N° <span class="ctr" data-auto>{pad(piece.serie.number)}</span> / {pad(piece.serie.total)}</p>
-      <nav class="details" aria-label="Détails de la pièce">
-        <ul>
-          {piece.hotspots.map((h, i) => <li><button type="button" class="mono hs-btn" data-hs={i}>{pad(i + 1)} {h.label}</button></li>)}
-        </ul>
-      </nav>
-      <p class="mono hint">Faites tourner la pièce</p>
-      {piece.variants && (
-        <div class="variants" role="radiogroup" aria-label="Coloris">
-          <p class="mono var-label">Coloris · <span id="var-name">{piece.variants[0].name}</span></p>
-          <div class="var-row">
-            {piece.variants.map((c, i) => (
-              <button type="button" class="sw-btn" role="radio" aria-checked={String(i === 0)} aria-label={c.name} data-hex={c.hex ?? ''} data-name={c.name} style={`--sw:${c.swatch}`}><span class="sw-dot"></span></button>
-            ))}
-          </div>
-          {piece.kind === 'sac' && <button type="button" class="mono open-btn link-line" id="open-btn" aria-pressed="false">Ouvrir le sac</button>}
-          {piece.kind === 'sac' && <button type="button" class="mono open-btn link-line" id="under-btn" aria-pressed="false">Voir le dessous</button>}
-        </div>
-      )}
-    </div>
-
-    <!-- Panneau : points d'intérêt, puis caractéristiques -->
-    <div class="f-panel warm" id="panel">
-      <section class="chapters" aria-label="Points d’intérêt">
-        {piece.hotspots.map((h, i) => (
-          <div class="chap" data-i={i}>
-            <p class="mono chap-n">{pad(i + 1)} / {pad(piece.hotspots.length)}</p>
-            <h2 class="serif chap-t">{h.label}</h2>
-            <p class="chap-x">{h.text}</p>
-          </div>
-        ))}
-      </section>
-
-      <section class="f-spec">
-        <table class="spec">
-          <tbody>
-            {piece.materials.map((m, i) => <tr><th class="mono">{i === 0 ? 'Matières' : ''}</th><td>{m}</td></tr>)}
-            {piece.dimensions && <tr><th class="mono">Dimensions</th><td>{piece.dimensions}</td></tr>}
-            {piece.weight && <tr><th class="mono">Poids</th><td>{piece.weight}</td></tr>}
-            {piece.extra?.map(([k, v]) => <tr><th class="mono">{k}</th><td>{v}</td></tr>)}
-            <tr><th class="mono">Édition</th><td>{piece.serie.total} exemplaires numérotés</td></tr>
-            <tr><th class="mono">Fabrication</th><td>{piece.madeIn}</td></tr>
-            {piece.delay && <tr><th class="mono">Délai</th><td>{piece.delay}</td></tr>}
-          </tbody>
-        </table>
-        <div class="acc">
-          {piece.care.map(([t, x]) => <details><summary>{t}</summary><p class="muted">{x}</p></details>)}
-        </div>
-      </section>
-    </div>
-  </article>
 
   <!-- F4b · Matière et structure -->
   <section class="f-mat" data-curtain data-leather-host>
@@ -153,44 +112,69 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 <script>
   import { gsap, ScrollTrigger } from '../../scripts/gsap';
   import { reduce, mobile, debug } from '../../scripts/env';
-  import { lines } from '../../scripts/text';
   import { leatherOf } from '../../scripts/fx';
 
+  const scene = document.getElementById('scene')!;
+  const tabs = [...scene.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const panels = { photos: document.getElementById('photos')!, '3d': document.getElementById('modele-3d')! };
+  type Mode = keyof typeof panels;
   const el = document.getElementById('viewer')!;
-  const stageEl = document.getElementById('fstage')!;
-  const panel = document.getElementById('panel')!;
-  const giant = document.getElementById('giant')!;
+  const loading = document.getElementById('v-load')!;
   const data = JSON.parse(el.dataset.piece!);
   const isBag = data.spec.kind === 'sac';
-  const giantText = lines(giant, { manual: true });
 
-  // F2 : le panneau glisse depuis la droite (desktop)
-  const shift = { v: 0 };
-  if (!mobile && !reduce) {
-    document.documentElement.classList.add('f-anim');
-    gsap.fromTo(panel, { xPercent: 100 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 40%', scrub: true } });
-    gsap.fromTo(shift, { v: 0 }, { v: 0.21, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 40%', scrub: true } });
-    gsap.to(giant, { opacity: 0.18, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 40%', scrub: true } });
-  }
+  // bascule Photos | Modèle 3D. Le panneau masqué est en display:none : le viewer cesse de rendre, puis se remesure seul.
+  let model: ReturnType<typeof loadModel> | undefined;
+  const setMode = (mode: Mode) => {
+    scene.dataset.mode = mode;
+    tabs.forEach((t) => { const on = t.dataset.mode === mode; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    (Object.keys(panels) as Mode[]).forEach((k) => (panels[k].hidden = k !== mode));
+    if (mode === '3d') (model ??= loadModel()).then((m) => m.show()).catch((e) => {
+      console.warn('Modèle 3D indisponible', e);
+      loading.textContent = 'Le modèle 3D ne s’affiche pas sur cet appareil'; loading.classList.add('err');
+    });
+    ScrollTrigger.refresh();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => setMode(t.dataset.mode as Mode));
+    t.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); const next = tabs[(to + tabs.length) % tabs.length]; next.focus(); next.click();
+    });
+  });
+  // #modele-3d ouvre directement le mode 3D
+  const fromHash = () => { if (location.hash === '#modele-3d') setMode('3d'); };
+  addEventListener('hashchange', fromHash);
 
-  // photo principale : même glissement léger que la galerie
-  const leadImg = document.querySelector('[data-parallax-lead]');
-  if (leadImg && !reduce) gsap.fromTo(leadImg, { yPercent: 0 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.f-lead', start: 'top top', end: 'bottom top', scrub: true } });
+  // coloris du sac : les photos montrent le premier, les autres se voient sur le modèle
+  let tint: string | null = null;
+  document.querySelectorAll<HTMLInputElement>('.sw input').forEach((b) => b.addEventListener('change', () => {
+    const swatch = b.dataset.swatch!;
+    tint = b.dataset.hex || null;
+    document.getElementById('var-name')!.textContent = b.value;
+    scene.style.setProperty('--tint', swatch);
+    // la matière suit le coloris, et la commande le reprend
+    leatherOf(document.querySelector<HTMLCanvasElement>('.f-mat-canvas'))?.setColor(swatch);
+    document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => { const url = new URL(a.href); url.searchParams.set('coloris', b.value); a.href = url.pathname + url.search; });
+    if (tint) setMode('3d');
+    model?.then((m) => m.setTint());
+    // sur mobile la scène est au-dessus : on y remonte pour voir la teinte
+    if (mobile && tint) scene.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }));
+
+  // les sections suivantes se recalent quand un accordéon s'ouvre
+  document.querySelectorAll('.acc details').forEach((d) => d.addEventListener('toggle', () => ScrollTrigger.refresh()));
 
   // barre CTA mobile une fois le bloc de commande passé
   const bar = document.getElementById('ctabar')!;
   if (mobile) ScrollTrigger.create({ trigger: document.querySelector('.buy')!, start: 'bottom top', onEnter: () => bar.classList.add('on'), onLeaveBack: () => bar.classList.remove('on') });
 
-  // le modèle 3D est sous la galerie : on ne le charge qu'à l'approche (ou tout de suite via #modele-3d)
-  const near = new Promise<void>((ok) => new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); ok(); } }, { rootMargin: '1200px 0px' }).observe(stageEl));
-  // la pièce se dévoile quand elle est vraiment à l'écran
-  const seen = new Promise<void>((ok) => new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); ok(); } }, { threshold: 0.35 }).observe(stageEl));
-  (async () => {
-    await near;
-    const { Viewer } = await import('../../scripts/viewer');
-    const THREE = await import('three');
+  // le modèle ne se charge qu'au premier passage en mode 3D, panneau visible (le viewer mesure son conteneur)
+  async function loadModel() {
+    const [{ Viewer }, THREE] = await Promise.all([import('../../scripts/viewer'), import('three')]);
     const v = new Viewer(el);
-    v.onFrame = () => { v.viewShift = shift.v; };
+    v.camera.zoom = isBag ? 0.9 : 1.06; // cadre 4:5, plus étroit que l'écran : la bandoulière reste entière
     const obj = await v.showSingle(data.spec);
     const c = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
     const home = isBag
@@ -198,63 +182,40 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       : { theta: 30, phi: 10, r: 3.5, tx: 0, ty: 0.05, tz: 0, fov: 30 };
     Object.assign(v.rig, home);
     if (!reduce) v.drift = 4;
-    seen.then(() => { if (!reduce) v.reveal(obj, 1.2); giantText.ready.then(() => setTimeout(() => giantText.play(), reduce ? 0 : 250)); });
 
-    // coloris du sac : la teinte du cuir change, la lumière de fond suit
-    document.querySelectorAll<HTMLButtonElement>('.sw-btn').forEach((b, _, all) => b.addEventListener('click', () => {
-      all.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-      v.setBagTint(b.dataset.hex || null);
-      document.getElementById('var-name')!.textContent = b.dataset.name!;
-      stageEl.style.setProperty('--tint', getComputedStyle(b).getPropertyValue('--sw'));
-      // la matière suit le coloris, et la commande le reprend
-      const mat = document.querySelector<HTMLCanvasElement>('.f-mat-canvas');
-      leatherOf(mat)?.setColor(getComputedStyle(b).getPropertyValue('--sw').trim());
-      document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => { const url = new URL(a.href); url.searchParams.set('coloris', b.dataset.name!); a.href = url.pathname + url.search; });
-    }));
-
-    // le sac s'ouvre et se ferme (couvercle sur charnière)
-    const openBtn = document.getElementById('open-btn');
-    openBtn?.addEventListener('click', () => {
-      const open = openBtn.getAttribute('aria-pressed') !== 'true';
-      openBtn.setAttribute('aria-pressed', String(open));
-      openBtn.textContent = open ? 'Fermer le sac' : 'Ouvrir le sac';
-      if (open && underBtn?.getAttribute('aria-pressed') === 'true') setUnder(false);
-      v.setBagOpen(open);
-      if (open) v.to({ ...home, phi: 24, r: home.r * 1.08, ty: home.ty + 0.06 }); else v.to(home);
+    // une seule pose à la fois : sac ouvert, sac retourné, ou point d'intérêt
+    const poses = [...scene.querySelectorAll<HTMLButtonElement>('.pose-btn')];
+    const setPose = (pose: string | null) => poses.forEach((b) => {
+      const on = b.dataset.pose === pose;
+      if (on === (b.getAttribute('aria-pressed') === 'true')) return;
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = (on ? b.dataset.on : b.dataset.off)!;
+      if (b.dataset.pose === 'open') v.setBagOpen(on); else v.setBagBottom(on);
     });
-    // le dessous : le sac se soulève et bascule vers nous (fond plat, cinq pieds de maintien en laiton)
-    const underBtn = document.getElementById('under-btn');
-    const setUnder = (under: boolean) => {
-      underBtn!.setAttribute('aria-pressed', String(under));
-      underBtn!.textContent = under ? 'Reposer le sac' : 'Voir le dessous';
-      v.setBagBottom(under);
-      if (under) v.to({ ...home, phi: 4, ty: home.ty + 0.3 }); else v.to(home);
-    };
-    underBtn?.addEventListener('click', () => {
-      const under = underBtn.getAttribute('aria-pressed') !== 'true';
-      if (under && openBtn?.getAttribute('aria-pressed') === 'true') { openBtn.setAttribute('aria-pressed', 'false'); openBtn.textContent = 'Ouvrir le sac'; v.setBagOpen(false); }
-      setUnder(under);
-    });
-
-    // F3 : points d'intérêt, chapitres et boutons
-    v.addHotspots([{ obj, list: data.hotspots }], el);
-    const btns = [...document.querySelectorAll<HTMLButtonElement>('.hs-btn')];
-    const focus = (i: number) => {
+    const btns = [...scene.querySelectorAll<HTMLButtonElement>('.hs-btn')];
+    const text = document.getElementById('hs-text')!, invite = text.textContent!;
+    const mark = (i: number) => {
       v.setActive(i); v.drift = 0;
       btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      text.textContent = i < 0 ? invite : data.hotspots[i].text;
+      text.classList.toggle('muted', i < 0);
+    };
+    poses.forEach((b) => b.addEventListener('click', () => {
+      const pose = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.pose!;
+      mark(-1); setPose(pose);
+      if (pose === 'open') v.to({ ...home, phi: 24, r: home.r * 1.08, ty: home.ty + 0.06 });
+      else if (pose === 'under') v.to({ ...home, phi: 4, ty: home.ty + 0.3 });
+      else v.to(home);
+    }));
+
+    v.addHotspots([{ obj, list: data.hotspots }], el);
+    const focus = (i: number) => {
+      mark(i); setPose(null);
       if (i < 0) { v.to(home); if (!reduce) v.drift = 4; return; }
       v.to(v.rigFor(i, isBag ? 1.22 : 2.7));
     };
-    btns.forEach((b) => b.addEventListener('click', () => focus(Number(b.dataset.hs))));
+    btns.forEach((b, i) => b.addEventListener('click', () => focus(b.getAttribute('aria-pressed') === 'true' ? -1 : i)));
     el.addEventListener('hotspot-click', (e) => focus((e as CustomEvent).detail.index));
-    if (!mobile) document.querySelectorAll<HTMLElement>('.chap').forEach((ch, i, all) => {
-      ScrollTrigger.create({
-        trigger: ch, start: 'top 60%', end: 'bottom 60%',
-        onEnter: () => focus(i), onEnterBack: () => focus(i),
-        onLeaveBack: () => { if (i === 0) focus(-1); },
-        onLeave: () => { if (i === all.length - 1) focus(-1); },
-      });
-    });
 
     // faire tourner la pièce à la main (le rig reste la seule source de vérité)
     let drag: { x: number; y: number } | null = null;
@@ -268,7 +229,18 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     const end = () => (drag = null);
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     if (debug) (window as any).__fiche = { v, focus };
-  })();
+
+    // au premier affichage, la pièce se dévoile dans le coloris déjà choisi
+    let shown = false;
+    const setTint = () => v.setBagTint(tint, shown ? undefined : 0);
+    const show = () => {
+      if (shown || panels['3d'].hidden) return;
+      setTint(); shown = true; loading.hidden = true;
+      if (!reduce) v.reveal(obj, 1.2);
+    };
+    return { show, setTint };
+  }
+  fromHash();
 </script>
 
 <style>
@@ -283,46 +255,24 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .f-plan { display: grid; gap: 28px; }
   .autre-mask { display: block; overflow: hidden; width: min(420px, 70vw); margin-bottom: 12px; }
   .autre-mask :global(.autre-img) { margin-bottom: 0; }
-  .fiche { position: relative; }
-  .f-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #F7F4EF 0%, #DAD4CA 66%); }
-  .giant { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(6rem, 18vw, 18rem); line-height: 0.9; letter-spacing: -0.03em; color: #DFD9CF; z-index: 0; pointer-events: none; white-space: nowrap; }
-  :global(html:not(.js)) .giant { color: var(--bone); }
-  :global(html:not(.js)) .details, :global(html:not(.js)) .hint { display: none; }
-  .viewer { position: absolute; inset: 0; z-index: 1; cursor: grab; touch-action: pan-y; }
-  .viewer:active { cursor: grabbing; }
-  .viewer :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
-  .f-top { position: absolute; top: 108px; left: 0; right: 0; text-align: center; color: var(--bone-dim); margin: 0; z-index: 2; }
-  .f-num { position: absolute; bottom: 34px; left: 0; right: 0; text-align: center; color: var(--laiton); margin: 0; z-index: 2; }
-  .hint { position: absolute; bottom: 28px; left: var(--gutter); color: var(--bone-dim); margin: 0; z-index: 2; }
-  .details { position: absolute; right: var(--gutter); bottom: 20px; z-index: 2; }
-  .details ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; justify-content: flex-end; }
-  .hs-btn { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--bone); background: transparent; border: 1px solid var(--line); border-radius: 0; padding: 10px 12px; min-height: 44px; cursor: pointer; transition: border-color .4s var(--ease), color .4s var(--ease); }
-  .hs-btn:hover, .hs-btn:focus-visible, .hs-btn[aria-pressed="true"] { border-color: var(--laiton); color: var(--laiton); outline: none; }
-
-  .f-panel { position: relative; z-index: 3; width: calc(5 / 12 * 100%); margin-left: auto; padding: 120px var(--gutter) 96px; }
-  :global(.f-anim) .f-panel { box-shadow: -40px 0 80px rgba(0,0,0,.25); }
-  /* F1 · entrée */
-  .f-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(12px, 1.6vw, 28px); padding-top: 104px; align-items: start; }
-  .f-lead { grid-column: 1 / span 7; position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
-  .f-lead-img { position: absolute; inset: -6%; will-change: transform; }
-  .f-lead-img :global(picture) { display: block; height: 100%; }
-  .f-lead-img :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .f-info { grid-column: 9 / span 4; position: sticky; top: 104px; display: grid; gap: 20px; }
+  /* F1 · la fiche */
+  .f-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(12px, 1.6vw, 28px); padding-block: 92px clamp(72px, 12vh, 140px); }
+  .f-scene { grid-column: 1 / span 7; min-width: 0; }
+  .f-info { grid-column: 9 / span 4; display: grid; gap: 20px; align-content: start; padding-top: 16px; }
   .f-info > p { margin: 0; }
-  .f-name { font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 7.4vw, 124px); line-height: .9; letter-spacing: -0.03em; margin: 0 0 4px -0.04em; }
-  .to-3d { justify-self: start; }
-  .f-photos { padding-block: clamp(40px, 8vw, 130px) clamp(96px, 16vh, 200px); }
-  .fiche { scroll-margin-top: 0; }
+  .f-name { font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 6.6vw, 116px); line-height: .9; letter-spacing: -0.03em; margin: 0 0 4px -0.04em; }
   .accroche { font-size: clamp(22px, 1.9vw, 28px); line-height: 1.2; }
   .desc { max-width: 46ch; }
-  .buy { display: grid; gap: 18px; justify-items: start; padding-block: 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .price { font-size: 32px; }
-  .chap { min-height: 70vh; display: grid; align-content: center; gap: 12px; border-bottom: 1px solid var(--line); }
-  .chap-n { color: var(--cognac); margin: 0; }
-  .chap-t { font-size: 28px; font-weight: 400; margin: 0; }
-  .chap-x { margin: 0; max-width: 38ch; font-family: var(--serif); font-size: 22px; line-height: 1.35; }
-  .f-spec { margin-top: 64px; display: grid; gap: 40px; }
-  .spec { width: 100%; border-collapse: collapse; }
+  .buy { display: grid; gap: 18px; justify-items: start; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .price { font-size: 32px; line-height: 1.2; }
+  .variants { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .variants legend { padding: 0; margin-bottom: 10px; }
+  .var-row { display: flex; gap: 8px; margin-left: -5px; }
+  .sw { display: grid; place-items: center; width: 40px; height: 40px; cursor: pointer; }
+  .sw input { appearance: none; width: 30px; height: 30px; margin: 0; padding: 3px; border: 1px solid transparent; border-radius: 50%; background: var(--sw) content-box; cursor: pointer; transition: border-color .4s var(--ease); }
+  .sw input:checked { border-color: var(--bone); }
+  .sw input:focus-visible { outline: 1px solid var(--cognac); outline-offset: 3px; }
+  .spec { width: 100%; margin-top: 12px; border-collapse: collapse; border-top: 1px solid var(--line); }
   .spec th, .spec td { text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 300; }
   .spec th { width: 38%; color: var(--bone-dim); font-weight: 400; }
   .acc details { border-bottom: 1px solid var(--line); padding: 18px 0; }
@@ -335,39 +285,15 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .autre-link { display: grid; gap: 14px; justify-items: start; }
   :global(.autre-img) { width: min(420px, 70vw); height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 12px; transition: transform 1.2s var(--ease); }
   .autre-link:hover :global(.autre-img) { transform: scale(1.02); }
-  .variants { position: absolute; z-index: 4; left: var(--gutter); top: 50%; transform: translateY(-50%); display: grid; gap: 14px; }
-  .var-row { display: grid; gap: 12px; }
-  .open-btn { justify-self: start; margin-top: 6px; padding: 12px 16px; background: none; border: 1px solid color-mix(in srgb, var(--bone) 35%, transparent); color: var(--bone); cursor: pointer; letter-spacing: .08em; transition: background .3s, color .3s; }
-  .open-btn[aria-pressed='true'], .open-btn:hover { background: var(--bone); color: var(--ink); }
-  .open-btn.link-line::after { display: none; }
-  .sw-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid transparent; background: none; padding: 3px; cursor: pointer; transition: border-color .4s var(--ease); }
-  .sw-btn .sw-dot { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--sw); }
-  .sw-btn[aria-checked='true'] { border-color: var(--bone); }
-  .sw-btn:focus-visible { outline: 1px solid var(--cognac); outline-offset: 3px; }
-  .f-stage::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 50% 45% at 50% 55%, var(--tint, transparent), transparent 70%); opacity: .14; transition: background .8s var(--ease); }
   .autre-name { font-family: var(--serif); font-size: clamp(56px, 8vw, 128px); line-height: 0.95; letter-spacing: -0.02em; }
   .autre-link:hover .autre-name { font-style: italic; color: var(--cognac); }
   .autre-line { font-size: 18px; }
 
   .cta-bar { display: none; }
   @media (max-width: 900px) {
-    .variants { top: 60px; right: var(--gutter); transform: none; grid-template-columns: auto auto; justify-content: start; gap: 12px; }
-    .var-label, .var-row { grid-column: 1 / -1; margin: 0; }
-    .open-btn { margin-top: 0; padding: 10px 12px; }
-    .var-row { grid-auto-flow: column; justify-content: start; }
-    .f-stage { position: relative; height: 75svh; min-height: 480px; }
-    .giant { font-size: clamp(5rem, 26vw, 9rem); }
-    .f-top { top: 24px; }
-    .f-num { display: none; }
-    .hint { display: none; }
-    .details { left: var(--gutter); right: var(--gutter); bottom: 16px; }
-    .details ul { justify-content: center; }
-    .f-panel { width: 100%; padding-top: 56px; }
     .f-head { padding-top: 84px; row-gap: 28px; }
-    .f-lead, .f-info { grid-column: 1 / -1; }
-    .f-info { position: static; }
-    .f-photos { padding-top: 40px; }
-    .chap { min-height: 0; padding-block: 32px; }
+    .f-scene, .f-info { grid-column: 1 / -1; }
+    .f-info { padding-top: 0; }
     .cta-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); background: var(--ivoire); color: var(--encre); border-top: 1px solid var(--filet); transform: translateY(100%); transition: transform .6s var(--ease); }
     .cta-bar.on { transform: none; }
     .cta-bar .serif { font-size: 24px; }

@@ -28,7 +28,7 @@ const mention = preorder
     : 'Paiement sécurisé par Stripe. Vous serez redirigé vers sa page de paiement.';
 const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`;
 ---
-<Base title={title} description={`${item.kindLabel} ${item.name}, édition numérotée de ${item.edition}. ${item.leadTime}.`} footerCta={false}>
+<Base title={title} description={`${item.kindLabel} ${item.name}, édition numérotée de ${item.edition}. ${item.leadTime}.`}>
   <section class="warm order wrap">
     <div class="order-grid">
       <figure class="visual co-in" style="--i:0" data-glass>

@@ -1,51 +1,90 @@
 ---
 import { u, contactHref } from '../lib/url';
+import { COLLECTION } from '../data/site';
+// Une seule liste : en ligne dans la barre au-dessus de 900 px, en panneau plein écran en dessous.
 const links = [
-  { href: u('/pieces/aplomb'), label: 'Aplomb, la chaise' },
-  { href: u('/pieces/fermoir'), label: 'Fermoir, le sac' },
-  { href: u('/artisans'), label: 'Les artisans' },
-  { href: contactHref('rendez-vous'), label: 'Prendre rendez-vous' },
+  { path: '/pieces/aplomb', label: 'Aplomb' },
+  { path: '/pieces/fermoir', label: 'Fermoir' },
+  { path: '/artisans', label: 'Les artisans' },
+  { path: '/contact', label: 'Contact' },
 ];
+const here = Astro.url.pathname.replace(/\/$/, '');
 ---
 <header class="hdr wrap">
-  <a href={u("/")} class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
+  <a href={u('/')} class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
     <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
   </a>
-  <div class="right"><a class="caps" href={contactHref('rendez-vous')}>Rendez-vous</a><button class="menu-btn caps" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span></button></div>
+  <a class="rdv-court" href={contactHref('rendez-vous')}>Rendez-vous</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" class="menu" aria-label="Menu principal">
+    <ul>
+      {links.map((l, i) => (
+        <li style={`--i:${i}`}><a href={u(l.path)} aria-current={here === u(l.path) ? 'page' : undefined}>{l.label}</a></li>
+      ))}
+      <li style={`--i:${links.length}`}><a class="rdv" href={contactHref('rendez-vous')}>Prendre rendez-vous</a></li>
+    </ul>
+    <p class="eyebrow">{COLLECTION} · acier poli et cuir pleine fleur</p>
+  </nav>
 </header>
-<nav id="menu" class="menu" aria-hidden="true">
-  <ul>
-    {links.map((l, i) => <li style={`--i:${i}`}><a href={l.href} class="serif">{l.label}</a></li>)}
-  </ul>
-  <p class="eyebrow">Collection 01 · acier poli et cuir pleine fleur</p>
-</nav>
 <style>
-  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; height: 84px; mix-blend-mode: difference; color: var(--ivoire); }
-  .hdr { transition: transform .8s var(--ease); }
-  .mark { font-size: 17px; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: baseline; }
+  /* Transparent en haut de page et sur l'ouverture de l'accueil, puis fond clair uni : lisible sur photo et sur cuir. */
+  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 24px; height: 84px; color: var(--bone); border-bottom: 1px solid transparent; transition: height .5s var(--ease), background-color .4s, border-color .4s; }
+  .hdr.is-solid { height: 68px; background-color: var(--ink); border-color: var(--line); }
+  .mark { position: relative; z-index: 1; margin-right: auto; padding-block: 10px; font-size: 18px; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
   .x { font-size: 11px; opacity: .6; }
-  .right { display: flex; gap: 32px; align-items: center; }
-  .caps { font-family: var(--sans); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 400; }
-  .menu-btn { background: none; border: 0; color: inherit; cursor: pointer; padding: 8px 0; }
-  .menu { position: fixed; inset: 0; z-index: 40; background: linear-gradient(160deg, #F6F3EE, #E0DBD2); color: #141414; display: flex; flex-direction: column; justify-content: center; padding: var(--gutter); clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease); }
-  :global(body.menu-open) .menu { clip-path: inset(0 0 0 0); }
-  .menu ul { list-style: none; margin: 0 0 48px; padding: 0; }
-  .menu li { overflow: hidden; }
-  .menu a { display: inline-block; font-size: clamp(40px, 7vw, 96px); line-height: 1.1; transform: translateY(110%); transition: transform 1s var(--ease) calc(var(--i) * 70ms + 200ms), color .4s; }
-  .menu a:hover { color: var(--cognac); font-style: italic; }
-  :global(body.menu-open) .menu a { transform: none; }
-  @media (max-width: 640px) { .mark { font-size: 13px; gap: 6px; } .right { gap: 18px; } .caps { font-size: 11px; } }
-  @media (max-width: 380px) { .right > a.caps { display: none; } }
+  .hdr a:focus-visible, .menu-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .menu-btn { display: none; }
+  .rdv-court { display: none; }
+
+  @media (min-width: 901px) {
+    .menu ul { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 40px); list-style: none; margin: 0; padding: 0; font-size: 15px; font-weight: 400; white-space: nowrap; }
+    .menu a { display: flex; align-items: center; min-height: 44px; text-decoration: underline transparent 1px; text-underline-offset: 7px; transition: text-decoration-color .3s, background-color .4s, color .4s; }
+    .menu a:hover, .menu a[aria-current] { text-decoration-color: currentColor; }
+    .menu .rdv { min-height: 42px; padding-inline: 18px; border: 1px solid currentColor; text-decoration: none; }
+    .menu .rdv:hover { background: var(--bone); color: var(--ivoire); }
+    .menu .eyebrow { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .rdv-court, .menu-btn { position: relative; z-index: 1; display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 400; }
+    .menu-btn { background: none; border: 0; padding: 0; color: inherit; font-family: inherit; line-height: inherit; letter-spacing: inherit; cursor: pointer; }
+    /* visibility : les liens du panneau fermé ne reçoivent pas le focus */
+    .menu { position: fixed; inset: 0; overflow-y: auto; background: linear-gradient(160deg, var(--ivoire), var(--ink-2)); display: flex; flex-direction: column; padding: 100px var(--gutter) 40px; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path 1s var(--ease), visibility 0s 1s; }
+    :global(body.menu-open) { overflow: hidden; }
+    :global(body.menu-open) .menu { clip-path: inset(0); visibility: visible; transition-delay: 0s; }
+    :global(body.menu-open) .rdv-court { visibility: hidden; }
+    .menu ul { list-style: none; margin: auto 0 48px; padding: 0; }
+    .menu li { overflow: hidden; }
+    .menu a { display: inline-block; padding-block: 4px; font-family: var(--serif); font-size: clamp(40px, 7vw, 64px); line-height: 1.1; transform: translateY(110%); transition: transform 1s var(--ease) calc(var(--i) * 70ms + 200ms), color .4s; }
+    .menu a:hover, .menu a[aria-current] { color: var(--cognac); font-style: italic; }
+    .menu a:focus-visible { outline-offset: -2px; }
+    :global(body.menu-open) .menu a { transform: none; }
+    .menu .eyebrow { margin: 0 0 auto; }
+  }
+  @media (max-width: 640px) { .hdr { gap: 18px; } .mark { font-size: 14px; gap: 6px; } }
+  @media (max-width: 380px) { .rdv-court { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hdr, .menu, .menu a { transition: none !important; } }
 </style>
 <script>
-  const btn = document.querySelector('.menu-btn')!;
-  const lbl = btn.querySelector('.lbl')!;
-  const menu = document.getElementById('menu')!;
-  // le header reste toujours visible (demande de Clément, 2026-12-18)
+  import { BP_MOBILE } from '../scripts/env';
+  const hdr = document.querySelector<HTMLElement>('.hdr')!;
+  const btn = hdr.querySelector<HTMLButtonElement>('.menu-btn')!;
+  const isOpen = () => document.body.classList.contains('menu-open');
+
   btn.addEventListener('click', () => {
     const open = document.body.classList.toggle('menu-open');
     btn.setAttribute('aria-expanded', String(open));
-    menu.setAttribute('aria-hidden', String(!open));
-    lbl.textContent = open ? 'Fermer' : 'Menu';
+    btn.textContent = open ? 'Fermer' : 'Menu';
+    // panneau ouvert : le reste de la page sort du parcours clavier
+    document.querySelectorAll<HTMLElement>('main, footer').forEach((el) => { el.inert = open; });
   });
+  // fermer passe toujours par le bouton : reveal.ts écoute son clic pour relancer Lenis
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { btn.click(); btn.focus(); } });
+  matchMedia(`(max-width: ${BP_MOBILE}px)`).addEventListener('change', (e) => { if (!e.matches && isOpen()) btn.click(); });
+
+  // Fond clair dès qu'on quitte le haut de page ; sur l'accueil, seulement après l'ouverture épinglée (chaise plein écran)
+  const hook = document.getElementById('hook');
+  const solid = () => hdr.classList.toggle('is-solid', hook ? hook.getBoundingClientRect().bottom < 84 : scrollY > 24);
+  addEventListener('scroll', solid, { passive: true });
+  solid();
 </script>
