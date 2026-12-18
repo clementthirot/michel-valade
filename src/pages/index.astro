@@ -6,10 +6,14 @@
 // 3. texture du cuir (éclairée au pointeur) ;
 // 4. les artisans, deux images en arche ;
 // 5. pied de page.
+// Récit (2026-12-18, demande de Clément) : manifeste lu au scroll, récit épinglé Michel / Harmonie / la pièce
+// (Recit.astro + scripts/recit.ts), les gestes en chiffres (Gestes.astro), le service après l'atelier.
 // Les textes apparaissent en flou + translation (fx.ts : data-chars, data-blur).
 import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
+import Recit from '../components/Recit.astro';
+import Gestes from '../components/Gestes.astro';
 import { SITE_NAME, COLLECTION } from '../data/site';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
@@ -44,6 +48,12 @@ const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } 
     </div>
   </section>
 
+  <!-- 1 bis · Manifeste, lu au scroll -->
+  <section class="manif section wrap" id="manifeste">
+    <p class="eyebrow" data-blur>Deux artisans, deux matières</p>
+    <p class="manif-t" data-words>Michel dessine et travaille l’acier. Harmonie choisit et façonne le cuir. L’un apporte la ligne, l’autre la chaleur. Ensemble, ils font des pièces qu’aucun des deux n’aurait faites seul.</p>
+  </section>
+
   <!-- 2 · La collection : deux cartes -->
   <section class="pieces section wrap" id="pieces">
     <header class="sec-head">
@@ -65,12 +75,15 @@ const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } 
     </div>
   </section>
 
+  <!-- 2 bis · Le récit : le trait, la peau, la pièce -->
+  <Recit />
+
   <!-- 3 · Texture du cuir -->
   <section class="matiere wrap" id="matiere" data-leather-host>
     <div class="mat-txt">
       <p class="eyebrow" data-blur>Matière · veau pleine fleur</p>
       <h2 class="h2" data-chars>Le cuir, au toucher.</h2>
-      <p class="lead" data-blur>Harmonie choisit chaque peau à la main. Le grain reste visible, la tranche est teinte puis lissée en sept passes.</p>
+      <p class="lead" data-blur>Un veau pleine fleur, tanné sans masquer son grain. Passez la main : la lumière révèle le relief.</p>
       <p class="muted" data-blur>Avec les années, le cuir prend la patine de celui qui s’en sert.</p>
       <div class="mat-sw" role="radiogroup" aria-label="Teinte du cuir" data-blur="el">
         {[['Cognac', '#6b3a22'], ...fermoir.variants!.map((v) => [v.name, v.swatch])].map(([n, h], i) => (
@@ -84,6 +97,9 @@ const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } 
     </div>
   </section>
 
+  <!-- 3 bis · Les gestes en chiffres -->
+  <Gestes />
+
   <!-- 4 · Les artisans -->
   <section class="artisans section wrap" id="artisans">
     <div class="art-txt">
@@ -91,14 +107,19 @@ const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } 
       <h2 class="h2" data-chars>Deux ateliers, une collection.</h2>
       <p class="muted" data-blur>Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
       <a class="link-line" href={u('/artisans')} data-blur="el">Rencontrer les artisans</a>
+      <ul class="sv" aria-label="Après l’atelier">
+        {[['Livraison', 'France et Europe'], ['Réparation', 'À l’atelier, par les mains qui ont fait la pièce'], ['Certificat', 'Numéroté, signé'], ['Réponse', 'Sous 48 h']].map(([a, b], i) => (
+          <li data-blur="el" data-blur-delay={String(i * 0.06)}><span class="serif">{a}</span><span class="muted">{b}</span></li>
+        ))}
+      </ul>
     </div>
     <div class="arches">
       <figure data-blur="el">
-        <div class="arch"><Photo name="chaise-detail-acier" sizes="(max-width: 900px) 50vw, 25vw" /></div>
+        <div class="arch"><Photo name="artisan-michel" sizes="(max-width: 900px) 50vw, 25vw" /></div>
         <figcaption><span class="serif">Michel</span><span class="mono muted">Metal Nature · acier</span></figcaption>
       </figure>
       <figure data-blur="el" data-blur-delay="0.12">
-        <div class="arch"><Photo name="sac-detail-grain" sizes="(max-width: 900px) 50vw, 25vw" /></div>
+        <div class="arch"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 50vw, 25vw" /></div>
         <figcaption><span class="serif">Harmonie</span><span class="mono muted">Brunette Paris · cuir</span></figcaption>
       </figure>
     </div>
@@ -110,6 +131,7 @@ const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } 
   import { gsap, ScrollTrigger, SplitText } from '../scripts/gsap';
   import { reduce, mobile, debug, fontsReady } from '../scripts/env';
   import { leatherOf } from '../scripts/fx';
+  import { initRecit } from '../scripts/recit';
 
   const data = (window as any).__HOME__;
   const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
@@ -143,6 +165,8 @@ const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } 
   let target = 0, cur = 0;
   if (!reduce) ScrollTrigger.create({ trigger: hook, pin: true, start: 'top top', end: mobile ? '+=160%' : '+=220%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
   else hook.classList.add('is-static');
+  // le récit épinglé, créé juste après le pin du hook (ordre de haut en bas)
+  initRecit($('#recit'));
 
   /* ---------- ouverture de page : le cadre se déplie, le titre sort du flou lettre à lettre ---------- */
   let introDone = reduce || scrollY > 10;
@@ -239,6 +263,11 @@ const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } 
   .is-static .hook-end { display: none; }
   :global(html.js) .hook:not(.is-static) .hook-kicker, :global(html.js) .hook:not(.is-static) .hook-cue { opacity: 0; }
 
+  /* 1 bis · manifeste */
+  .manif { display: grid; gap: 28px; }
+  .manif p { margin: 0; }
+  .manif-t { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.4vw, 68px); line-height: 1.12; letter-spacing: -0.01em; max-width: 22ch; }
+
   /* 2 · cartes */
   .sec-head { display: grid; gap: 18px; margin-bottom: clamp(40px, 7vh, 80px); }
   .sec-head p { margin: 0; }
@@ -278,6 +307,10 @@ const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } 
   .arch :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .arches figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .arches figcaption .serif { font-size: 26px; }
+  .sv { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; width: 100%; }
+  .sv li { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .sv .serif { font-size: 22px; }
+  .sv .muted { font-size: 14px; }
 
   @media (max-width: 900px) {
     .hook-title { font-size: clamp(3rem, 15vw, 5.4rem); }
