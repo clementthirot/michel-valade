@@ -1,7 +1,7 @@
 # Construit la scène « pièce de vie brutaliste » pour le shoot de la chaise Aplomb.
 # A exécuter dans Blender 5.2 (via le MCP ou Texte > Exécuter). Unités : mètres, Z vers le haut.
 import bpy, bmesh, math, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 ROOT = r"C:\Users\Clément\Documents\GitHub\michel-valade"
 ASSETS = os.path.join(ROOT, "shoot-blender", "assets")
@@ -527,6 +527,8 @@ import importlib, sys
 sys.path.insert(0, os.path.join(ROOT, "shoot-blender", "scripts"))
 import bandouliere
 importlib.reload(bandouliere)
+import acier
+importlib.reload(acier)
 _att = {k: next(o for o in bag_objs if o.name.startswith(k)).matrix_world.translation.copy() for k in ("attache_g", "attache_d")}
 _mats = {m.name.split(".")[0]: m for o in bag_objs if o.type == "MESH" for m in o.data.materials}
 strap_p, strap_t, strap_move = bandouliere.simulate(
@@ -557,39 +559,32 @@ for o in chair_objs:
         o.rotation_euler = (0, 0, math.pi)
         for p in o.data.polygons:
             p.use_smooth = True
-        # un seul matériau Tripo : on sépare l'acier du cuir grâce au canal métal (ORM bleu)
+        # le cuir garde la texture Tripo ; l'acier est reconstruit dans acier.py
         m = o.data.materials[0]
-        m.name = "Aplomb_cuir_acier"
+        m.name = "Aplomb_cuir"
         nt = m.node_tree; n = nt.nodes; l = nt.links
         b_ = n["Principled BSDF"]
         sep = [x for x in n if x.type == "SEPARATE_COLOR"][0]
-        col = [x for x in n if x.type == "TEX_IMAGE" and x.image.colorspace_settings.name == "sRGB"][0]
-        mask = n.new("ShaderNodeMapRange")
-        mask.inputs["From Min"].default_value = 0.3
-        mask.inputs["From Max"].default_value = 0.6
-        l.new(sep.outputs["Blue"], mask.inputs["Value"])
-        mc = n.new("ShaderNodeMix"); mc.data_type = "RGBA"
-        mc.inputs[7].default_value = (0.82, 0.82, 0.83, 1)          # acier brut poli
-        l.new(mask.outputs["Result"], mc.inputs["Factor"])
-        l.new(col.outputs["Color"], mc.inputs[6])
-        l.new(mc.outputs[2], b_.inputs["Base Color"])
         rl = n.new("ShaderNodeMapRange")                              # cuir moins verni
         rl.inputs["To Min"].default_value = 0.42
         rl.inputs["To Max"].default_value = 0.75
         l.new(sep.outputs["Green"], rl.inputs["Value"])
-        mr = n.new("ShaderNodeMix"); mr.data_type = "FLOAT"
-        mr.inputs[3].default_value = 0.24                             # acier légèrement brossé
-        l.new(mask.outputs["Result"], mr.inputs["Factor"])
-        l.new(rl.outputs["Result"], mr.inputs[2])
-        l.new(mr.outputs[0], b_.inputs["Roughness"])
-        l.new(mask.outputs["Result"], b_.inputs["Metallic"])
+        l.new(rl.outputs["Result"], b_.inputs["Roughness"])
+        for lk in list(b_.inputs["Metallic"].links):
+            l.remove(lk)
+        b_.inputs["Metallic"].default_value = 0.0
+        for x in n:                                                   # gouttes de pluie des photos, cuites dans le relief
+            if x.type == "NORMAL_MAP":
+                x.inputs["Strength"].default_value = 0.45
+        tripo_verts = acier.strip_tripo_tubes(o, Matrix.Translation((0, 0, 0.5)) @ Matrix.Rotation(math.pi, 4, "Z"))
+acier.build(C_CHAIR, chair)
 CHAIR_POS, CHAIR_ROT = Vector((-0.55, 0.95, 0.014)), -28.0   # posée sur le tapis, dans le rayon de soleil
 chair.location = CHAIR_POS
 chair.rotation_euler = (0, 0, math.radians(CHAIR_ROT))
 
 
 def on_chair(x, y, z):
-    """Point exprimé dans le repère de la chaise (avant = -Y) -> coordonnées monde."""
+    """Point dans le repère de la chaise (avant = -Y, en mètres réels) -> coordonnées monde."""
     a = math.radians(CHAIR_ROT)
     return Vector((CHAIR_POS.x + x * math.cos(a) - y * math.sin(a),
                    CHAIR_POS.y + x * math.sin(a) + y * math.cos(a), z))
@@ -655,15 +650,22 @@ def camera(name, loc, target, lens, fstop=None, focus=None):
     o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
     return o
 
-camera("Cam_1_ensemble", (0.35, -2.7, 0.95), (0.16, 1.2, 0.86), 35, 8)
-camera("Cam_2_trois_quarts", on_chair(1.35, -1.75, 0.78), on_chair(0, 0, 0.5), 60, 4)
-camera("Cam_3_profil", on_chair(2.4, -0.2, 0.62), on_chair(0, 0.02, 0.52), 60, 5.6)
-camera("Cam_4_detail", on_chair(0.55, -0.62, 0.66), on_chair(0.2, -0.21, 0.46), 100, 2.8)
-# le sac : même axe que la vue 3/4, mise au point sur le sac (la chaise passe en flou au premier plan)
-camera("Cam_5_sac", (0.9, -0.6, 1.05), BAG_POS + Vector((0, 0, 0.07)), 85, 2.8)
-# passage chaise -> sac : la chaise en amorce floue, mise au point sur le sac
-camera("Cam_6_chaise_vers_sac", (-1.25, -0.35, 0.92), BAG_POS + Vector((0, 0, 0.14)), 70, 2.0)
-scene.camera = bpy.data.objects["Cam_1_ensemble"]
+# toutes les vues sont au format 4:5 (1600 x 2000)
+camera("Cam_01_ensemble", (0.30, -2.6, 0.90), (-0.08, 1.2, 0.66), 50, 8)
+camera("Cam_02_trois_quarts", on_chair(1.25, -1.62, 0.72), on_chair(0.02, 0, 0.43), 62, 4)
+camera("Cam_03_profil", on_chair(2.2, -0.2, 0.56), on_chair(0, 0.0, 0.43), 62, 5.6)
+camera("Cam_04_face_basse", on_chair(-0.25, -1.75, 0.34), on_chair(0, 0, 0.44), 60, 4)
+camera("Cam_05_assise_tressee", on_chair(0.42, -0.62, 0.98), on_chair(0.0, -0.02, 0.38), 60, 4)
+camera("Cam_06_angle_acier", on_chair(0.56, -0.60, 0.60), on_chair(0.17, -0.17, 0.36), 85, 4)
+camera("Cam_07_passants", on_chair(0.62, 0.02, 0.60), on_chair(0.19, 0.0, 0.385), 90, 4)
+camera("Cam_08_dossier", on_chair(0.50, -0.72, 0.90), on_chair(0.02, 0.18, 0.70), 70, 4)
+camera("Cam_09_montant", on_chair(0.62, -0.28, 0.86), on_chair(0.17, 0.18, 0.74), 85, 4)
+camera("Cam_10_pieds_tapis", on_chair(0.75, -0.85, 0.26), on_chair(0.10, -0.08, 0.13), 70, 4)
+camera("Cam_11_dos", on_chair(1.02, 0.95, 0.80), on_chair(0.0, 0.05, 0.50), 48, 4)
+# le sac, puis le passage de la chaise au sac (la chaise en amorce floue)
+camera("Cam_12_sac", (0.9, -0.6, 1.05), BAG_POS + Vector((0, 0, 0.05)), 85, 2.8)
+camera("Cam_13_chaise_vers_sac", (-1.30, -0.35, 0.90), BAG_POS + Vector((-0.04, 0, 0.10)), 75, 2.0)
+scene.camera = bpy.data.objects["Cam_01_ensemble"]
 
 # ---------------------------------------------------------------- rendu
 scene.render.engine = "CYCLES"
@@ -680,11 +682,11 @@ scene.cycles.transmission_bounces = 12
 scene.cycles.caustics_reflective = False
 scene.cycles.caustics_refractive = False
 scene.render.resolution_x = 1600
-scene.render.resolution_y = 1600
+scene.render.resolution_y = 2000
 scene.render.resolution_percentage = 100
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 scene.view_settings.exposure = 0.8
 scene.render.image_settings.file_format = "PNG"
 
-result = {"strap_move_mm": strap_move * 1000, "strap_low_z": min(v.z for v in strap_p), "objects": len(bpy.data.objects), "chair": [o.name for o in chair_objs]}
+result = {"tripo_verts": tripo_verts, "strap_move_mm": strap_move * 1000, "strap_low_z": min(v.z for v in strap_p), "objects": len(bpy.data.objects), "chair": [o.name for o in chair_objs]}

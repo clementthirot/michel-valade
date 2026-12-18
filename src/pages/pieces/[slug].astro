@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Blueprint from '../../components/Blueprint.astro';
 import Band from '../../components/Band.astro';
 import Photo from '../../components/Photo.astro';
+import Galerie from '../../components/Galerie.astro';
 import { SITE_NAME } from '../../data/site';
 import { pieces, pad, priceLabel, statusLabel, spec, type Piece } from '../../data/pieces';
 export function getStaticPaths() { return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } })); }
@@ -118,17 +119,11 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     </section>
   )}
 
-  <!-- F4c · Photos : la pièce réelle, détourée sur fond béton -->
+  <!-- F4c · Photos 4:5 (scène 3D et photos détourées), parallax léger au scroll -->
   <section class="section wrap f-photos" aria-labelledby="photos-titre">
     <p class="eyebrow reveal">Photos</p>
     <h2 class="h2 reveal" id="photos-titre">{piece.kind === 'sac' ? 'Fermé, ouvert, de près' : 'Sous tous les angles'}</h2>
-    <ul class="gal">
-      {piece.gallery.map((name, i) => (
-        <li class={`gal-item reveal ${i === 0 ? 'is-lead' : ''}`}>
-          <Photo name={name} sizes={i === 0 ? '(max-width: 900px) 100vw, 64vw' : '(max-width: 900px) 50vw, 32vw'} />
-        </li>
-      ))}
-    </ul>
+    <Galerie names={piece.gallery} />
   </section>
 
   <!-- F5 · L'autre pièce -->
@@ -351,12 +346,4 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   }
   /* F4c · galerie photo */
   .f-photos .h2 { margin-bottom: 40px; }
-  .gal { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .gal-item { aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
-  .gal-item.is-lead { grid-column: span 2; grid-row: span 2; }
-  .gal-item :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--ease); }
-  .gal-item:hover :global(img) { transform: scale(1.02); }
-  @media (max-width: 900px) {
-    .gal { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  }
 </style>

@@ -2,3 +2,4 @@ assets/
 *.blend
 *.blend1
 __pycache__/
+renders/*.png

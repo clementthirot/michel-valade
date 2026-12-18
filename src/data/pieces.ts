@@ -43,7 +43,7 @@ export const pieces: Piece[] = [
   {
     slug: 'aplomb',
     photo: 'chaise-face',
-    gallery: ['chaise-face', 'chaise-detail-tressage', 'chaise-trois-quarts', 'chaise-dossier', 'chaise-detail-acier', 'chaise-dos-trois-quarts', 'chaise-trois-quarts-droite', 'chaise-dos'],
+    gallery: ['scene-chaise-trois-quarts', 'scene-chaise-angle', 'scene-chaise-montant', 'scene-chaise-assise', 'scene-ensemble', 'scene-chaise-passants', 'scene-chaise-pieds', 'scene-chaise-face', 'scene-chaise-dos', 'scene-chaise-dossier', 'scene-chaise-profil', 'scene-chaise-sac'],
     model: u('/models/chair.glb'), // modèle Tripo de Clément, acier et cuir séparés (tripo-separer-metal.py), Draco + WebP 2K, 520 Ko
     name: 'Aplomb',
     kind: 'chaise',
@@ -76,7 +76,7 @@ export const pieces: Piece[] = [
   {
     slug: 'fermoir',
     photo: 'sac-anse-nouee',
-    gallery: ['sac-anse-nouee', 'sac-ouvert', 'sac-face', 'sac-detail-grain', 'sac-ouvert-cote', 'sac-profil', 'sac-detail-doublure', 'sac-fond', 'sac-porte-face'],
+    gallery: ['scene-sac', 'sac-ouvert', 'sac-detail-grain', 'scene-chaise-sac', 'sac-anse-nouee', 'sac-profil', 'sac-detail-doublure', 'sac-ouvert-cote', 'sac-face', 'sac-fond', 'sac-trois-quarts', 'sac-porte-face'],
     model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 370 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
     height: 22.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/strap.ts)
     name: 'Fermoir',

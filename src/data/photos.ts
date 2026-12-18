@@ -29,6 +29,20 @@ export const photos = {
   'sac-detail-grain': 'Détail du veau pleine fleur de Fermoir, grain lavande',
   'sac-detail-grain-ombre': 'Détail du grain du cuir de Fermoir, en lumière rasante',
   'sac-detail-doublure': 'Détail de la doublure de Fermoir, motif d’éventails bordeaux et or',
+  // Scène 3D (Blender, shoot-blender/) : images de synthèse exportées par tools/photos/scene.mjs
+  'scene-ensemble': 'Aplomb dans un salon aux murs de chaux, Fermoir posé sur l’enfilade derrière elle',
+  'scene-chaise-trois-quarts': 'Aplomb vue de trois quarts, la lumière d’un volet à barres sur le cuir et le tapis',
+  'scene-chaise-profil': 'Aplomb de profil : la ligne d’acier, du pied avant au dossier',
+  'scene-chaise-face': 'Aplomb vue de face, à hauteur d’assise',
+  'scene-chaise-assise': 'L’assise d’Aplomb vue d’en haut, sangles de cuir croisées',
+  'scene-chaise-angle': 'Détail d’Aplomb : l’acier plié sous le bord de l’assise en cuir',
+  'scene-chaise-passants': 'Détail d’Aplomb : deux passants de cuir autour du longeron en acier',
+  'scene-chaise-dossier': 'Le dossier d’Aplomb, sangles larges repliées sur l’acier',
+  'scene-chaise-montant': 'Détail d’Aplomb : le montant d’acier et le passant du dossier',
+  'scene-chaise-pieds': 'Le pied d’Aplomb et son embout noir sur un tapis de laine',
+  'scene-chaise-dos': 'Aplomb vue de trois quarts arrière, face à la fenêtre',
+  'scene-sac': 'Fermoir lavande sur une enfilade en chêne, la bandoulière tombant devant',
+  'scene-chaise-sac': 'Fermoir sur l’enfilade, le dossier d’Aplomb au premier plan',
 } as const;
 
 export type PhotoName = keyof typeof photos;
