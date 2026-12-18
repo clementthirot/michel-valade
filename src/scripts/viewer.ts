@@ -251,8 +251,8 @@ export class Viewer {
     const g = buildChair(p); g.traverse((o: any) => { if (o.isMesh) o.material.clippingPlanes = [this.clip]; }); return g;
   }
   /**
-   * Sac : GLB modélisé d'après les photos (assets/models-source/bag-blender.py). Matières nommées :
-   * `cuir` (grain photo + teinte), `tranche`, `doublure`, `metal`, `laiton` (pieds). Le couvercle est le nœud `couvercle`, pivot sur la charnière.
+   * Sac : GLB modélisé d'après les photos (shoot-blender/scripts/sac_web.py). Matières nommées :
+   * `cuir` (grain photo + teinte), `fil`, `tranche`, `doublure`, `metal` (rivets, pieds). Le couvercle est le nœud `couvercle`, pivot sur la charnière.
    * Repli : sac procédural.
    */
   async loadBag(p: PieceSpec, timeout = 20000): Promise<THREE.Object3D> {
@@ -261,7 +261,7 @@ export class Viewer {
         const leather: THREE.MeshStandardMaterial[] = [];
         const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => {
           const m = o.material as THREE.MeshStandardMaterial;
-          m.envMapIntensity = m.name === 'metal' || m.name === 'laiton' ? 1.6 : 0.8;
+          m.envMapIntensity = m.name === 'metal' ? 1.6 : 0.8;
           if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(1.0); }
         });
         this.bagLeather = leather.map((m) => ({ m, base: m.color.clone() }));
@@ -280,12 +280,12 @@ export class Viewer {
   attachStrap(bag: THREE.Object3D, boxes: { min: THREE.Vector3; max: THREE.Vector3 }[] = []) {
     const ag = bag.getObjectByName('attache_g'), ad = bag.getObjectByName('attache_d');
     if (!ag || !ad || !this.bagLeather.length) return;
-    let metal: THREE.Material | undefined;
+    let metal: THREE.Material | undefined; const thread = new THREE.Color(0.022, 0.022, 0.055);
     bag.traverse((o: any) => { if (o.isMesh && o.material.name === 'metal') metal = o.material; });
-    if (this.strap) { this.scene.remove(this.strap.mesh, this.strap.buckle); }
-    const st = new Strap(ag.parent!, ag, ad, this.bagLeather[0].m, metal ?? this.bagLeather[0].m);
+    if (this.strap) { this.scene.remove(this.strap.mesh, this.strap.stitches, this.strap.keeper, this.strap.rivet); }
+    const st = new Strap(ag.parent!, ag, ad, this.bagLeather[0].m, metal ?? this.bagLeather[0].m, thread);
     st.floorY = FLOOR; st.boxes = boxes; st.reset();
-    this.scene.add(st.mesh, st.buckle); this.strap = st;
+    this.scene.add(st.mesh, st.stitches, st.keeper, st.rivet); this.strap = st;
     // sans animation (ou en capture figée) : la sangle est déjà posée
     if (reduce || params.has('introAt') || params.has('poster')) st.settle(5); else st.settle(0.25);
   }

@@ -23,7 +23,7 @@ PITCH = 0.0033                        # pas des points de couture
 
 
 # ------------------------------------------------------------------ contour
-def _outline():
+def _outline(web):
     t = np.linspace(0, 2 * np.pi, 20000, endpoint=False)
     p = 2.25
     x = np.sign(np.cos(t)) * np.abs(np.cos(t)) ** (2 / p)
@@ -39,20 +39,35 @@ def _outline():
     Q = np.vstack([P, P[:1]])
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]
     u = np.linspace(0, s[-1], N + 1)
+    if web:      # peu de points, resserrés sur les deux coutures de la façade
+        f = np.where(Q[:, 1] < 0)[0]
+        s1 = s[f[np.argmin(np.abs(Q[f, 0] - SEAM_X))]]
+        near = np.arange(-0.0045, 0.00451, 0.0005)
+        u = np.linspace(0, s[-1], 260)
+        u = u[(np.abs(u - s1) > 0.005) & (u > 0.005) & (u < s[-1] - 0.005)]
+        u = np.unique(np.r_[0, near[near > 1e-6], s1 + near, s[-1] + near[near < -1e-6], s[-1], u])
     return np.c_[np.interp(u, s, Q[:, 0]), np.interp(u, s, Q[:, 1])], u
 
 
-P0, S = _outline()                    # N + 1 points, le dernier = le premier
-PER = S[-1]
-_d = np.roll(P0[:-1], -1, 0) - np.roll(P0[:-1], 1, 0)
-_n = np.stack([_d[:, 1], -_d[:, 0]], 1)
-_n /= np.linalg.norm(_n, axis=1, keepdims=True)
-NRM = np.vstack([_n, _n[:1]])
-_front = np.where(P0[:-1, 1] < 0)[0]
-S_SEAM = [0.0, S[_front[np.argmin(np.abs(P0[_front, 0] - SEAM_X))]]]
-_back = np.where(P0[:-1, 1] > 0)[0]
-HINGE_X = abs(P0[_back[np.argmax(P0[_back, 1])], 0])
-HINGE_Y = P0[_back, 1].max()
+def prepare(web=False):
+    """Calcule le contour et ses normales ; web=True : maillage léger pour le modèle 3D du site (sac_web.py)."""
+    global P0, S, PER, NRM, N, _front, _back, S_SEAM, HINGE_X, HINGE_Y, WEB
+    WEB = web
+    P0, S = _outline(web)                 # N + 1 points, le dernier = le premier
+    N = len(S) - 1
+    PER = S[-1]
+    d = np.roll(P0[:-1], -1, 0) - np.roll(P0[:-1], 1, 0)
+    n = np.stack([d[:, 1], -d[:, 0]], 1)
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    NRM = np.vstack([n, n[:1]])
+    _front = np.where(P0[:-1, 1] < 0)[0]
+    S_SEAM = [0.0, S[_front[np.argmin(np.abs(P0[_front, 0] - SEAM_X))]]]
+    _back = np.where(P0[:-1, 1] > 0)[0]
+    HINGE_X = abs(P0[_back[np.argmax(P0[_back, 1])], 0])
+    HINGE_Y = P0[_back, 1].max()
+
+
+prepare()
 
 
 def ring(off=0.0):
@@ -103,7 +118,8 @@ def _sweep(rows, uvs):
     return V, F, UV
 
 
-def _wall(name, prof, mat, root, coll, inner=False, tu=TILE_U, tv=TILE_V, deform=None):
+def _wall(name, prof, mat, root, coll, inner=False, tu=None, tv=None, deform=None):
+    tu, tv = tu or TILE_U, tv or TILE_V
     rows, uvs, acc, last = [], [], 0.0, None
     for off, z in prof:
         o = np.full(N + 1, float(off))
@@ -118,13 +134,13 @@ def _wall(name, prof, mat, root, coll, inner=False, tu=TILE_U, tv=TILE_V, deform
     return _mesh(name, V, [f[::-1] for f in F] if inner else F, UV, mat, root, coll)
 
 
-def _disc(name, off, zf, mat, root, coll, up=True, tile=(TILE_U, TILE_V)):
+def _disc(name, off, zf, mat, root, coll, up=True, tile=None):
     """Surface pleine à l'intérieur du contour ; zf(r) = hauteur selon la distance au centre (0 à 1)."""
     P = ring(off); c = np.array([0.0, (P[:, 1].min() + P[:, 1].max()) / 2 - 0.008])
     rows, uvs = [], []
-    for r in np.linspace(1, 0.004, 40):
+    for r in np.linspace(1, 0.004, 9 if WEB else 40):
         q = c + (P - c) * r
-        rows.append(np.c_[q, np.full(N + 1, zf(r))]); uvs.append(q / np.array(tile))
+        rows.append(np.c_[q, np.full(N + 1, zf(r))]); uvs.append(q / np.array(tile or (TILE_U, TILE_V)))
     V, F, UV = _sweep(rows, uvs)
     return _mesh(name, V, F if up else [f[::-1] for f in F], UV, mat, root, coll)
 
@@ -141,15 +157,16 @@ def _stitches(name, lines, mat, root, coll, r=0.00036, length=0.0025, pitch=PITC
             tg = at(c + length / 2, pts) - at(c - length / 2, pts); tg /= np.linalg.norm(tg) + 1e-12
             sd = np.cross(nn, tg); sd /= np.linalg.norm(sd) + 1e-12
             b0 = len(V)
-            prof = ((-0.5, 0.55, -0.9), (-0.36, 1.0, 0.1), (0, 1.05, 0.45), (0.36, 1.0, 0.1), (0.5, 0.55, -0.9))
+            prof = ((-0.5, 0.6, -0.9), (0, 1.1, 0.5), (0.5, 0.6, -0.9)) if WEB else ((-0.5, 0.55, -0.9), (-0.36, 1.0, 0.1), (0, 1.05, 0.45), (0.36, 1.0, 0.1), (0.5, 0.55, -0.9))
+            m = 4 if WEB else 6
             for f, k, h in prof:
                 q = at(c + f * length, pts) + nn * h * r
-                for a in range(6):
-                    an = a * math.pi / 3
+                for a in range(m):
+                    an = a * 2 * math.pi / m
                     V.append(q + (sd * math.cos(an) + nn * math.sin(an)) * r * k)
             for j in range(len(prof) - 1):
-                for a in range(6):
-                    F.append((b0 + j * 6 + a, b0 + j * 6 + (a + 1) % 6, b0 + j * 6 + 6 + (a + 1) % 6, b0 + j * 6 + 6 + a))
+                for a in range(m):
+                    F.append((b0 + j * m + a, b0 + j * m + (a + 1) % m, b0 + j * m + m + (a + 1) % m, b0 + j * m + m + a))
     return _mesh(name, V, F, np.zeros((len(V), 2)), mat, root, coll, sharp=0)
 
 
@@ -223,7 +240,7 @@ def materials():
         return {k: bpy.data.materials["Sac_" + k] for k in ("cuir", "fil", "tranche", "doublure", "metal")}
     before = {c: set(getattr(bpy.data, c)) for c in ("objects", "materials", "meshes", "images")}
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    bpy.ops.import_scene.gltf(filepath=os.path.join(root, "public", "models", "bag.glb"))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(root, "assets", "models-source", "bag-ancien.glb"))
     src = {m.name.split(".")[0]: m for m in bpy.data.materials if m not in before["materials"]}
 
     def images(m):
@@ -424,14 +441,14 @@ def _strap(pts, M, root, coll, overlap=(0.16, 0.40)):
 
 
 # ------------------------------------------------------------------ le sac
-def build(root, coll, strap, lid_deg=0.0):
+def build(root, coll, strap=None, lid_deg=0.0):
     """root : matrice monde du sac ; strap : points de la sangle (simulate ou hang_path) ; lid_deg : ouverture du couvercle."""
     M = materials(); cu, fil, noir = M["cuir"], M["fil"], M["tranche"]
     sr = seam_relief()
     rim = lambda z: sr * min(1, max(0, (z - 0.004) / 0.004)) + soft(z)
     # corps : jonc du bas, paroi, ourlet du haut
     prof = [(-0.0040, 0.0004)] + [(0.0002 + 0.0021 * math.sin(a), 0.0021 - 0.0021 * math.cos(a)) for a in np.linspace(0, math.pi * 0.86, 12)]
-    prof += [(-0.0002, 0.0046), (0.0, 0.0056)] + [(0.0, z) for z in np.linspace(0.008, H - 0.0105, 44)]
+    prof += [(-0.0002, 0.0046), (0.0, 0.0056)] + [(0.0, z) for z in np.linspace(0.008, H - 0.0105, 9 if WEB else 44)]
     prof += [(0.0001, H - 0.0090), (-0.0003, H - 0.0078), (-0.0002, H - 0.0066), (-0.0003, H - 0.0054)]
     prof += [(-0.0010 + 0.0026 * math.cos(a), H - 0.0026 + 0.0026 * math.sin(a)) for a in np.linspace(-math.pi * 0.30, math.pi * 0.75, 16)]
     _wall("Sac_corps", prof, cu, root, coll, deform=rim)
@@ -489,7 +506,21 @@ def build(root, coll, strap, lid_deg=0.0):
         A = np.array([tuple(v) for v in pth]); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]
         g = np.linspace(0, s[-1], 60); A = np.stack([np.interp(g, s, A[:, k]) for k in range(3)], 1)
         for _ in range(8): A[1:-1] = A[1:-1] * 0.5 + (A[:-2] + A[2:]) * 0.25
-        _strip("Charniere", A, np.repeat([[-1.0, 0, 0]], 60, 0), 0.013, 0.0022, cu, root, coll, ends=(False, False), inset=0.0016, stitch=fil)
+        if WEB:      # deux morceaux qui se rejoignent sur l'axe : l'un reste sur le corps, l'autre suit le couvercle
+            k = int(np.argmin(np.linalg.norm(A[:, 1:] - np.array([pv.y, pv.z]), axis=1)))
+            for nm, B in (("Charniere", A[:k + 1]), ("Couvercle_charniere", A[k - 1:])):
+                _strip(nm, B, np.repeat([[-1.0, 0, 0]], len(B), 0), 0.013, 0.0022, cu, root, coll, ends=(False, False), inset=0.0016, stitch=fil)
+        else:
+            _strip("Charniere", A, np.repeat([[-1.0, 0, 0]], 60, 0), 0.013, 0.0022, cu, root, coll, ends=(False, False), inset=0.0016, stitch=fil)
         for z in (H - 0.024, H - 0.0145):
             _dome("Charniere_rivet", (x, yb + 0.0005, z), (0, 1, 0), 0.0031, 0.0018, M["metal"], root, coll)
-    _strap(strap, M, root, coll)
+    if strap is not None:
+        _strap(strap, M, root, coll)
+        return
+    # sans sangle (modèle du site, où elle est simulée) : seulement les deux parties cousues sur les côtés
+    xa = W / 2 + ST / 2 + 0.0012
+    for sg, nm in ((-1, "g"), (1, "d")):
+        pth = np.array([(sg * (xa - 0.0006 * (1 - t)), 0, H - SEWN + SEWN * t) for t in np.linspace(0, 1, 16)])
+        _strip("Sangle_cousue_" + nm, pth, np.repeat([[0, -sg * 1.0, 0]], 16, 0), SW, ST, cu, root, coll, ends=(True, False), stitch=fil)
+        q = pth[(pth[:, 2] > H - SEWN + 0.010) & (pth[:, 2] < H - SEWN + 0.042)] + np.array([sg * ST / 2 * 1.07, 0, 0])
+        _stitches("Sangle_couture_" + nm, [(q, np.repeat([[sg * 1.0, 0, 0]], len(q), 0))], fil, root, coll)

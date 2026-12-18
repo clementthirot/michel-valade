@@ -77,8 +77,8 @@ export const pieces: Piece[] = [
     slug: 'fermoir',
     photo: 'sac-anse-nouee',
     gallery: ['scene-sac', 'sac-ouvert', 'sac-detail-grain', 'sac-detail-charniere', 'sac-anse-nouee', 'sac-porte-face', 'sac-detail-passant', 'sac-detail-doublure', 'sac-chaise', 'sac-dos', 'sac-detail-cote', 'sac-fond', 'sac-ouvert-cote', 'scene-chaise-sac', 'sac-profil', 'sac-trois-quarts', 'sac-face'],
-    model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 370 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
-    height: 22.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/strap.ts)
+    model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 520 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
+    height: 17.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/strap.ts)
     name: 'Fermoir',
     kind: 'sac',
     kindLabel: 'Sac',
@@ -94,9 +94,9 @@ export const pieces: Piece[] = [
     // le premier coloris (lavande) est la couleur du cuir dans le GLB : pas de teinte à appliquer
     variants: catalog.fermoir.variants.map((v, i) => ({ name: v.name, hex: i === 0 ? null : v.swatch, swatch: v.swatch })),
     hotspots: [
-      { label: 'Couvercle', text: 'Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières.', position: [0.054, 0.223, 0.02] },
-      { label: 'Bandoulière', text: 'Une sangle de cuir nouée, que l’on règle à sa hauteur.', position: [0.182, 0.166, 0.009] },
-      { label: 'Tranche', text: 'Teintée, poncée puis lissée à l’os, en sept passes.', position: [0.0, 0.219, 0.076] },
+      { label: 'Couvercle', text: 'Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières.', position: [0.054, 0.193, 0.013] },
+      { label: 'Bandoulière', text: 'Une sangle de cuir nouée, que l’on règle à sa hauteur.', position: [0.159, 0.146, 0.002] },
+      { label: 'Tranche', text: 'Teintée, poncée puis lissée à l’os, en sept passes.', position: [0.0, 0.189, 0.065] },
     ],
     description: 'Sac en veau pleine fleur, corps ovale, couvercle ajusté et bandoulière nouée. Coloris pastel. Édition numérotée de huit, faite en France.',
     meta: 'Sac Fermoir : veau pleine fleur, couvercle ajusté, bandoulière nouée, en coloris pastel. Édition de huit, 600 €. Metal Nature × Brunette Paris.',

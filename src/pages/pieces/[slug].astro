@@ -194,7 +194,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     const obj = await v.showSingle(data.spec);
     const c = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
     const home = isBag
-      ? { theta: 20, phi: 16, r: 1.55, tx: c.x, ty: c.y - 0.03, tz: c.z + 0.08, fov: 30 }
+      ? { theta: 20, phi: 16, r: 1.24, tx: c.x, ty: c.y - 0.02, tz: c.z + 0.08, fov: 30 }
       : { theta: 30, phi: 10, r: 3.5, tx: 0, ty: 0.05, tz: 0, fov: 30 };
     Object.assign(v.rig, home);
     if (!reduce) v.drift = 4;
@@ -243,7 +243,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       v.setActive(i); v.drift = 0;
       btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
       if (i < 0) { v.to(home); if (!reduce) v.drift = 4; return; }
-      v.to(v.rigFor(i, isBag ? 1.7 : 2.7));
+      v.to(v.rigFor(i, isBag ? 1.22 : 2.7));
     };
     btns.forEach((b) => b.addEventListener('click', () => focus(Number(b.dataset.hs))));
     el.addEventListener('hotspot-click', (e) => focus((e as CustomEvent).detail.index));
