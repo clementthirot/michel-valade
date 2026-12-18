@@ -10,20 +10,18 @@ export function initPlan(root: HTMLElement | null) {
   if (!root) return;
   const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
   const $$ = <T extends Element = HTMLElement>(s: string) => [...root.querySelectorAll(s)] as T[];
-  if (reduce) { root.classList.add('is-static'); return; }
 
   const stage = $('.plan-stage'), zoom = $('.plan-zoom'), grid = $<SVGSVGElement>('.plan-grid');
   const [pzM, pzH] = $$('.pz');
   const eyebrow = $('.plan-txt > .eyebrow'), chs = $$('.plan-ch');
   const bps = $$('.plan-bp');
   const art = $('#artisans');
-  const arches = [...art.querySelectorAll<HTMLElement>('.arch')];
+  const ph = art.querySelector<HTMLElement>('.art-ph')!; // la place des deux portraits dans la section artisans
   const artKids = [...art.querySelectorAll<HTMLElement>('.art-txt > *')];
-  const figs = [...art.querySelectorAll<HTMLElement>('.arches figure')];
 
   /* ---------- grille et placement (px, repère de la scène) ---------- */
   let W = 0, H = 0, c = 80, x0 = 0, y0 = 0, cols = 0, rows = 0;
-  let small: R[] = [], target: R[] = [], k = 3;
+  let small: R[] = [], target: R[] = [], k = 3, cell = { a: 2, b: 2 };
   const gx = (i: number) => x0 + i * c, gy = (j: number) => y0 + j * c;
   // les plans : l'origine du dessin (0, 0 = le sol, à gauche) posée sur un nœud de la grille
   const placeBp = (el: HTMLElement, col: number, row: number, unit: number) => {
@@ -45,18 +43,17 @@ export function initPlan(root: HTMLElement | null) {
     const fl = Math.floor(H / c);
     if (mobile) { placeBp(bps[0], 1.3, fl - 1, 30); placeBp(bps[1], 0.9, fl - 1, 20); }
     else { const R0 = Math.floor(W / c / 2) + 1; placeBp(bps[0], R0 + 0.9, fl - 2, 20); placeBp(bps[1], R0 + 1, fl - 2, 15); }
-    // le zoom : les portraits (petits, dans la grille) deviennent les arches de la section artisans
-    gsap.set(zoom, { x: 0, y: 0, scale: 1 });
-    target = arches.map(rel);
-    const sw = c; k = target[0].w / sw;
-    const base = mobile ? { x: gx(1), y: gy(Math.floor(H / c) - 4) } : { x: gx(2), y: gy(2) };
-    small = target.map((t) => ({ x: base.x + (t.x - target[0].x) / k, y: base.y + (t.y - target[0].y) / k, w: t.w / k, h: t.h / k }));
-    [pzM, pzH].forEach((el, i) => gsap.set(el, { x: small[i].x, y: small[i].y, width: small[i].w, height: small[i].h }));
+    // le zoom : chaque portrait occupe exactement une case (Michel, puis Harmonie une case plus bas et à droite) ;
+    // agrandie, la grille pose ces deux cases sur la place .art-ph de la section artisans (deux carrés en quinconce)
+    zoom.style.transform = 'none';
+    cell = mobile ? { a: 1, b: Math.floor(H / c) - 4 } : { a: 2, b: Math.floor(H / c / 2) - 1 };
+    small = [0, 1].map((i) => ({ x: gx(cell.a + i), y: gy(cell.b + i), w: c, h: c }));
+    const P = rel(ph), T = P.w / 2;
+    target = [{ x: P.x, y: P.y, w: T, h: T }, { x: P.x + T, y: P.y + T, w: T, h: T }];
+    k = T / c;
+    [pzM, pzH].forEach((el, i) => { el.style.left = `${small[i].x}px`; el.style.top = `${small[i].y}px`; el.style.width = el.style.height = `${c}px`; });
   };
 
-  /* ---------- pin et timeline ---------- */
-  let target_p = 0, cur = 0;
-  ScrollTrigger.create({ trigger: root, pin: true, start: 'top top', end: mobile ? '+=420%' : '+=460%', anticipatePin: 1, onUpdate: (s) => (target_p = s.progress) });
   const z = { v: 0 }; // avancée du zoom
   const applyZoom = () => {
     const s = Math.pow(k, z.v);
@@ -65,17 +62,42 @@ export function initPlan(root: HTMLElement | null) {
     const e = (s - 1) / (k - 1); // le centre suit l'échelle : il arrive pile quand l'échelle arrive
     const cx = c0.x + (c1.x - c0.x) * e, cy = c0.y + (c1.y - c0.y) * e;
     zoom.style.transform = `translate(${cx - s * c0.x}px, ${cy - s * c0.y}px) scale(${s})`;
-    const r = (small[0].w / 2) * z.v; // les cases deviennent des arches
-    [pzM, pzH].forEach((el) => (el.style.borderRadius = `${r}px ${r}px 0 0`));
   };
+  // mouvement réduit : pas de pin, l'état final (portraits en place, grille et plans masqués)
+  if (reduce) {
+    root.classList.add('is-static');
+    const fit = () => { measure(); z.v = 1; applyZoom(); gsap.set([pzM, pzH], { opacity: 1 }); };
+    fontsReady.then(fit); addEventListener('resize', fit);
+    return;
+  }
+
+  /* ---------- pin et timeline ---------- */
+  let target_p = 0, cur = 0;
+  ScrollTrigger.create({ trigger: root, pin: true, start: 'top top', end: mobile ? '+=520%' : '+=600%', anticipatePin: 1, onUpdate: (s) => (target_p = s.progress) });
   let tl: gsap.core.Timeline;
   const iv = { immediateRender: false };
   const build = () => {
     const p = tl ? tl.progress() : 0; tl?.kill();
     measure();
     const lines = [...grid.querySelectorAll('line')];
-    const [chairL, bagL] = bps.map((b) => [...b.querySelectorAll('.bp-l')]);
-    const [chairT, bagT] = bps.map((b) => [...b.querySelectorAll('.bp-t, figcaption')]);
+    // un plan se trace en trois passes, trait après trait : la structure, les détails (sangles, coutures), puis les
+    // cotes ; les légendes (vues, cotes) apparaissent après leur trait
+    const parts = (b: HTMLElement) => ({
+      main: [...b.querySelectorAll('.bp-l:not(.bp-f)')], fine: [...b.querySelectorAll('.bp-f:not(.bp-d)')],
+      dims: [...b.querySelectorAll('.bp-d')], txt: [...b.querySelectorAll('.bp-t, figcaption')],
+    });
+    const draw = (b: HTMLElement, at: number, span: number) => {
+      const q = parts(b), seq = (els: Element[], t0: number, len: number) => {
+        if (!els.length) return;
+        const each = Math.min(len * 0.45, len / Math.max(1, els.length) * 2.2);
+        tl.fromTo(els, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: each, stagger: (len - each) / Math.max(1, els.length - 1), ease: 'power1.inOut', ...iv }, t0);
+      };
+      tl.set(b, { opacity: 1, filter: 'blur(0px)', y: 0 }, at);
+      seq(q.main, at, span * 0.5);
+      seq(q.fine, at + span * 0.38, span * 0.3);
+      seq(q.dims, at + span * 0.62, span * 0.22);
+      tl.fromTo(q.txt, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: span * 0.1, stagger: span * 0.18 / q.txt.length, ...iv }, at + span * 0.7);
+    };
     const chK = chs.map((ch) => [...ch.children]);
     tl = gsap.timeline({ paused: true });
     // 1 · la grille se dessine
@@ -83,29 +105,23 @@ export function initPlan(root: HTMLElement | null) {
     tl.fromTo(lines, { opacity: 1, strokeDashoffset: (_: number, l: Element) => +(l as HTMLElement).dataset.len! }, { opacity: 1, strokeDashoffset: 0, duration: 0.08, stagger: { each: 0.1 / lines.length, from: 'start' }, ease: 'power2.out', ...iv }, 0)
     // 2 · Michel + la chaise
       .fromTo(eyebrow, { opacity: 0, filter: 'blur(8px)', y: 16 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, ...iv }, 0.08)
-      .fromTo(chK[0], { opacity: 0, filter: 'blur(10px)', y: 26 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.05, stagger: 0.015, ease: 'power2.out', ...iv }, 0.1)
-      .set(bps[0], { opacity: 1 }, 0.12)
-      .fromTo(chairL, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.08, stagger: 0.1 / chairL.length, ease: 'power1.inOut', ...iv }, 0.12)
-      .fromTo(chairT, { opacity: 0 }, { opacity: 1, duration: 0.03, stagger: 0.005, ...iv }, 0.26)
-      .to([...chK[0], bps[0]], { opacity: 0, filter: 'blur(10px)', y: -20, duration: 0.04, ease: 'power1.in' }, 0.36)
+      .fromTo(chK[0], { opacity: 0, filter: 'blur(10px)', y: 26 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.05, stagger: 0.015, ease: 'power2.out', ...iv }, 0.1);
+    draw(bps[0], 0.11, 0.24);
+    tl.to([...chK[0], bps[0]], { opacity: 0, filter: 'blur(10px)', y: -20, duration: 0.03, ease: 'power1.in' }, 0.37)
     // 3 · Harmonie + le sac
-      .fromTo(chK[1], { opacity: 0, filter: 'blur(10px)', y: 26 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.05, stagger: 0.015, ease: 'power2.out', ...iv }, 0.4)
-      .set(bps[1], { opacity: 1 }, 0.41)
-      .fromTo(bagL, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.08, stagger: 0.08 / bagL.length, ease: 'power1.inOut', ...iv }, 0.41)
-      .fromTo(bagT, { opacity: 0 }, { opacity: 1, duration: 0.03, stagger: 0.005, ...iv }, 0.53)
-      .to([eyebrow, ...chK[1], bps[1]], { opacity: 0, filter: 'blur(10px)', y: -20, duration: 0.04, ease: 'power1.in' }, 0.6)
+      .fromTo(chK[1], { opacity: 0, filter: 'blur(10px)', y: 26 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.05, stagger: 0.015, ease: 'power2.out', ...iv }, 0.4);
+    draw(bps[1], 0.41, 0.2);
+    tl.to([eyebrow, ...chK[1], bps[1]], { opacity: 0, filter: 'blur(10px)', y: -20, duration: 0.03, ease: 'power1.in' }, 0.63)
     // 4 · les portraits dans leurs cases, puis le zoom ; la grille s'efface
       .fromTo([pzM, pzH], { opacity: 1, clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.06, stagger: 0.025, ease: 'power3.out', ...iv }, 0.64)
       .fromTo(z, { v: 0 }, { v: 1, duration: 0.2, ease: 'power2.inOut', onUpdate: applyZoom, ...iv }, 0.72)
-      .fromTo(grid, { opacity: 1 }, { opacity: 0, duration: 0.12, ease: 'power1.in', ...iv }, 0.74)
-    // 5 · relais : les vraies arches, le texte des artisans
-      .fromTo(figs, { opacity: 0 }, { opacity: 1, duration: 0.01, ...iv }, 0.92)
-      .fromTo(zoom, { opacity: 1 }, { opacity: 0, duration: 0.02, ...iv }, 0.93)
-      .fromTo(artKids, { opacity: 0, filter: 'blur(10px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.05, stagger: 0.01, ease: 'power2.out', ...iv }, 0.93)
+      .fromTo(grid, { opacity: 1 }, { opacity: 0, duration: 0.14, ease: 'power1.in', ...iv }, 0.76)
+    // 5 · le texte des artisans arrive à droite des portraits
+      .fromTo(artKids, { opacity: 0, filter: 'blur(10px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.05, stagger: 0.01, ease: 'power2.out', ...iv }, 0.9)
       .set({}, {}, 1);
     tl.progress(p);
   };
-  gsap.set([...figs, ...artKids], { opacity: 0 });
+  gsap.set(artKids, { opacity: 0 });
   fontsReady.then(() => {
     build();
     addEventListener('resize', build);

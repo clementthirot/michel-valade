@@ -2,8 +2,9 @@
 // Le plan (croquis de Clément, 2026-12-18) : section épinglée qui suit la collection.
 // 1. un quadrillage se dessine en traits très discrets ;
 // 2. à gauche le processus (Michel, puis Harmonie), à droite le plan de la chaise puis celui du sac, calés sur la grille ;
-// 3. les plans s'effacent, les portraits de Michel et Harmonie apparaissent en petit dans deux cases ;
-// 4. on zoome dans la grille jusqu'aux portraits, la grille disparaît : on arrive sur l'espace des artisans (le <slot />).
+// 3. les plans s'effacent, les portraits de Michel et Harmonie apparaissent, chacun dans une case, à deux hauteurs ;
+// 4. la grille s'agrandit (zoom à gauche de l'écran) et disparaît ; les portraits restent, carrés, à gauche, et le
+//    texte des artisans arrive à droite (le <slot />, dont .art-ph marque la place des deux portraits).
 // Animation : scripts/plan.ts (initPlan, appelé par la page juste après le pin du hook).
 import Photo from './Photo.astro';
 
@@ -66,10 +67,10 @@ const chapters = [
 ---
 <section class="plan" id="plan" aria-labelledby="plan-titre">
   <div class="plan-stage">
-    <div class="plan-zoom" aria-hidden="true">
-      <svg class="plan-grid"></svg>
-      <figure class="pz"><Photo name="artisan-michel" sizes="(max-width: 900px) 50vw, 25vw" alt="" /></figure>
-      <figure class="pz"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 50vw, 25vw" alt="" /></figure>
+    <div class="plan-zoom">
+      <svg class="plan-grid" aria-hidden="true"></svg>
+      <figure class="pz"><Photo name="artisan-michel" sizes="(max-width: 900px) 45vw, 24vw" alt="Michel, Metal Nature, dans son atelier" /></figure>
+      <figure class="pz"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 45vw, 24vw" alt="Harmonie, Brunette Paris, à l’établi" /></figure>
     </div>
     <div class="plan-txt wrap">
       <p class="eyebrow" id="plan-titre">Le processus · du plan à la pièce</p>
@@ -87,7 +88,7 @@ const chapters = [
       <svg viewBox={vb(chair.vb)} role="img" aria-label="Plan de la chaise Aplomb, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm.">
         {chair.main.map((d) => <path class="bp-l" d={d} pathLength="1" />)}
         {chair.fine.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
-        {chair.dims.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
+        {chair.dims.map((d) => <path class="bp-l bp-f bp-d" d={d} pathLength="1" />)}
         <text class="bp-t" x="-9" y={Y(88)}>H 85</text>
         <text class="bp-t" x="17" y={Y(-11.5)}>L 45</text>
         <text class="bp-t" x={PX + 17} y={Y(-11.5)}>P 45</text>
@@ -100,7 +101,7 @@ const chapters = [
       <svg viewBox={vb(bag.vb)} role="img" aria-label="Plan du sac Fermoir, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm.">
         {bag.main.map((d) => <path class="bp-l" d={d} pathLength="1" />)}
         {bag.fine.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
-        {bag.dims.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
+        {bag.dims.map((d) => <path class="bp-l bp-f bp-d" d={d} pathLength="1" />)}
         <text class="bp-t" x="-13" y={Y(19.5)}>H 17</text>
         <text class="bp-t" x="10" y={Y(-10)}>L 28</text>
         <text class="bp-t" x={BX + 35} y={Y(7)}>P 11,5</text>
@@ -116,6 +117,7 @@ const chapters = [
 <style>
   .plan { position: relative; background: var(--ink); }
   .plan-stage { position: absolute; left: 0; top: 0; width: 100%; height: 100svh; min-height: 560px; overflow: hidden; z-index: 2; pointer-events: none; }
+  .plan-stage .plan-zoom { pointer-events: none; }
   .plan-zoom { position: absolute; inset: 0; transform-origin: 0 0; }
   .plan-grid { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .plan-grid :global(line) { stroke: rgba(20, 20, 20, 0.09); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -137,8 +139,10 @@ const chapters = [
   /* avant le script (et sans JS) : rien du plan ne s'affiche ; mouvement réduit : la section se résume aux artisans */
   :global(html.js) .plan:not(.is-static) .plan-ch > *, :global(html.js) .plan:not(.is-static) .plan-bp, :global(html.js) .plan:not(.is-static) .plan-txt > .eyebrow { opacity: 0; }
   :global(html.js) .plan:not(.is-static) .bp-l { stroke-dashoffset: 1; }
+  :global(html.js) .plan:not(.is-static) .bp-t, :global(html.js) .plan:not(.is-static) .plan-bp figcaption { opacity: 0; }
   :global(html.js) .plan:not(.is-static) .plan-grid :global(line) { opacity: 0; }
-  .is-static .plan-stage, :global(html:not(.js)) .plan-stage { display: none; }
+  .is-static .plan-txt, .is-static .plan-bp, .is-static .plan-grid { display: none; }
+  :global(html:not(.js)) .plan-stage { display: none; }
   @media (max-width: 900px) {
     .plan-txt { top: calc(84px + 2vh); transform: none; width: 100%; }
     .plan-txt > .eyebrow { margin-bottom: 18px; }

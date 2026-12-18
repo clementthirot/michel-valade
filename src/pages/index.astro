@@ -5,13 +5,12 @@
 //    au centre du tube ; la dernière photo est la collection (#pieces), qui reprend le plein écran ;
 // 2. le plan épinglé (Plan.astro + scripts/plan.ts) : grille, processus et plans chaise/sac, zoom sur les portraits
 //    jusqu'aux artisans (#artisans, passé en slot) ;
-// 3. texture du cuir (éclairée au pointeur) ; 4. les gestes en chiffres (Gestes.astro) ; 5. pied de page.
+// 3. acquérir (les deux pièces, prix, commande) ; 4. restons en contact ; 5. pied de page en cuir.
 // Les textes apparaissent en flou + translation (fx.ts : data-chars, data-blur).
-import { u } from '../lib/url';
+import { u, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Plan from '../components/Plan.astro';
-import Gestes from '../components/Gestes.astro';
 import { SITE_NAME, COLLECTION } from '../data/site';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
@@ -26,6 +25,9 @@ const jsonld = {
 };
 const home = { aplomb: spec(aplomb) };
 const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } as const;
+const buyPhoto = { aplomb: 'chaise-trois-quarts', fermoir: 'sac-trois-quarts' } as const;
+// même lien de commande que la fiche produit (coloris par défaut pour le sac)
+const orderHref = (p: typeof aplomb) => u(`/commande/${p.slug}`) + (p.variants ? `?coloris=${encodeURIComponent(p.variants[0].name)}` : '');
 // Les rôles, dans le hook (remplace l'ancien manifeste)
 const roles = [
   { house: 'Metal Nature', name: 'Michel', mat: 'L’acier', txt: 'Dessine la structure, cintre la barre, la soude et la polit jusqu’au miroir.' },
@@ -94,53 +96,60 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
 
   <!-- 2 bis · Le plan : la grille, les plans, puis le zoom sur les portraits jusqu'aux artisans -->
   <Plan>
-    <!-- 4 · Les artisans -->
+    <!-- Les artisans : les deux portraits arrivent du zoom à la place de .art-ph, le texte à droite -->
     <div class="artisans wrap" id="artisans">
+      <div class="art-ph" aria-hidden="true"></div>
       <div class="art-txt">
         <p class="eyebrow">Les artisans</p>
         <h2 class="h2">Deux ateliers, une collection.</h2>
+        <ul class="art-who">
+          <li><span class="serif">Michel</span><span class="mono muted">Metal Nature · l’acier</span></li>
+          <li><span class="serif">Harmonie</span><span class="mono muted">Brunette Paris · le cuir</span></li>
+        </ul>
         <p class="muted">Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.</p>
         <a class="link-line" href={u('/artisans')}>Rencontrer les artisans</a>
         <ul class="sv" aria-label="Après l’atelier">
-          {[['Livraison', 'France et Europe'], ['Réparation', 'À l’atelier, par les mains qui ont fait la pièce'], ['Certificat', 'Numéroté, signé'], ['Réponse', 'Sous 48 h']].map(([a, b], i) => (
+          {[['Livraison', 'France et Europe'], ['Réparation', 'À l’atelier, par les mains qui ont fait la pièce'], ['Certificat', 'Numéroté, signé'], ['Réponse', 'Sous 48 h']].map(([a, b]) => (
             <li><span class="serif">{a}</span><span class="muted">{b}</span></li>
           ))}
         </ul>
       </div>
-      <div class="arches">
-        <figure>
-          <div class="arch"><Photo name="artisan-michel" sizes="(max-width: 900px) 50vw, 25vw" /></div>
-          <figcaption><span class="serif">Michel</span><span class="mono muted">Metal Nature · acier</span></figcaption>
-        </figure>
-        <figure>
-          <div class="arch"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 50vw, 25vw" /></div>
-          <figcaption><span class="serif">Harmonie</span><span class="mono muted">Brunette Paris · cuir</span></figcaption>
-        </figure>
-      </div>
     </div>
   </Plan>
 
-  <!-- 3 · Texture du cuir -->
-  <section class="matiere wrap" id="matiere" data-leather-host>
-    <div class="mat-txt">
-      <p class="eyebrow" data-blur>Matière · veau pleine fleur</p>
-      <h2 class="h2" data-chars>Le cuir, au toucher.</h2>
-      <p class="lead" data-blur>Un veau pleine fleur, tanné sans masquer son grain. Passez la main : la lumière révèle le relief.</p>
-      <p class="muted" data-blur>Avec les années, le cuir prend la patine de celui qui s’en sert.</p>
-      <div class="mat-sw" role="radiogroup" aria-label="Teinte du cuir" data-blur="el">
-        {[['Cognac', '#6b3a22'], ...fermoir.variants!.map((v) => [v.name, v.swatch])].map(([n, h], i) => (
-          <button type="button" class="mat-btn" role="radio" aria-checked={String(i === 0)} data-hex={h} style={`--sw:${h}`}><span class="mono">{n}</span></button>
-        ))}
-      </div>
+  <!-- 3 · Acquérir : les deux pièces, leur prix, le geste d'achat -->
+  <section class="acq section wrap" id="acquerir">
+    <div class="acq-head">
+      <p class="eyebrow" data-blur>Acquérir</p>
+      <h2 class="acq-t" data-chars>Une pièce, chez vous.</h2>
+      <p class="muted" data-blur>Chaque pièce est numérotée, livrée avec son certificat en France et en Europe. Une question avant de choisir : réponse sous 48 h.</p>
     </div>
-    <div class="mat-panel">
-      <canvas class="mat-canvas" data-leather="#6b3a22" aria-hidden="true"></canvas>
-      <p class="mono mat-note">Rendu en temps réel · la lumière suit le geste</p>
-    </div>
+    <ul class="acq-list">
+      {duo.map((p, i) => (
+        <li class="acq-row" data-blur="el" data-blur-delay={String(i * 0.1)}>
+          <a class="acq-img" href={u(`/pieces/${p.slug}`)} tabindex="-1" aria-hidden="true"><Photo name={buyPhoto[p.slug]} sizes="(max-width: 900px) 30vw, 180px" /></a>
+          <div class="acq-info">
+            <p class="mono muted">{p.kindLabel} · {statusLabel[p.status]} · {p.serie.total} exemplaires</p>
+            <h3 class="acq-name"><a href={u(`/pieces/${p.slug}`)}>{p.name}</a></h3>
+            <p class="muted acq-line">{p.line}</p>
+          </div>
+          <p class="acq-price serif">{priceLabel(p)}</p>
+          <a class="btn acq-btn" href={orderHref(p)}>{p.status === 'avenir' ? 'Rejoindre la précommande' : 'Commander'}</a>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  <!-- 3 bis · Les gestes en chiffres -->
-  <Gestes />
+  <!-- 4 · Restons en contact -->
+  <section class="contact section wrap" id="contact">
+    <p class="eyebrow" data-blur>Restons en contact</p>
+    <h2 class="contact-t" data-chars>Une question sur une pièce, une visite d’atelier ?</h2>
+    <p class="muted contact-p" data-blur>Écrivez-nous. Michel et Harmonie vous répondent sous 48 h.</p>
+    <div class="contact-cta" data-blur="el">
+      <a class="btn solid" href={contactHref('question')}>Nous écrire</a>
+      <a class="link-line" href={contactHref('rendez-vous')}>Prendre rendez-vous à l’atelier</a>
+    </div>
+  </section>
 
 </Base>
 
@@ -148,7 +157,6 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
 <script>
   import { gsap, ScrollTrigger, SplitText } from '../scripts/gsap';
   import { reduce, mobile, debug, fontsReady } from '../scripts/env';
-  import { leatherOf } from '../scripts/fx';
   import { initPlan } from '../scripts/plan';
 
   const data = (window as any).__HOME__;
@@ -320,16 +328,6 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
     if (debug) (window as any).__home = { v, get tl() { return tl; }, intro, rb, setP: (p: number) => { target = cur = p; } };
   });
 
-  /* ---------- teinte du cuir ---------- */
-  queueMicrotask(() => {
-    const canvas = $<HTMLCanvasElement>('.mat-canvas');
-    const btns = $$<HTMLButtonElement>('.mat-btn');
-    btns.forEach((b) => b.addEventListener('click', () => {
-      btns.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-      leatherOf(canvas)?.setColor(b.dataset.hex!);
-    }));
-  });
-
 </script>
 
 <style>
@@ -407,30 +405,34 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
   .card-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 6px !important; }
   .card-price { font-size: 26px; }
 
-  /* 3 · cuir */
-  .matiere { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(32px, 6vw, 112px); align-items: center; padding-block: clamp(64px, 12vh, 160px); }
-  .mat-txt { display: grid; gap: 22px; justify-items: start; }
-  .mat-txt p { margin: 0; max-width: 34ch; }
-  .mat-panel { position: relative; aspect-ratio: 5 / 4; overflow: hidden; background: #3a2416; }
-  .mat-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .mat-note { position: absolute; left: 20px; bottom: 16px; margin: 0; color: rgba(255,255,255,.7); }
-  .mat-sw { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .mat-btn { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 1px solid var(--line); color: inherit; padding: 9px 13px 9px 9px; cursor: pointer; min-height: 44px; transition: border-color .4s var(--ease); }
-  .mat-btn::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
-  .mat-btn[aria-checked='true'] { border-color: var(--bone); }
-  .mat-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
-
-  /* 4 · artisans */
-  .artisans { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(32px, 6vw, 112px); align-items: center; min-height: 100svh; padding-block: clamp(96px, 13vh, 132px) clamp(32px, 6vh, 64px); }
-  .art-txt { display: grid; gap: 22px; justify-items: start; align-self: center; }
-  .art-txt p { margin: 0; max-width: 38ch; }
-  .arches { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.5vw, 40px); }
-  .arches figure { margin: 0; display: grid; gap: 16px; }
-  .arches figure:nth-child(2) { margin-top: clamp(40px, 8vh, 120px); }
-  .arch { position: relative; aspect-ratio: 3 / 4.4; overflow: hidden; border-radius: 50vw 50vw 0 0; background: var(--ink-2); }
-  .arch :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .arches figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .arches figcaption .serif { font-size: 26px; }
+  /* artisans (fin du plan) : la place des portraits à gauche, le texte à droite */
+  .artisans { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(32px, 6vw, 112px); align-items: center; min-height: 100svh; padding-block: clamp(96px, 13vh, 132px) clamp(32px, 6vh, 64px); }
+  .art-ph { width: min(42vw, calc(100svh - 240px)); aspect-ratio: 1; }
+  .art-txt { display: grid; gap: 22px; justify-items: start; max-width: 560px; }
+  .art-txt p { margin: 0; max-width: 42ch; }
+  .art-who { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+  .art-who li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .art-who .serif { font-size: 26px; }
+  /* acquérir */
+  .acq { display: grid; grid-template-columns: minmax(260px, 4fr) 8fr; gap: clamp(32px, 6vw, 112px); align-items: start; }
+  .acq-head { display: grid; gap: 22px; position: sticky; top: 120px; }
+  .acq-head p { margin: 0; max-width: 36ch; }
+  .acq-t { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 6vw, 96px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; }
+  .acq-list { list-style: none; margin: 0; padding: 0; }
+  .acq-row { display: grid; grid-template-columns: clamp(96px, 12vw, 180px) minmax(0, 1fr) auto auto; gap: clamp(16px, 2.4vw, 40px); align-items: center; padding: clamp(20px, 3vh, 32px) 0; border-top: 1px solid var(--line); }
+  .acq-row:last-child { border-bottom: 1px solid var(--line); }
+  .acq-img { display: block; aspect-ratio: 1; overflow: hidden; background: var(--ink-2); }
+  .acq-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .acq-row:hover .acq-img :global(img) { transform: scale(1.06); }
+  .acq-info { display: grid; gap: 8px; }
+  .acq-info p { margin: 0; }
+  .acq-name { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 3.6vw, 60px); line-height: 1; margin: 0; }
+  .acq-price { font-size: clamp(22px, 2vw, 30px); margin: 0; white-space: nowrap; }
+  /* contact */
+  .contact { display: grid; gap: 26px; justify-items: start; padding-bottom: clamp(96px, 16vh, 200px); }
+  .contact p { margin: 0; }
+  .contact-t { font-family: var(--serif); font-weight: 300; font-size: clamp(36px, 5vw, 80px); line-height: 1.04; letter-spacing: -0.015em; margin: 0; max-width: 18ch; }
+  .contact-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 10px; }
   .sv { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; width: 100%; }
   .sv li { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
   .sv .serif { font-size: 22px; }
@@ -444,16 +446,18 @@ const helix = ['sac-trois-quarts', 'scene-chaise-profil', 'chaise-detail-tressag
     .roles-cols { gap: 16px; margin-top: 0; }
     .role { gap: 4px; padding-top: 10px; }
     .role-name { font-size: 24px; } .role-mat { font-size: 16px; } .role-txt { font-size: 13px; }
-    .matiere, .artisans { grid-template-columns: 1fr; }
+    .artisans { grid-template-columns: 1fr; gap: 32px; }
+    .art-ph { width: 80vw; }
+    .acq { grid-template-columns: 1fr; }
+    .acq-head { position: static; }
+    .acq-row { grid-template-columns: 96px minmax(0, 1fr); row-gap: 14px; }
+    .acq-price { grid-column: 2; }
+    .acq-btn { grid-column: 1 / -1; justify-content: center; }
     .cards { gap: 12px; }
     .next .card-line { display: none; }
     .next .card-name { font-size: 30px; }
     .next .card-foot { flex-direction: column; gap: 4px; padding-top: 8px; }
     .next .card-price { font-size: 18px; }
     .next .mono { font-size: 10px; }
-    .mat-panel { aspect-ratio: 4 / 5; }
-    .arches figure:nth-child(2) { margin-top: 48px; }
-    .artisans .arches { order: -1; }
-    .arches figcaption { flex-direction: column; gap: 2px; }
   }
 </style>
