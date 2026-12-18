@@ -14,7 +14,7 @@ Benchmark : `/mnt/project-files/benchmark/benchmark-creative-coding-v4.md` (proj
 | Arche : la section s’ouvre comme une baie cintrée | comparatif | `data-arch` | aucune |
 | Rideau : la section monte sur la précédente | Matière | `data-curtain` | aucune |
 | Plan d’architecte qui se dessine (cotes réelles H 82, L 52, P 56, assise 45) | home, fiche Aplomb | `components/Blueprint.astro` (`svg[data-blueprint]`, `[data-draw]`, `[data-cote]`) | plan complet |
-| Transition de page en arche (View Transitions cross-document) | global.css | automatique | coupée |
+| Transition de page en trois colonnes sable (remplace l’arche, 2026-12-18) | components/PageTransition.astro | automatique sur les liens internes (`data-no-transition` pour l’exclure) | coupée |
 
 `initFx()` est lancé après le `load` (les déclencheurs placés sous le pin de la home doivent être créés après lui), puis `ScrollTrigger.refresh()`.
 

@@ -34,7 +34,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     <div class="f-lead"><div class="f-lead-img" data-parallax-lead><Photo name={piece.gallery[0]} eager sizes="(max-width: 900px) 112vw, 64vw" /></div></div>
     <div class="f-info">
       <p class="mono muted">{piece.kindLabel} · {statusLabel[piece.status]} · N° {pad(piece.serie.number)} / {pad(piece.serie.total)}</p>
-      <h1 class={`f-name vt-name-${piece.slug}`}>{piece.name}</h1>
+      <h1 class={`f-name`}>{piece.name}</h1>
       <p class="lead accroche">{piece.line}</p>
       <p class="desc">{piece.intro}</p>
       <div class="buy">
@@ -137,7 +137,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       <p class="eyebrow">L’autre pièce</p>
       <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
         <span class="autre-mask" data-glass><Photo name={other.photo} class="autre-img" sizes="420px" /></span>
-        <span class={`autre-name vt-name-${other.slug}`}>{other.name}</span>
+        <span class={`autre-name`}>{other.name}</span>
         <span class="autre-line muted">{other.line}</span>
         <span class="link-line">{other.linkLabel} →</span>
       </a>
@@ -284,8 +284,8 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .autre-mask { display: block; overflow: hidden; width: min(420px, 70vw); margin-bottom: 12px; }
   .autre-mask :global(.autre-img) { margin-bottom: 0; }
   .fiche { position: relative; }
-  .f-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #F7F6F3 0%, #D8D7D3 66%); }
-  .giant { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(6rem, 18vw, 18rem); line-height: 0.9; letter-spacing: -0.03em; color: #DDDBD6; z-index: 0; pointer-events: none; white-space: nowrap; }
+  .f-stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #F7F4EF 0%, #DAD4CA 66%); }
+  .giant { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(6rem, 18vw, 18rem); line-height: 0.9; letter-spacing: -0.03em; color: #DFD9CF; z-index: 0; pointer-events: none; white-space: nowrap; }
   :global(html:not(.js)) .giant { color: var(--bone); }
   :global(html:not(.js)) .details, :global(html:not(.js)) .hint { display: none; }
   .viewer { position: absolute; inset: 0; z-index: 1; cursor: grab; touch-action: pan-y; }

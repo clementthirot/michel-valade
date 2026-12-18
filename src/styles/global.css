@@ -1,17 +1,18 @@
 :root {
   /* Tokens issus de la direction artistique v1 (« Le froid tient le chaud ») */
   /* v6 : thème clair uniquement. --ink = fond, --bone = encre du texte */
-  --ink: #EDECE9;          /* blanc grisé (fond) */
-  --ink-2: #E2E1DD;         /* fond des images en attente de chargement */
+  --ink: #EDEAE4;          /* blanc chaud, nuance sable des photos (fond) */
+  --ink-2: #E3DFD7;         /* fond des images en attente de chargement */
   --bone: #141414;         /* texte */
   --bone-dim: rgba(20, 20, 20, 0.56);
-  --line: #CFCDC8;
-  --ivoire: #F3F2EF;        /* v5 : blanc grisé, plus minimal */
+  --line: #D1CBC1;
+  --ivoire: #F4F1EB;        /* blanc cassé chaud */
   --encre: #16140F;
   --pierre: #6E6A63;
-  --filet: #D6CFC3;
+  --filet: #D8CEBF;
   --cognac: #8B5A36;
   --laiton: #B59A6A;
+  --sable: #D9D0C2;        /* sable des murs du shoot, adouci */
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Geist', system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, monospace;
@@ -73,19 +74,13 @@ img { max-width: 100%; display: block; }
 .swap-w + .swap-w { transform: translateY(100%); }
 .swap-w.alt { font-style: italic; color: var(--cognac); }
 
-/* ---------- View Transitions cross-document (CSS seul) ---------- */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: 0.7s var(--ease) both vt-recede; }
-::view-transition-new(root) { animation: 1.1s var(--ease) both vt-arch; }
-@keyframes vt-recede { to { opacity: 0; transform: scale(0.96); filter: blur(6px); } }
-/* la page suivante s'ouvre comme une baie cintrée */
-@keyframes vt-arch { from { clip-path: inset(100% 18% 0 18% round 50vw 50vw 0 0); } 60% { clip-path: inset(8% 4% 0 4% round 40vw 40vw 0 0); } to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
-::view-transition-group(piece-aplomb), ::view-transition-group(piece-fermoir) { animation-duration: 0.9s; animation-timing-function: var(--ease); }
-.vt-name-aplomb { view-transition-name: piece-aplomb; }
-.vt-name-fermoir { view-transition-name: piece-fermoir; }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
-}
+/* ---------- Transition de page : trois colonnes (components/PageTransition.astro) ---------- */
+.pt { position: fixed; inset: 0; z-index: 150; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; }
+.pt-col { background: var(--sable); transform: scaleY(0); transform-origin: 50% 100%; will-change: transform; }
+.pt-col + .pt-col { box-shadow: -1px 0 0 rgba(20, 20, 20, 0.06); }
+/* couvert : posé par le script en tête de page quand on arrive d'une autre page du site */
+.pt-cover .pt, .pt-lock .pt { pointer-events: auto; }
+.pt-cover .pt-col { transform: none; }
 
 /* ---------- v4 · effets ---------- */
 #fx-veil { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99; pointer-events: none; mix-blend-mode: soft-light; }
@@ -102,7 +97,7 @@ canvas[data-leather] { display: block; width: 100%; height: 100%; }
 
 /* ---------- v5 · blanc et gris : sections claires où les objets 3D et les matières dominent ---------- */
 /* .light remet les tokens de base (utile si une section .light est imbriquée dans une .warm) */
-.light { background: #E9E8E5; color: #141414; --bone: #141414; --bone-dim: rgba(20, 20, 20, 0.56); --line: #CFCDC8; }
+.light { background: #EAE6DF; color: #141414; --bone: #141414; --bone-dim: rgba(20, 20, 20, 0.56); --line: #D1CBC1; }
 /* reflet métallique sur les boutons : un balayage d'acier poli */
 .btn { position: relative; overflow: hidden; isolation: isolate; }
 .btn::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(190,195,200,.35) 52%, transparent 65%); transform: translateX(-120%); transition: transform 1.1s var(--ease); }
