@@ -43,8 +43,8 @@ export function initPlan(root: HTMLElement | null) {
     for (let i = -1; i < cols; i++) { const l = document.createElementNS(SVGNS, 'line'); const x = gx(i); l.setAttribute('x1', String(x)); l.setAttribute('x2', String(x)); l.setAttribute('y1', '0'); l.setAttribute('y2', String(H)); l.dataset.len = String(H); if (i % 4 === 0) l.classList.add('mj'); grid.append(l); }
     for (let j = -1; j < rows; j++) { const l = document.createElementNS(SVGNS, 'line'); const y = gy(j); l.setAttribute('y1', String(y)); l.setAttribute('y2', String(y)); l.setAttribute('x1', '0'); l.setAttribute('x2', String(W)); l.dataset.len = String(W); if (j % 4 === 0) l.classList.add('mj'); grid.append(l); }
     const fl = Math.floor(H / c);
-    if (mobile) { placeBp(bps[0], 1.3, fl - 1, 30); placeBp(bps[1], 0.8, fl - 1, 20); }
-    else { const R0 = Math.floor(W / c / 2) + 1; placeBp(bps[0], R0 + 0.9, fl - 2, 20); placeBp(bps[1], R0 + 1, fl - 2, 14); }
+    if (mobile) { placeBp(bps[0], 1.3, fl - 1, 30); placeBp(bps[1], 0.9, fl - 1, 20); }
+    else { const R0 = Math.floor(W / c / 2) + 1; placeBp(bps[0], R0 + 0.9, fl - 2, 20); placeBp(bps[1], R0 + 1, fl - 2, 15); }
     // le zoom : les portraits (petits, dans la grille) deviennent les arches de la section artisans
     gsap.set(zoom, { x: 0, y: 0, scale: 1 });
     target = arches.map(rel);

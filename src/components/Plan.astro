@@ -36,23 +36,27 @@ const chair = {
   ],
   vb: { x: -18, y: -100, w: 140, h: 116 },
 };
-// Sac Fermoir : face (x 0 → 30) et dessus (x 42 → 72). Pas de cotes confirmées : dessin sans cotes.
-const BX = 42;
+// Sac Fermoir, 28 × 11,5 × 17 cm (Clément, 2026-12-18) : face (x 0 → 28) et dessus (x 40 → 68)
+const BX = 40;
+const bean = (o: number) => `M${BX + o} ${Y(7.75)} Q${BX + o} ${Y(13.5 - o)} ${BX + 6.5} ${Y(13.5 - o)} Q${BX + 14} ${Y(11.4 - o)} ${BX + 21.5} ${Y(13.5 - o)} Q${BX + 28 - o} ${Y(13.5 - o)} ${BX + 28 - o} ${Y(7.75)} Q${BX + 28 - o} ${Y(2 + o)} ${BX + 21} ${Y(2 + o)} L${BX + 7} ${Y(2 + o)} Q${BX + o} ${Y(2 + o)} ${BX + o} ${Y(7.75)} Z`;
 const bag = {
   main: [
-    `M0 ${Y(19)} L0 ${Y(6)} Q0 ${Y(0)} 6 ${Y(0)} L24 ${Y(0)} Q30 ${Y(0)} 30 ${Y(6)} L30 ${Y(19)} Z`, // corps
-    `M-0.6 ${Y(19)} L30.6 ${Y(19)} L30.6 ${Y(20.6)} L-0.6 ${Y(20.6)} Z`, // couvercle
-    `M1.2 ${Y(13)} L1.2 ${Y(46)} Q1.2 ${Y(58)} 15 ${Y(58)} Q28.8 ${Y(58)} 28.8 ${Y(46)} L28.8 ${Y(13)}`, // bandoulière
-    // dessus : volume en haricot
-    `M${BX} ${Y(10)} Q${BX} ${Y(16)} ${BX + 7} ${Y(16)} Q${BX + 15} ${Y(13.5)} ${BX + 23} ${Y(16)} Q${BX + 30} ${Y(16)} ${BX + 30} ${Y(10)} Q${BX + 30} ${Y(3)} ${BX + 22} ${Y(3)} L${BX + 8} ${Y(3)} Q${BX} ${Y(3)} ${BX} ${Y(10)} Z`,
+    `M0 ${Y(15.5)} L0 ${Y(5)} Q0 ${Y(0)} 5 ${Y(0)} L23 ${Y(0)} Q28 ${Y(0)} 28 ${Y(5)} L28 ${Y(15.5)} Z`, // corps
+    `M-0.5 ${Y(15.5)} L28.5 ${Y(15.5)} L28.5 ${Y(17)} L-0.5 ${Y(17)} Z`, // couvercle
+    `M1.2 ${Y(11)} L1.2 ${Y(44)} Q1.2 ${Y(55)} 14 ${Y(55)} Q26.8 ${Y(55)} 26.8 ${Y(44)} L26.8 ${Y(11)}`, // bandoulière (schématique)
+    bean(0), // dessus : volume en haricot
   ],
   fine: [
-    `M3.4 ${Y(13)} L3.4 ${Y(46)} Q3.4 ${Y(55.8)} 15 ${Y(55.8)} Q26.6 ${Y(55.8)} 26.6 ${Y(46)} L26.6 ${Y(13)}`,
-    ln(0.8, 17.4, 29.2, 17.4), // couture sous le couvercle
-    `M${BX + 1.4} ${Y(10)} Q${BX + 1.4} ${Y(14.6)} ${BX + 7} ${Y(14.6)} Q${BX + 15} ${Y(12.1)} ${BX + 23} ${Y(14.6)} Q${BX + 28.6} ${Y(14.6)} ${BX + 28.6} ${Y(10)} Q${BX + 28.6} ${Y(4.4)} ${BX + 22} ${Y(4.4)} L${BX + 8} ${Y(4.4)} Q${BX + 1.4} ${Y(4.4)} ${BX + 1.4} ${Y(10)} Z`,
+    `M3.2 ${Y(11)} L3.2 ${Y(44)} Q3.2 ${Y(53)} 14 ${Y(53)} Q24.8 ${Y(53)} 24.8 ${Y(44)} L24.8 ${Y(11)}`,
+    ln(0.7, 14.2, 27.3, 14.2), // couture sous le couvercle
+    bean(1.2),
   ],
-  dims: [] as string[],
-  vb: { x: -6, y: -66, w: 84, h: 74 },
+  dims: [
+    `${ln(-6, 0, -6, 17)} ${ln(-8, 0, -4, 0)} ${ln(-8, 17, -4, 17)}`,
+    `${ln(0, -6, 28, -6)} ${ln(0, -8, 0, -4)} ${ln(28, -8, 28, -4)}`,
+    `${ln(BX + 32, 2, BX + 32, 13.5)} ${ln(BX + 30, 2, BX + 34, 2)} ${ln(BX + 30, 13.5, BX + 34, 13.5)}`,
+  ],
+  vb: { x: -14, y: -62, w: 96, h: 74 },
 };
 const vb = (d: { x: number; y: number; w: number; h: number }) => `${d.x} ${d.y} ${d.w} ${d.h}`;
 const chapters = [
@@ -90,16 +94,20 @@ const chapters = [
         <text class="bp-t" x="0" y={Y(93)}>A — Face</text>
         <text class="bp-t" x={PX} y={Y(93)}>B — Profil</text>
       </svg>
-      <figcaption class="mono muted">Aplomb · plan schématique · 1 carreau = 20 cm</figcaption>
+      <figcaption class="mono muted">Aplomb · plan schématique · 45 × 45 × 85 cm</figcaption>
     </figure>
-    <figure class="plan-bp" data-bp="bag" data-unit="14" data-vb={JSON.stringify(bag.vb)}>
-      <svg viewBox={vb(bag.vb)} role="img" aria-label="Plan schématique du sac Fermoir, face et dessus.">
+    <figure class="plan-bp" data-bp="bag" data-unit="10" data-vb={JSON.stringify(bag.vb)}>
+      <svg viewBox={vb(bag.vb)} role="img" aria-label="Plan du sac Fermoir, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm.">
         {bag.main.map((d) => <path class="bp-l" d={d} pathLength="1" />)}
         {bag.fine.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
-        <text class="bp-t" x="0" y={Y(62)}>A — Face</text>
-        <text class="bp-t" x={BX} y={Y(21)}>B — Dessus</text>
+        {bag.dims.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
+        <text class="bp-t" x="-13" y={Y(19.5)}>H 17</text>
+        <text class="bp-t" x="10" y={Y(-10)}>L 28</text>
+        <text class="bp-t" x={BX + 35} y={Y(7)}>P 11,5</text>
+        <text class="bp-t" x="0" y={Y(58)}>A — Face</text>
+        <text class="bp-t" x={BX} y={Y(17)}>B — Dessus</text>
       </svg>
-      <figcaption class="mono muted">Fermoir · plan schématique · cotes à venir</figcaption>
+      <figcaption class="mono muted">Fermoir · plan schématique · 28 × 11,5 × 17 cm</figcaption>
     </figure>
   </div>
   <slot />
