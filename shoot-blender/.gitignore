@@ -3,3 +3,6 @@ assets/
 *.blend1
 __pycache__/
 renders/*.png
+renders/sac/
+renders/sac_brouillon/
+renders/sac_sangles.json

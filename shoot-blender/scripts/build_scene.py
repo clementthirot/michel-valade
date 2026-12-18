@@ -502,38 +502,18 @@ for i in range(1, n_doors):
     box(f"Enfilade_joint_{i}", x - 0.0015, x + 0.0015, EN_Y0 - 0.002, EN_Y0 + 0.01, PL + 0.01, EN_H - 0.04, M_GROOVE, C_ENF)
 box("Enfilade_gorge", EN_X0 + 0.01, EN_X1 - 0.01, EN_Y0 - 0.002, EN_Y0 + 0.02, EN_H - 0.052, EN_H - 0.042, M_GROOVE, C_ENF)
 
-# sac Fermoir posé sur l'enfilade
-# dernière version, celle du site ; la bandoulière n'est pas dans le GLB, elle est simulée plus bas
-BAG = os.path.join(ROOT, "public", "models", "bag.glb")
-before = set(bpy.data.objects)
-bpy.ops.import_scene.gltf(filepath=BAG)
-bag_objs = [o for o in bpy.data.objects if o not in before]
-bag = bpy.data.objects.new("Sac_Fermoir", None)
-C_ENF.objects.link(bag)
-for o in bag_objs:
-    for c in o.users_collection:
-        c.objects.unlink(o)
-    C_ENF.objects.link(o)
-    if o.parent is None:
-        o.parent = bag
-    if o.type == "MESH":
-        for p in o.data.polygons:
-            p.use_smooth = True
-BAG_POS = Vector((0.42, 1.74, EN_H))
-bag.location = BAG_POS
-bag.rotation_euler = (0, 0, math.radians(-18))
-bpy.context.view_layer.update()
+# sac Fermoir posé sur l'enfilade : construit par sac.py aux vraies cotes (28 x 11,5 x 17 cm), bandoulière simulée
+BAG_POS = Vector((0.42, 1.745, EN_H))
 import importlib, sys
 sys.path.insert(0, os.path.join(ROOT, "shoot-blender", "scripts"))
-import bandouliere
-importlib.reload(bandouliere)
+import sac
+importlib.reload(sac)
 import acier
 importlib.reload(acier)
-_att = {k: next(o for o in bag_objs if o.name.startswith(k)).matrix_world.translation.copy() for k in ("attache_g", "attache_d")}
-_mats = {m.name.split(".")[0]: m for o in bag_objs if o.type == "MESH" for m in o.data.materials}
-strap_p, strap_t, strap_move = bandouliere.simulate(
-    bag.matrix_world.copy(), _att["attache_g"], _att["attache_d"], EN_H, (EN_X0 - 0.01, EN_X1 + 0.01, EN_Y0 - 0.01, EN_Y1))
-bandouliere.build(bag.matrix_world.copy(), strap_p, strap_t, _mats["cuir"], _mats["metal"], C_ENF)
+C_BAG = collection("Sac_photo")      # shoot_sac.py vide cette collection et y pose le sac pour chaque photo
+bag_m = Matrix.Translation(BAG_POS + Vector((0, 0, sac.FOOT))) @ Matrix.Rotation(math.radians(-18), 4, "Z")
+strap_p = sac.simulate(bag_m, EN_H, (EN_X0 - 0.01, EN_X1 + 0.01, EN_Y0 - 0.01, EN_Y1))
+sac.build(bag_m, C_BAG, strap_p)
 
 ceramic = import_model("ceramic_vase_04", (-1.15, 1.75, 0.0), rot_z=-30)
 ceramic.location.z += EN_H   # cruche posée sur l'enfilade, côté gauche
@@ -689,4 +669,4 @@ scene.view_settings.look = "AgX - Medium High Contrast"
 scene.view_settings.exposure = 0.8
 scene.render.image_settings.file_format = "PNG"
 
-result = {"tripo_verts": tripo_verts, "strap_move_mm": strap_move * 1000, "strap_low_z": min(v.z for v in strap_p), "objects": len(bpy.data.objects), "chair": [o.name for o in chair_objs]}
+result = {"tripo_verts": tripo_verts, "objects": len(bpy.data.objects), "chair": [o.name for o in chair_objs]}

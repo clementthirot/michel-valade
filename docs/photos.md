@@ -21,3 +21,13 @@ Options utiles de `compose.py` : `--hang` (sac suspendu, la bandoulière sort du
 
 Masters 2400 × 3000 et aperçus : dossier projet `catalogue/` (hors dépôt). Détourages PNG pour la 3D :
 dossier projet `inputs-jpg/<produit>/detoure/`.
+
+## Scène 3D (`shoot-blender/`)
+
+Toutes les photos du sac (`sac-*`, `scene-sac`) et la galerie d'Aplomb (`scene-*`) sont des images de synthèse.
+Le sac est construit par `scripts/sac.py` (28 × 11,5 × 17 cm), ses poses et cadrages sont dans `scripts/shoot_sac.py` :
+
+```
+blender -b shoot-blender/shoot_aplomb.blend --python shoot-blender/scripts/shoot_sac.py -- [noms…] [--brouillon]
+node tools/photos/scene.mjs [noms…]
+```

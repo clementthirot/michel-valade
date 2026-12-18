@@ -76,7 +76,7 @@ export const pieces: Piece[] = [
   {
     slug: 'fermoir',
     photo: 'sac-anse-nouee',
-    gallery: ['scene-sac', 'sac-ouvert', 'sac-detail-grain', 'scene-chaise-sac', 'sac-anse-nouee', 'sac-profil', 'sac-detail-doublure', 'sac-ouvert-cote', 'sac-face', 'sac-fond', 'sac-trois-quarts', 'sac-porte-face'],
+    gallery: ['scene-sac', 'sac-ouvert', 'sac-detail-grain', 'sac-detail-charniere', 'sac-anse-nouee', 'sac-porte-face', 'sac-detail-passant', 'sac-detail-doublure', 'sac-chaise', 'sac-dos', 'sac-detail-cote', 'sac-fond', 'sac-ouvert-cote', 'scene-chaise-sac', 'sac-profil', 'sac-trois-quarts', 'sac-face'],
     model: u('/models/bag.glb'), // modélisé d'après les photos (Blender, Draco + WebP, 370 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
     height: 22.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/strap.ts)
     name: 'Fermoir',

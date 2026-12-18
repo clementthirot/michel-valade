@@ -1,14 +1,3 @@
-sac-face|sac/IMG_4847.jpg|--hang --fill 0.97 --ground 0.88 --fillw 0.86
-sac-profil|sac/IMG_4848.jpg|--hang --fill 0.97 --ground 0.88 --fillw 0.86
-sac-dos|sac/IMG_4849.jpg|--hang --fill 0.97 --ground 0.88 --fillw 0.86
-sac-trois-quarts|sac/IMG_4865.jpg|--fill 0.6 --fillw 0.86
-sac-anse-nouee|sac/IMG_4879.jpg|--fill 0.62 --fillw 0.84
-sac-anse-posee|sac/IMG_4864.jpg|--fill 0.6 --fillw 0.84
-sac-porte-face|sac/IMG_4868.jpg|--hang --fill 0.96 --ground 0.86 --cut-top 0.02
-sac-porte-dos|sac/IMG_4871.jpg|--hang --fill 0.97 --ground 0.86
-sac-ouvert|sac/IMG_4856.jpg|--fill 0.66 --fillw 0.86 --erase 0,0.27,0.035,0.41
-sac-ouvert-cote|sac/IMG_4858.jpg|--fill 0.66 --fillw 0.86 --erase 0,0,0.2,0.12
-sac-fond|sac/IMG_4853.jpg|--fill 0.74 --fillw 0.7
 chaise-trois-quarts|chaise/IMG_4749.jpg|--fill 0.8 --fillw 0.8 --ground 0.9
 chaise-face|chaise/IMG_4753.jpg|--fill 0.8 --fillw 0.8 --ground 0.9
 chaise-trois-quarts-droite|chaise/IMG_4751.jpg|--fill 0.8 --fillw 0.8 --ground 0.9
