@@ -28,13 +28,36 @@ const primary = piece.status === 'avenir'
   : { label: 'Commander', href: orderHref, alt: { label: 'Prendre rendez-vous à l’atelier', href: contactHref('rendez-vous', piece.slug) } };
 const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 ---
-<Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld} preloadChair={piece.kind === 'chaise'}>
-  <article class="fiche" data-kind={piece.kind}>
-    <!-- F1 · Entrée : titre géant derrière l'objet -->
+<Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld}>
+  <!-- F1 · Entrée : la photo principale, le nom, le prix et la commande -->
+  <section class="f-head wrap" id="fhead">
+    <div class="f-lead"><div class="f-lead-img" data-parallax-lead><Photo name={piece.gallery[0]} eager sizes="(max-width: 900px) 112vw, 64vw" /></div></div>
+    <div class="f-info">
+      <p class="mono muted">{piece.kindLabel} · {statusLabel[piece.status]} · N° {pad(piece.serie.number)} / {pad(piece.serie.total)}</p>
+      <h1 class={`f-name vt-name-${piece.slug}`}>{piece.name}</h1>
+      <p class="lead accroche">{piece.line}</p>
+      <p class="desc">{piece.intro}</p>
+      <div class="buy">
+        <span class="price serif">{priceLabel(piece)}</span>
+        <a class="btn solid order-link" href={primary.href}>{primary.label}</a>
+        {piece.status === 'avenir' && <p class="mono muted pre-note">Précommande sans débit · vous êtes prévenu à l’ouverture</p>}
+        <a class="link-line" href={primary.alt.href}>{primary.alt.label}</a>
+      </div>
+      <a class="link-line to-3d" href="#modele-3d">Voir le modèle 3D ↓</a>
+    </div>
+  </section>
+
+  <!-- F2 · Photos 4:5 (scène 3D et photos détourées), parallax léger au scroll -->
+  <section class="wrap f-photos" aria-label={`Photos de ${piece.name}`}>
+    <Galerie names={piece.gallery.slice(1)} />
+  </section>
+
+  <!-- F3 · Modèle 3D : titre géant derrière l'objet, points d'intérêt et caractéristiques -->
+  <article class="fiche" data-kind={piece.kind} id="modele-3d">
     <div class="f-stage light" id="fstage">
-      <h1 class={`giant vt-name-${piece.slug}`} id="giant">{piece.name}</h1>
+      <p class="giant" id="giant" aria-hidden="true">{piece.name}</p>
       <div class="viewer" id="viewer" data-piece={JSON.stringify(data)}></div>
-      <p class="mono f-top">{piece.kindLabel} · {statusLabel[piece.status]}</p>
+      <p class="mono f-top">Modèle 3D</p>
       <p class="mono f-num">N° <span class="ctr" data-auto>{pad(piece.serie.number)}</span> / {pad(piece.serie.total)}</p>
       <nav class="details" aria-label="Détails de la pièce">
         <ul>
@@ -56,20 +79,8 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       )}
     </div>
 
-    <!-- F2–F4 · Panneau d'information -->
+    <!-- Panneau : points d'intérêt, puis caractéristiques -->
     <div class="f-panel warm" id="panel">
-      <section class="f-intro">
-        <p class="mono muted">{piece.kindLabel} · {statusLabel[piece.status]} · N° {pad(piece.serie.number)} / {pad(piece.serie.total)}</p>
-        <p class="lead accroche" data-r1>{piece.line}</p>
-        <p class="desc">{piece.intro}</p>
-        <div class="buy">
-          <span class="price serif">{priceLabel(piece)}</span>
-          <a class="btn solid order-link" href={primary.href}>{primary.label}</a>
-          {piece.status === 'avenir' && <p class="mono muted pre-note">Précommande sans débit · vous êtes prévenu à l’ouverture</p>}
-          <a class="link-line" href={primary.alt.href}>{primary.alt.label}</a>
-        </div>
-      </section>
-
       <section class="chapters" aria-label="Points d’intérêt">
         {piece.hotspots.map((h, i) => (
           <div class="chap" data-i={i}>
@@ -119,13 +130,6 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     </section>
   )}
 
-  <!-- F4c · Photos 4:5 (scène 3D et photos détourées), parallax léger au scroll -->
-  <section class="section wrap f-photos" aria-labelledby="photos-titre">
-    <p class="eyebrow reveal">Photos</p>
-    <h2 class="h2 reveal" id="photos-titre">{piece.kind === 'sac' ? 'Fermé, ouvert, de près' : 'Sous tous les angles'}</h2>
-    <Galerie names={piece.gallery} />
-  </section>
-
   <!-- F5 · L'autre pièce -->
   <section class="autre light">
     <Band words={[other.name, other.kindLabel, other.name, 'Fait à la main en France']} />
@@ -169,11 +173,20 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     gsap.to(giant, { opacity: 0.18, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 40%', scrub: true } });
   }
 
-  // barre CTA mobile après F1
-  const bar = document.getElementById('ctabar')!;
-  if (mobile) ScrollTrigger.create({ trigger: stageEl, start: 'bottom top', onEnter: () => bar.classList.add('on'), onLeaveBack: () => bar.classList.remove('on') });
+  // photo principale : même glissement léger que la galerie
+  const leadImg = document.querySelector('[data-parallax-lead]');
+  if (leadImg && !reduce) gsap.fromTo(leadImg, { yPercent: 0 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.f-lead', start: 'top top', end: 'bottom top', scrub: true } });
 
+  // barre CTA mobile une fois le bloc de commande passé
+  const bar = document.getElementById('ctabar')!;
+  if (mobile) ScrollTrigger.create({ trigger: document.querySelector('.buy')!, start: 'bottom top', onEnter: () => bar.classList.add('on'), onLeaveBack: () => bar.classList.remove('on') });
+
+  // le modèle 3D est sous la galerie : on ne le charge qu'à l'approche (ou tout de suite via #modele-3d)
+  const near = new Promise<void>((ok) => new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); ok(); } }, { rootMargin: '1200px 0px' }).observe(stageEl));
+  // la pièce se dévoile quand elle est vraiment à l'écran
+  const seen = new Promise<void>((ok) => new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); ok(); } }, { threshold: 0.35 }).observe(stageEl));
   (async () => {
+    await near;
     const { Viewer } = await import('../../scripts/viewer');
     const THREE = await import('three');
     const v = new Viewer(el);
@@ -184,8 +197,8 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       ? { theta: 20, phi: 16, r: 1.55, tx: c.x, ty: c.y - 0.03, tz: c.z + 0.08, fov: 30 }
       : { theta: 30, phi: 10, r: 3.5, tx: 0, ty: 0.05, tz: 0, fov: 30 };
     Object.assign(v.rig, home);
-    if (!reduce) { v.drift = 4; v.reveal(obj, 1.2); }
-    giantText.ready.then(() => setTimeout(() => giantText.play(), reduce ? 0 : 250));
+    if (!reduce) v.drift = 4;
+    seen.then(() => { if (!reduce) v.reveal(obj, 1.2); giantText.ready.then(() => setTimeout(() => giantText.play(), reduce ? 0 : 250)); });
 
     // coloris du sac : la teinte du cuir change, la lumière de fond suit
     document.querySelectorAll<HTMLButtonElement>('.sw-btn').forEach((b, _, all) => b.addEventListener('click', () => {
@@ -288,13 +301,22 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   .f-panel { position: relative; z-index: 3; width: calc(5 / 12 * 100%); margin-left: auto; padding: 120px var(--gutter) 96px; }
   :global(.f-anim) .f-panel { box-shadow: -40px 0 80px rgba(0,0,0,.25); }
-  .f-intro { display: grid; gap: 24px; }
-  .f-intro > p { margin: 0; }
-  .accroche { font-size: clamp(28px, 2.6vw, 38px); line-height: 1.15; }
+  /* F1 · entrée */
+  .f-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(12px, 1.6vw, 28px); padding-top: 104px; align-items: start; }
+  .f-lead { grid-column: 1 / span 7; position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
+  .f-lead-img { position: absolute; inset: -6%; will-change: transform; }
+  .f-lead-img :global(picture) { display: block; height: 100%; }
+  .f-lead-img :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .f-info { grid-column: 9 / span 4; position: sticky; top: 104px; display: grid; gap: 20px; }
+  .f-info > p { margin: 0; }
+  .f-name { font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 7.4vw, 124px); line-height: .9; letter-spacing: -0.03em; margin: 0 0 4px -0.04em; }
+  .to-3d { justify-self: start; }
+  .f-photos { padding-block: clamp(40px, 8vw, 130px) clamp(96px, 16vh, 200px); }
+  .fiche { scroll-margin-top: 0; }
+  .accroche { font-size: clamp(22px, 1.9vw, 28px); line-height: 1.2; }
   .desc { max-width: 46ch; }
-  .buy { display: grid; gap: 18px; justify-items: start; padding-block: 32px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 16px; }
+  .buy { display: grid; gap: 18px; justify-items: start; padding-block: 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .price { font-size: 32px; }
-  .chapters { margin-top: 48px; }
   .chap { min-height: 70vh; display: grid; align-content: center; gap: 12px; border-bottom: 1px solid var(--line); }
   .chap-n { color: var(--cognac); margin: 0; }
   .chap-t { font-size: 28px; font-weight: 400; margin: 0; }
@@ -329,21 +351,26 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   .cta-bar { display: none; }
   @media (max-width: 900px) {
-    .variants { top: 118px; transform: none; } .var-row { grid-auto-flow: column; justify-content: start; }
+    .variants { top: 60px; right: var(--gutter); transform: none; grid-template-columns: auto auto; justify-content: start; gap: 12px; }
+    .var-label, .var-row { grid-column: 1 / -1; margin: 0; }
+    .open-btn { margin-top: 0; padding: 10px 12px; }
+    .var-row { grid-auto-flow: column; justify-content: start; }
     .f-stage { position: relative; height: 75svh; min-height: 480px; }
     .giant { font-size: clamp(5rem, 26vw, 9rem); }
-    .f-top { top: 92px; }
-    .f-num { bottom: 76px; }
+    .f-top { top: 24px; }
+    .f-num { display: none; }
     .hint { display: none; }
     .details { left: var(--gutter); right: var(--gutter); bottom: 16px; }
     .details ul { justify-content: center; }
     .f-panel { width: 100%; padding-top: 56px; }
+    .f-head { padding-top: 84px; row-gap: 28px; }
+    .f-lead, .f-info { grid-column: 1 / -1; }
+    .f-info { position: static; }
+    .f-photos { padding-top: 40px; }
     .chap { min-height: 0; padding-block: 32px; }
     .cta-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); background: var(--ivoire); color: var(--encre); border-top: 1px solid var(--filet); transform: translateY(100%); transition: transform .6s var(--ease); }
     .cta-bar.on { transform: none; }
     .cta-bar .serif { font-size: 24px; }
     .cta-bar .btn { padding: 14px 18px; letter-spacing: .2em; }
   }
-  /* F4c · galerie photo */
-  .f-photos .h2 { margin-bottom: 40px; }
 </style>
