@@ -31,3 +31,10 @@ for m in ["dry_branches_medium_01", "ceramic_vase_03", "wooden_stool_02", "ceram
     for rel, inc in g.get("include", {}).items():
         save(inc["url"], os.path.join(base, rel))
     print("model", m)
+
+# tapis : ambientCG Carpet016 (CC0)
+import io, zipfile
+d = os.path.join(OUT, "textures", "Carpet016_acg")
+if not os.path.exists(os.path.join(d, "Carpet016_2K-JPG_Color.jpg")):
+    zipfile.ZipFile(io.BytesIO(get("https://ambientcg.com/get?file=Carpet016_2K-JPG.zip"))).extractall(d)
+print("tex Carpet016")

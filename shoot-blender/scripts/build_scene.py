@@ -194,11 +194,6 @@ M_CEIL = limewash("Plafond_chaux", (0.70, 0.66, 0.60), (0.78, 0.74, 0.67), noise
 # béton ciré clair, un peu satiné
 M_FLOOR = limewash("Beton_cire", (0.55, 0.53, 0.50), (0.66, 0.64, 0.60), rough=(0.38, 0.55),
                    noise_scale=0.7, bump_tex="smooth_concrete_floor", bump_scale=0.4, bump_strength=0.04)
-# tapis en laine tissée : couleur unie lin, relief de tissage
-M_RUG = limewash("Tapis_laine_tissee", (0.80, 0.71, 0.58), (0.90, 0.81, 0.67), rough=(0.92, 1.0),
-                 noise_scale=6.0, bump_tex="wool_boucle", bump_scale=2.5, bump_strength=1.0,
-                 color_from_bump=0.55)
-M_RUG.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = 0.6
 M_LINEN = pbr_material("Abat_jour_lin", "rough_linen", scale=4.0,
                        tint=(0.95, 0.92, 0.86), rough_mul=1.0, bump=0.2, sat=0.3, val=1.2)
 # l'abat-jour laisse passer un peu de lumière
@@ -217,6 +212,11 @@ g.inputs["Base Color"].default_value = (0.78, 0.72, 0.64, 1)
 g.inputs["Transmission Weight"].default_value = 1.0
 g.inputs["Roughness"].default_value = 0.02
 g.inputs["IOR"].default_value = 1.47
+_n = M_GLASS.node_tree.nodes; _l = M_GLASS.node_tree.links
+_tr = _n.new("ShaderNodeBsdfTransparent"); _tr.inputs["Color"].default_value = (0.90, 0.86, 0.80, 1)
+_lp = _n.new("ShaderNodeLightPath"); _mx = _n.new("ShaderNodeMixShader")
+_l.new(_lp.outputs["Is Shadow Ray"], _mx.inputs[0]); _l.new(g.outputs[0], _mx.inputs[1]); _l.new(_tr.outputs[0], _mx.inputs[2])
+_l.new(_mx.outputs[0], _n["Material Output"].inputs["Surface"])
 
 # ---------------------------------------------------------------- la pièce
 box("Sol", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, BACK_Y + WALL_T, -0.1, 0.0, M_FLOOR, C_ROOM)
@@ -226,7 +226,7 @@ box("Mur_droit", RIGHT_X, RIGHT_X + WALL_T, FRONT_Y, BACK_Y, 0, H, M_WALL, C_ROO
 box("Mur_face", LEFT_X - WALL_T, RIGHT_X + WALL_T, FRONT_Y - WALL_T, FRONT_Y, 0, H, M_WALL, C_ROOM)
 
 # mur gauche percé d'une grande fenêtre verticale à embrasure profonde
-WIN_Y0, WIN_Y1, WIN_Z0, WIN_Z1 = -1.35, -0.2, 0.32, 3.0
+WIN_Y0, WIN_Y1, WIN_Z0, WIN_Z1 = -2.1, -0.2, 0.32, 3.0
 left = box("Mur_gauche", LEFT_X - WALL_T, LEFT_X, FRONT_Y, BACK_Y, 0, H, M_WALL, C_ROOM)
 cutter = box("decoupe_fenetre", LEFT_X - WALL_T - 0.2, LEFT_X + 0.2, WIN_Y0, WIN_Y1, WIN_Z0, WIN_Z1, None, C_ROOM)
 mod = left.modifiers.new("Fenetre", "BOOLEAN")
@@ -241,9 +241,78 @@ for o in C_ROOM.objects:
     bv.segments = 3
     bv.limit_method = "ANGLE"
 
+# volet à barres horizontales dans l'embrasure : il hache le soleil en bandes
+BAR_PITCH, BAR_H, BAR_D = 0.125, 0.055, 0.03
+BAR_X = LEFT_X - 0.30
+C_SHUT = collection("Volet_barres")
+z = WIN_Z0 + BAR_PITCH / 2
+while z < WIN_Z1:
+    box("Volet_barre", BAR_X - BAR_D / 2, BAR_X + BAR_D / 2, WIN_Y0, WIN_Y1, z - BAR_H / 2, z + BAR_H / 2, M_BLACK, C_SHUT)
+    z += BAR_PITCH
+for i in range(4):      # montants verticaux
+    y = WIN_Y0 + 0.02 + i * (WIN_Y1 - WIN_Y0 - 0.04) / 3
+    box("Volet_montant", BAR_X - 0.02, BAR_X + 0.02, y - 0.02, y + 0.02, WIN_Z0, WIN_Z1, M_BLACK, C_SHUT)
+
 # ---------------------------------------------------------------- tapis
-rug = box("Tapis", -1.85, 1.15, -0.6, 1.45, 0.0, 0.014, M_RUG, C_PROPS)
-bv = rug.modifiers.new("Arrondi", "BEVEL"); bv.width = 0.006; bv.segments = 2
+# tapis en laine bouclée épaisse : matériau ambientCG Carpet016 (CC0), relief réellement déplacé
+RUG_DIR = os.path.join(ASSETS, "textures", "Carpet016_acg")
+RUG_TILE = 0.55                     # un motif de texture = 55 cm
+RX0, RX1, RY0, RY1 = -1.85, 1.15, -0.6, 1.45
+
+
+def rug_img(kind, non_color=True):
+    im = bpy.data.images.load(os.path.join(RUG_DIR, f"Carpet016_2K-JPG_{kind}.jpg"), check_existing=True)
+    if non_color:
+        im.colorspace_settings.name = "Non-Color"
+    return im
+
+
+M_RUG = bpy.data.materials.new("Tapis_laine_Carpet016")
+nt = M_RUG.node_tree; n = nt.nodes; l = nt.links
+bsdf = n["Principled BSDF"]
+uv = n.new("ShaderNodeUVMap")
+def rug_tex(kind, non_color=True):
+    t = n.new("ShaderNodeTexImage"); t.image = rug_img(kind, non_color)
+    l.new(uv.outputs["UV"], t.inputs["Vector"])
+    return t
+tc_ = rug_tex("Color", False); ao_ = rug_tex("AmbientOcclusion"); ro_ = rug_tex("Roughness"); no_ = rug_tex("NormalGL")
+hsv = n.new("ShaderNodeHueSaturation")
+hsv.inputs["Saturation"].default_value = 0.8; hsv.inputs["Value"].default_value = 1.05
+l.new(tc_.outputs["Color"], hsv.inputs["Color"])
+mao = n.new("ShaderNodeMix"); mao.data_type = "RGBA"; mao.blend_type = "MULTIPLY"
+mao.inputs["Factor"].default_value = 1.0
+l.new(hsv.outputs["Color"], mao.inputs[6]); l.new(ao_.outputs["Color"], mao.inputs[7])
+l.new(mao.outputs[2], bsdf.inputs["Base Color"])
+l.new(ro_.outputs["Color"], bsdf.inputs["Roughness"])
+nm = n.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.0
+l.new(no_.outputs["Color"], nm.inputs["Color"]); l.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+bsdf.inputs["Sheen Weight"].default_value = 0.5
+bsdf.inputs["Sheen Roughness"].default_value = 0.6
+
+me = bpy.data.meshes.new("Tapis")
+bm = bmesh.new()
+sx, sy = RX1 - RX0, RY1 - RY0
+bmesh.ops.create_grid(bm, x_segments=int(sx / 0.004), y_segments=int(sy / 0.004), size=0.5)
+bmesh.ops.scale(bm, vec=(sx, sy, 1), verts=bm.verts)
+uvl = bm.loops.layers.uv.new("UVMap")
+for f in bm.faces:
+    for lp in f.loops:
+        co = lp.vert.co
+        lp[uvl].uv = ((co.x + sx / 2) / RUG_TILE, (co.y + sy / 2) / RUG_TILE)
+bm.to_mesh(me); bm.free()
+rug = bpy.data.objects.new("Tapis", me)
+C_PROPS.objects.link(rug)
+rug.location = ((RX0 + RX1) / 2, (RY0 + RY1) / 2, 0.012)
+for p in me.polygons:
+    p.use_smooth = True
+dtex = bpy.data.textures.new("Tapis_relief", "IMAGE")
+dtex.image = rug_img("Displacement")
+dsp = rug.modifiers.new("Relief_laine", "DISPLACE")
+dsp.texture = dtex; dsp.texture_coords = "UV"; dsp.uv_layer = "UVMap"
+dsp.strength = 0.016; dsp.mid_level = 0.5
+sol = rug.modifiers.new("Epaisseur", "SOLIDIFY")
+sol.thickness = 0.012; sol.offset = -1; sol.use_rim = True
+rug.data.materials.append(M_RUG)
 
 # ---------------------------------------------------------------- vase en verre à bulles
 profile = [(0.0, 0.0), (0.075, 0.0), (0.095, 0.03), (0.098, 0.07), (0.075, 0.11),
@@ -360,7 +429,7 @@ for i, (h, lean, az) in enumerate([(1.05, 7, 200), (1.18, 13, 150), (0.95, 18, 3
     pampa(i, h, lean, az)
 
 # ---------------------------------------------------------------- lampadaire noir à potence
-LX, LY = 2.25, 1.6
+LX, LY = 2.12, 1.6
 box("Lampe_socle", LX - 0.16, LX + 0.16, LY - 0.16, LY + 0.16, 0, 0.022, M_BLACK, C_PROPS)
 box("Lampe_mat", LX - 0.009, LX + 0.009, LY - 0.009, LY + 0.009, 0.022, 1.78, M_BLACK, C_PROPS)
 box("Lampe_mat_2", LX - 0.009 - 0.05, LX + 0.009 - 0.05, LY - 0.009, LY + 0.009, 0.95, 1.78, M_BLACK, C_PROPS)
@@ -434,7 +503,8 @@ for i in range(1, n_doors):
 box("Enfilade_gorge", EN_X0 + 0.01, EN_X1 - 0.01, EN_Y0 - 0.002, EN_Y0 + 0.02, EN_H - 0.052, EN_H - 0.042, M_GROOVE, C_ENF)
 
 # sac Fermoir posé sur l'enfilade
-BAG = os.path.join(ROOT, "assets", "models-source", "bag-blender.glb")
+# dernière version, celle du site ; la bandoulière n'est pas dans le GLB, elle est simulée plus bas
+BAG = os.path.join(ROOT, "public", "models", "bag.glb")
 before = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=BAG)
 bag_objs = [o for o in bpy.data.objects if o not in before]
@@ -452,6 +522,16 @@ for o in bag_objs:
 BAG_POS = Vector((0.42, 1.74, EN_H))
 bag.location = BAG_POS
 bag.rotation_euler = (0, 0, math.radians(-18))
+bpy.context.view_layer.update()
+import importlib, sys
+sys.path.insert(0, os.path.join(ROOT, "shoot-blender", "scripts"))
+import bandouliere
+importlib.reload(bandouliere)
+_att = {k: next(o for o in bag_objs if o.name.startswith(k)).matrix_world.translation.copy() for k in ("attache_g", "attache_d")}
+_mats = {m.name.split(".")[0]: m for o in bag_objs if o.type == "MESH" for m in o.data.materials}
+strap_p, strap_t, strap_move = bandouliere.simulate(
+    bag.matrix_world.copy(), _att["attache_g"], _att["attache_d"], EN_H, (EN_X0 - 0.01, EN_X1 + 0.01, EN_Y0 - 0.01, EN_Y1))
+bandouliere.build(bag.matrix_world.copy(), strap_p, strap_t, _mats["cuir"], _mats["metal"], C_ENF)
 
 ceramic = import_model("ceramic_vase_04", (-1.15, 1.75, 0.0), rot_z=-30)
 ceramic.location.z += EN_H   # cruche posée sur l'enfilade, côté gauche
@@ -529,7 +609,7 @@ wn["Background"].inputs["Strength"].default_value = 1.0
 # soleil rasant qui entre par la fenêtre et dessine une diagonale sur le mur du fond
 sun_data = bpy.data.lights.new("Soleil", "SUN")
 sun_data.energy = 9.0
-sun_data.angle = math.radians(1.6)      # ombres douces
+sun_data.angle = math.radians(0.53)     # taille réelle du soleil : les bandes du volet restent lisibles
 sun_data.color = (1.0, 0.89, 0.74)
 sun = bpy.data.objects.new("Soleil", sun_data)
 C_LIGHT.objects.link(sun)
@@ -542,12 +622,12 @@ sun.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
 # portail de lumière dans la fenêtre (aide Cycles à échantillonner le ciel)
 pd = bpy.data.lights.new("Portail_fenetre", "AREA")
-pd.shape = "RECTANGLE"; pd.size = WIN_Y1 - WIN_Y0; pd.size_y = WIN_Z1 - WIN_Z0
+pd.shape = "RECTANGLE"; pd.size = WIN_Z1 - WIN_Z0; pd.size_y = WIN_Y1 - WIN_Y0
 pd.cycles.is_portal = True
 portal = bpy.data.objects.new("Portail_fenetre", pd)
 C_LIGHT.objects.link(portal)
 portal.location = (LEFT_X - WALL_T + 0.01, (WIN_Y0 + WIN_Y1) / 2, (WIN_Z0 + WIN_Z1) / 2)
-portal.rotation_euler = (0, math.radians(90), 0)
+portal.rotation_euler = (0, math.radians(-90), 0)   # tourné vers la pièce
 
 # réflecteur doux côté appareil photo (comme un grand panneau blanc hors champ)
 fd = bpy.data.lights.new("Reflecteur", "AREA")
@@ -575,12 +655,12 @@ def camera(name, loc, target, lens, fstop=None, focus=None):
     o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
     return o
 
-camera("Cam_1_ensemble", (0.35, -2.7, 0.95), (-0.25, 1.2, 0.85), 30, 8)
+camera("Cam_1_ensemble", (0.35, -2.7, 0.95), (0.16, 1.2, 0.86), 35, 8)
 camera("Cam_2_trois_quarts", on_chair(1.35, -1.75, 0.78), on_chair(0, 0, 0.5), 60, 4)
 camera("Cam_3_profil", on_chair(2.4, -0.2, 0.62), on_chair(0, 0.02, 0.52), 60, 5.6)
 camera("Cam_4_detail", on_chair(0.55, -0.62, 0.66), on_chair(0.2, -0.21, 0.46), 100, 2.8)
 # le sac : même axe que la vue 3/4, mise au point sur le sac (la chaise passe en flou au premier plan)
-camera("Cam_5_sac", (0.9, -0.6, 1.05), BAG_POS + Vector((0, 0, 0.16)), 85, 2.8)
+camera("Cam_5_sac", (0.9, -0.6, 1.05), BAG_POS + Vector((0, 0, 0.07)), 85, 2.8)
 # passage chaise -> sac : la chaise en amorce floue, mise au point sur le sac
 camera("Cam_6_chaise_vers_sac", (-1.25, -0.35, 0.92), BAG_POS + Vector((0, 0, 0.14)), 70, 2.0)
 scene.camera = bpy.data.objects["Cam_1_ensemble"]
@@ -607,4 +687,4 @@ scene.view_settings.look = "AgX - Medium High Contrast"
 scene.view_settings.exposure = 0.8
 scene.render.image_settings.file_format = "PNG"
 
-result = {"objects": len(bpy.data.objects), "chair": [o.name for o in chair_objs]}
+result = {"strap_move_mm": strap_move * 1000, "strap_low_z": min(v.z for v in strap_p), "objects": len(bpy.data.objects), "chair": [o.name for o in chair_objs]}
