@@ -15,7 +15,7 @@ import ContactCard from '../components/ContactCard.astro';
 import { riche } from '../lib/texte';
 import t from '../textes/accueil.json';
 import { services, servicesTitre } from '../textes/commun.json';
-import { SITE_NAME, COLLECTION } from '../data/site';
+import { SITE_NAME } from '../data/site';
 import { bySlug, pad, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
 const fermoir = bySlug('fermoir');
@@ -27,7 +27,9 @@ const jsonld = {
     { '@type': 'WebSite', name: SITE_NAME, inLanguage: 'fr-FR' },
   ],
 };
-const home = { aplomb: spec(aplomb) };
+const home = { aplomb: spec(aplomb), fermoir: spec(fermoir) };
+// les deux maisons en très grand, derrière la scène : même texte hors du cadre et dans le cadre (entre son fond et la 3D)
+const maisons = SITE_NAME.split(' × ').map((m) => m.split(' '));
 const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } as const;
 const buyPhoto = { aplomb: 'scene-chaise-profil', fermoir: 'sac-trois-quarts' } as const;
 // même lien de commande que la fiche produit (coloris par défaut pour le sac)
@@ -43,10 +45,11 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     {/* sans JS et en mouvement réduit, le hook reste une page normale (is-static) ; retiré ici, avant le premier affichage */}
     <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.remove('is-static');</script>
     <div class="hook-in">
+      <p class="maisons" aria-hidden="true">{maisons.map((m) => <span>{m.map((w) => <><b>{w}</b>{' '}</>)}</span>)}</p>
       <div class="frame" id="frame">
+        <p class="maisons" aria-hidden="true">{maisons.map((m) => <span>{m.map((w) => <><b>{w}</b>{' '}</>)}</span>)}</p>
         <div class="stage" id="stage" aria-hidden="true"></div>
       </div>
-      <p class="eyebrow hook-kicker" id="hook-kicker">{SITE_NAME} · {COLLECTION}</p>
       <h1 class="hook-title" id="hook-title"><span class="hl">{t.ouverture.ligne1}</span> <span class="hl hl-2">{t.ouverture.ligne2}</span></h1>
       <p class="mono hook-cue" id="hook-cue" aria-hidden="true">Faire défiler<span></span></p>
       <!-- les rôles : la chaise glisse à droite, le texte arrive à gauche -->
@@ -183,7 +186,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
 
   const hook = $('#hook'), frame = $('#frame'), stage = $('#stage');
-  const title = $('#hook-title'), kicker = $('#hook-kicker'), cue = $('#hook-cue');
+  const title = $('#hook-title'), maisons = $$('.maisons', hook), cue = $('#hook-cue');
   const roles = $('#roles'), lead = $('#roles-lead'), tubeTxt = $('#tube-txt'), next = $('#pieces');
   const photos = $$('.hx', $('#helix'));
 
@@ -196,7 +199,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     W = innerWidth; H = frame.clientHeight;
     const w = mobile ? W * 0.68 : Math.min(Math.max(W * 0.27, 300), 470);
     const h = Math.min(w * 1.32, H * (mobile ? 0.56 : 0.66));
-    const top = (H - h) / 2 + H * 0.03;
+    const top = (H - h) / 2 - H * (mobile ? 0 : 0.02);
     const cw = mobile ? W * 0.36 : Math.min(Math.max(W * 0.14, 170), 260);
     G = { S: { t: top, r: (W - w) / 2, b: H - h - top, l: (W - w) / 2 }, C: centered(cw, cw * 1.25), nS: mobile ? 0.48 : Math.min(0.3, (cw * 1.9) / W), cw,
       R: mobile ? W * 0.5 : Math.min(W * 0.3, 520), P: H * (mobile ? 0.42 : 0.5),
@@ -268,23 +271,24 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
       title.style.visibility = '';
       intro.to(ins, { ...G.S, duration: 1.4, ease: 'expo.inOut', onUpdate: setFrame }, 0)
         .fromTo(chars, { opacity: 0, filter: 'blur(14px)', yPercent: 40 }, { opacity: 1, filter: 'blur(0px)', yPercent: 0, duration: 1.5, ease: 'expo.out', stagger: 0.035 }, 0.6)
-        .fromTo([kicker, cue], { opacity: 0, filter: 'blur(8px)', y: 16 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 1, ease: 'expo.out', stagger: 0.1 }, 1.3);
+        .fromTo(maisons, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.8, ease: 'expo.out' }, 0.3)
+        .fromTo(cue, { opacity: 0, filter: 'blur(8px)', y: 16 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 1, ease: 'expo.out' }, 1.3);
       if (introDone) intro.progress(1); else intro.play();
     });
     ['wheel', 'touchmove', 'keydown'].forEach((e) => addEventListener(e, () => intro.timeScale(3), { once: true, passive: true }));
   }
 
-  /* ---------- 3D : la chaise seule, dans le cadre ---------- */
+  /* ---------- 3D : le sac posé sur la chaise, dans le cadre ---------- */
   import('../scripts/viewer').then(async ({ Viewer }) => {
     const v = new Viewer(stage);
     // A : la chaise tient dans le cadre ; Z : plein écran, tournée et rapprochée ;
     // Pv : plein écran, la chaise à droite du texte ; Cv : réduite dans sa photo du ruban
-    const A = { theta: 28, phi: 12, r: mobile ? 5.4 : 6.3, tx: 0, ty: 0.02, tz: 0, fov: 30 };
+    const A = { theta: 28, phi: 12, r: mobile ? 5.2 : 5.3, tx: 0, ty: mobile ? 0.02 : -0.1, tz: 0, fov: 30 };
     const Z = { theta: -38, phi: 6, r: mobile ? 4.1 : 3.1, tx: 0, ty: mobile ? -0.16 : 0.06, tz: 0, fov: 30 };
     const Pv = { theta: -70, phi: 8, r: mobile ? 6.4 : 4.4, tx: 0, ty: 0.04, tz: 0, fov: 30 };
     const Cv = { theta: -140, phi: 10, r: mobile ? 11 : 11.5, tx: 0, ty: 0.02, tz: 0, fov: 30 };
     Object.assign(v.rig, A); v.renderer.toneMappingExposure = 1.05; v.keyFollow = true;
-    const chair = await v.showSingle(data.aplomb);
+    const chair = await v.stageDuo(data.aplomb, data.fermoir).ready;
     (v.shadow.material as any).opacity = 0.35;
     // l'ombre portée au sol, claire tant que le titre passe dessus (gris moyen, elle l'effacerait), pleine ensuite
     const cast = (v.scene.children as any[]).find((o) => o.material?.isShadowMaterial)?.material ?? { opacity: 0 };
@@ -323,7 +327,8 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
       tl.fromTo(ins, { ...G.S }, { t: 0, r: 0, b: 0, l: 0, duration: 0.1, ease: 'power2.inOut', onUpdate: setFrame, ...iv }, 0)
         .fromTo(v.rig, { ...A }, { ...Z, duration: 0.12, ease: 'power1.inOut', ...iv }, 0)
         .fromTo(title, { opacity: 1, filter: 'blur(0px)', yPercent: 0, scale: 1 }, { opacity: 0, filter: 'blur(18px)', yPercent: -35, scale: 1.06, duration: 0.05, ease: 'power1.in', ...iv }, 0.004)
-        .fromTo([kicker, cue], { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(8px)', y: -20, duration: 0.025, ...iv }, 0)
+        .fromTo(cue, { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(8px)', y: -20, duration: 0.025, ...iv }, 0)
+        .fromTo(maisons, { opacity: 1, y: 0 }, { opacity: 0, y: -60, duration: 0.07, ease: 'power1.in', ...iv }, 0.015)
         .fromTo(cast, { opacity: castSoft }, { opacity: castFull, duration: 0.06, ...iv }, 0.04)
         .fromTo(stage, { x: 0, y: 0 }, { x: G.shiftX, y: G.shiftY, duration: 0.08, ease: 'power3.inOut', ...iv }, 0.11)
         .to(v.rig, { ...Pv, duration: 0.1, ease: 'power2.inOut' }, 0.12)
@@ -383,13 +388,17 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   .stage { position: absolute; inset: 0; opacity: 0; }
   .is-static .stage { opacity: 1; }
   .stage :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
-  .hook-title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-46%); margin: 0; z-index: 3000; pointer-events: none; text-align: center;
-    font-family: var(--serif); font-weight: 400; font-size: clamp(3.4rem, 10.5vw, 12rem); line-height: 0.92; letter-spacing: -0.025em;
+  .hook-title { position: absolute; left: 0; right: 0; top: calc(max(100svh, 560px) - 108px); translate: 0 -100%; margin: 0; z-index: 3000; pointer-events: none; text-align: center;
+    font-family: var(--serif); font-weight: 400; font-size: min(6.6vw, 10.5svh); line-height: 1; letter-spacing: -0.025em;
     /* différence avec ce qui est derrière : encre sur le fond ivoire (fond − encre ≈ cette teinte), ivoire sur le cuir noir */
     color: rgb(218 215 210); mix-blend-mode: difference; }
   .hook-title .hl { display: block; }
-  .hook-title .hl-2 { color: var(--bone-dim); }
-  .hook-kicker { position: absolute; left: 0; right: 0; top: calc(84px + 2vh); margin: 0; text-align: center; z-index: 3000; }
+  .hook-title .hl:first-child { font-size: .62em; line-height: 1.15; letter-spacing: -0.015em; } /* pyramide : la première ligne est plus courte, la seconde fait la base */
+  /* Metal Nature / Brunette Paris, en grand derrière la chaise */
+  .maisons { position: absolute; left: 0; right: 0; top: calc(76px + 1svh); margin: 0; text-align: center; pointer-events: none; white-space: nowrap;
+    font-family: var(--serif); font-size: min(17.5vw, 33svh); line-height: .86; letter-spacing: -0.035em; color: rgb(20 20 20 / .13); }
+  .maisons span { display: block; }
+  .maisons b { font-weight: 500; }
   .hook-cue { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; color: var(--bone-dim); z-index: 3000; }
   .hook-cue span { position: relative; width: 1px; height: 36px; overflow: hidden; background: var(--line); }
   .hook-cue span::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--bone); animation: cue 2.4s var(--ease) infinite; }
@@ -406,7 +415,6 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   .is-static .roles { position: relative; top: auto; transform: none; width: auto; visibility: visible; padding-block: clamp(64px, 12vh, 140px); }
   .is-static .hook-in { height: auto; }
   .is-static .frame { position: relative; height: 100svh; min-height: 560px; }
-  .is-static .hook-title { top: calc(max(50svh, 280px) - var(--up, 0px)); }
   .is-static .hook-cue { display: none; }
   /* le cylindre de photos */
   .hook-in { perspective: 1500px; }
@@ -430,7 +438,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   :global(html.js) .hook:not(.is-static) .next { visibility: hidden; }
   .next .sec-head { margin-bottom: clamp(20px, 3.4vh, 40px); gap: 10px; }
   .is-static .next { position: relative; inset: auto; min-height: 100svh; }
-  :global(html.js) .hook:not(.is-static) .hook-kicker, :global(html.js) .hook:not(.is-static) .hook-cue { opacity: 0; }
+  :global(html.js) .hook:not(.is-static) .maisons, :global(html.js) .hook:not(.is-static) .hook-cue { opacity: 0; }
 
   /* 2 · cartes */
   .sec-head { display: grid; gap: 18px; margin-bottom: clamp(40px, 7vh, 80px); }
@@ -495,8 +503,8 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   .sv .muted { font-size: 14px; }
 
   @media (max-width: 900px) {
-    .hook-title { font-size: clamp(3rem, 15vw, 5.4rem); --up: 16vw; top: calc(50% - var(--up)); } /* la 2e ligne passe entre le dossier et l'assise */
-    .hook-kicker { top: calc(72px + 1vh); padding-inline: var(--gutter); }
+    .hook-title { font-size: min(8.8vw, 64px); }
+    .maisons { font-size: min(27vw, 15svh); } .maisons b { display: block; } /* un mot par ligne */
     .roles { top: calc(76px + 1vh); transform: none; width: 100%; gap: 14px; }
     .roles-lead { font-size: clamp(22px, 6.4vw, 30px); max-width: 22ch; }
     .roles-cols { gap: 16px; margin-top: 0; }

@@ -88,7 +88,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   <!-- F5 · L'autre pièce : un plein écran cliquable, juste avant le pied de page -->
   <section class="autre" aria-label="L’autre pièce">
     <a class="autre-link" href={u(`/pieces/${other.slug}`)}>
-      <span class="autre-fond" style={`--at:${decor.at}`} data-parallax>
+      <span class="autre-fond" style={`--at:${decor.at}`} data-parallax="8">
         <Photo name={decor.large} alt="" sizes="(max-aspect-ratio: 1/1) 1px, 100vw" class="large" />
         <Photo name={decor.haut} alt="" sizes="(max-aspect-ratio: 1/1) 100svh, 1px" class="haut" />
       </span>
@@ -141,6 +141,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   // bascule Photos | Modèle 3D. Le panneau masqué est en display:none : le viewer cesse de rendre, puis se remesure seul.
   let model: ReturnType<typeof loadModel> | undefined;
+  let photosY = 0; // position dans la galerie, retrouvée en revenant aux photos
   const setMode = (mode: Mode) => {
     scene.dataset.mode = mode;
     tabs.forEach((t) => { const on = t.dataset.mode === mode; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
@@ -152,7 +153,11 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     ScrollTrigger.refresh();
   };
   tabs.forEach((t, i) => {
-    t.addEventListener('click', () => setMode(t.dataset.mode as Mode));
+    t.addEventListener('click', () => {
+      const mode = t.dataset.mode as Mode; if (mode === scene.dataset.mode) return;
+      if (mode === '3d') { photosY = scrollY; setMode(mode); scrollTo({ top: 0, behavior: 'instant' }); }
+      else { setMode(mode); scrollTo({ top: photosY, behavior: 'instant' }); }
+    });
     t.addEventListener('keydown', (e) => {
       const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (to === undefined) return;
@@ -165,7 +170,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   // le modèle est en haut de la page : on y remonte si on était plus bas (avant la bascule sur grand écran, car la page raccourcit)
   const toTop = () => {
-    if (scene.querySelector('.sc-bar')!.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: mobile && !reduce ? 'smooth' : 'instant' });
+    if (scrollY > 40) scrollTo({ top: 0, behavior: mobile && !reduce ? 'smooth' : 'instant' });
   };
 
   // coloris du sac : les photos montrent le premier, les autres se voient sur le modèle
@@ -178,7 +183,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     // la matière suit le coloris, et la commande le reprend
     leatherOf(document.querySelector<HTMLCanvasElement>('.f-mat-canvas'))?.setColor(swatch);
     document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => { const url = new URL(a.href); url.searchParams.set('coloris', b.value); a.href = url.pathname + url.search; });
-    if (tint) { if (!mobile) toTop(); setMode('3d'); toTop(); } // mobile : remontée animée, une fois la bascule faite
+    if (tint) { if (scene.dataset.mode === 'photos') photosY = scrollY; if (!mobile) toTop(); setMode('3d'); toTop(); } // mobile : remontée animée, une fois la bascule faite
     model?.then((m) => m.setTint());
   }));
 
@@ -215,6 +220,13 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       : { theta: 30, phi: 10, r: 3.5, tx: 0, ty: 0.05, tz: 0, fov: 30 };
     Object.assign(v.rig, home);
     if (!reduce) v.drift = 4;
+    // le panneau occupe un coin du cadre : la pièce se centre dans la place qui reste
+    const panneau = document.getElementById('v-panneau')!; let cale = false;
+    new ResizeObserver(() => {
+      if (!panneau.offsetWidth) return;
+      const to = mobile ? { viewShiftY: (panneau.offsetHeight + 8) / 2 / el.clientHeight } : { viewShift: -(panneau.offsetWidth + 12) / 2 / el.clientWidth };
+      gsap.to(v, { ...to, duration: cale && !reduce ? 0.6 : 0, ease: 'power2.out', overwrite: 'auto' }); cale = true;
+    }).observe(panneau);
 
     // une seule pose à la fois : sac ouvert, sac retourné, ou point d'intérêt
     const poses = [...scene.querySelectorAll<HTMLButtonElement>('.pose-btn')];
@@ -226,12 +238,11 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
       if (b.dataset.pose === 'open') v.setBagOpen(on); else v.setBagBottom(on);
     });
     const btns = [...scene.querySelectorAll<HTMLButtonElement>('.hs-btn')];
-    const text = document.getElementById('hs-text')!, invite = text.textContent!;
+    const text = document.getElementById('hs-text')!;
     const mark = (i: number) => {
       v.setActive(i); v.drift = 0;
       btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-      text.textContent = i < 0 ? invite : data.hotspots[i].text;
-      text.classList.toggle('muted', i < 0);
+      text.textContent = i < 0 ? '' : data.hotspots[i].text;
     };
     poses.forEach((b) => b.addEventListener('click', () => {
       const pose = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.pose!;
@@ -314,7 +325,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   /* F5 · l'autre pièce */
   .autre-link { position: relative; display: grid; align-items: end; height: 100svh; min-height: 560px; overflow: hidden; color: var(--ivoire); }
   .autre-fond { position: absolute; inset: -2%; transform: translate3d(calc(var(--mx, 0) * -1.4%), calc(var(--my, 0) * -1.4%), 0); transition: transform 1.4s var(--ease); }
-  .autre-fond[data-parallax] :global(img) { position: absolute; left: 0; top: -6%; width: 100%; height: 112%; scale: none; /* marge en hauteur : image plus nette que zoomée */ object-fit: cover; object-position: var(--at); transition: transform 1.8s var(--ease); }
+  .autre-fond[data-parallax] :global(img) { position: absolute; left: 0; top: -10%; width: 100%; height: 120%; scale: none; /* marge en hauteur : image plus nette que zoomée */ object-fit: cover; object-position: var(--at); transition: transform 1.8s var(--ease); }
   .autre-fond :global(.haut) { display: none; }
   @media (max-aspect-ratio: 1/1) {
     .autre-fond :global(.large) { display: none; }

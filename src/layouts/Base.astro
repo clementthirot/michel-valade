@@ -36,6 +36,7 @@ const labo = `try{if(new URLSearchParams(location.search).has("typo"))sessionSto
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href={canonical} />
   {preloadChair && <link rel="preload" as="fetch" crossorigin href={u("/models/chair.glb?v=2")} />}
+  {preloadChair && <link rel="preload" as="fetch" crossorigin href={u("/models/bag.glb?v=3")} />}
   {preloadChair && <link rel="preload" as="fetch" crossorigin href={u("/draco/draco_wasm_wrapper.js")} />}
   {preloadChair && <link rel="preload" as="fetch" crossorigin href={u("/draco/draco_decoder.wasm")} />}
   <link rel="manifest" href={u("/manifest.webmanifest")} />

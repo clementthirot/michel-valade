@@ -18,7 +18,7 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
       shots: shots.map(([name, ratio, at], i) => {
         const first = b === 0 && c === lead && i === 0;
         // image cadrée par la hauteur : elle est plus large que son cadre
-        const k = Math.max(1, 0.9 / ratio);
+        const k = Math.max(1, 0.96 / ratio);
         const mob = first ? 1 : b === 0 ? 0.5 : spans[c] / 8;
         return { name, ratio, at, first, sizes: `(max-width: 900px) ${Math.round(mob * 100 * k)}vw, ${Math.round((spans[c] / 8) * 62 * k)}vw` };
       }),
@@ -32,7 +32,6 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
       <button type="button" role="tab" id="tab-photos" data-mode="photos" aria-controls="photos" aria-selected="true">Photos</button>
       <button type="button" role="tab" id="tab-3d" data-mode="3d" aria-controls="modele-3d" aria-selected="false" tabindex="-1">Modèle 3D</button>
     </div>
-    <p class="mono muted sc-hint">Faites tourner la pièce</p>
   </div>
 
   <div class="galerie" id="photos" role="tabpanel" aria-labelledby="tab-photos">
@@ -41,7 +40,7 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
         {b.cols.map((c) => (
           <div class:list={['col', c.lead && 'lead-col']}>
             {c.shots.map((s) => (
-              <div class:list={['tile', s.first ? 'first' : 'reveal']} style={`--r:${s.ratio};--at:${s.at ?? '50% 50%'}`} data-parallax>
+              <div class:list={['tile', s.first ? 'first' : 'reveal']} style={`--r:${s.ratio};--at:${s.at ?? '50% 50%'}`} data-parallax="8">
                 <Photo name={s.name} eager={s.first} sizes={s.sizes} />
               </div>
             ))}
@@ -55,19 +54,20 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
     <div class="cadre cadre-3d light">
       <div class="viewer" id="viewer" data-piece={JSON.stringify(data)}></div>
       <p class="mono v-load" id="v-load" role="status">Chargement du modèle</p>
-    </div>
-    <div class="side side-3d">
+      <p class="mono sc-hint">Faites tourner la pièce</p>
+    <div class="side-3d" id="v-panneau">
       <p class="mono muted hs-head">Points d’intérêt</p>
       <ul class="hs-list">
         {piece.hotspots.map((h, i) => <li><button type="button" class="mono hs-btn" data-hs={i} aria-pressed="false">{pad(i + 1)} {h.label}</button></li>)}
       </ul>
-      <p class="hs-text muted" id="hs-text" aria-live="polite">Choisissez un point pour voir le détail.</p>
+      <p class="hs-text" id="hs-text" aria-live="polite"></p>
       {piece.kind === 'sac' && (
         <div class="poses">
           <button type="button" class="mono pose-btn" data-pose="open" data-on="Fermer le sac" data-off="Ouvrir le sac" aria-pressed="false">Ouvrir le sac</button>
           <button type="button" class="mono pose-btn" data-pose="under" data-on="Reposer le sac" data-off="Voir le dessous" aria-pressed="false">Voir le dessous</button>
         </div>
       )}
+    </div>
     </div>
   </div>
 </div>
@@ -76,15 +76,13 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
   .scene { --gap: clamp(8px, 1.1vw, 20px); grid-column: 1 / span 8; align-self: start; min-width: 0; }
   .scene[data-mode='3d'] { position: sticky; top: 92px; }
 
-  /* barre : bascule à gauche, consigne du modèle à droite */
-  .sc-bar { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-bottom: 8px; }
-  .sc-bar p { margin: 0; }
-  .sc-tabs { display: flex; gap: 28px; }
-  .sc-tabs button { position: relative; height: 44px; padding: 0; border: 0; background: none; color: var(--bone-dim); font-family: var(--sans); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: color .4s var(--ease); }
-  .sc-tabs button::after { content: ''; position: absolute; left: 0; right: .2em; bottom: 8px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
-  .sc-tabs button:hover, .sc-tabs button[aria-selected='true'] { color: var(--bone); }
-  .sc-tabs button[aria-selected='true']::after { transform: none; }
-  .scene[data-mode='photos'] .sc-hint, :global(html:not(.js)) .sc-bar { display: none; }
+  /* barre : la bascule reste sous l'en-tête pendant toute la fiche ; les photos passent dessous */
+  .sc-bar { position: sticky; top: 68px; z-index: 5; display: flex; align-items: center; height: 60px; margin: -8px 0 0; background: var(--ink); }
+  .sc-tabs { display: flex; border: 1px solid var(--bone); }
+  .sc-tabs button { height: 42px; padding: 0 20px; border: 0; background: none; color: var(--bone); font-family: var(--sans); font-size: 14px; cursor: pointer; transition: color .4s var(--ease), background-color .4s var(--ease); }
+  .sc-tabs button:hover { background: var(--ink-2); }
+  .sc-tabs button[aria-selected='true'] { background: var(--encre); color: var(--ivoire); }
+  :global(html:not(.js)) .sc-bar { display: none; }
   .scene button:focus-visible { outline: 1px solid var(--cognac); outline-offset: 2px; }
 
   /* galerie : blocs d'une ou deux colonnes, même gouttière partout, hauteurs alignées en bas de chaque bloc */
@@ -92,16 +90,14 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
   .galerie[hidden], .sc-body[hidden] { display: none; }
   .tile { position: relative; aspect-ratio: var(--r); background: var(--ink-2); }
   /* marge du parallaxe en hauteur seulement (pas de zoom) : la bandoulière reste entière en largeur */
-  .tile[data-parallax] :global(img) { position: absolute; left: 0; top: -6%; width: 100%; height: 112%; scale: none; object-fit: cover; object-position: var(--at); }
+  .tile[data-parallax] :global(img) { position: absolute; left: 0; top: -10%; width: 100%; height: 120%; scale: none; object-fit: cover; object-position: var(--at); }
   /* la colonne étroite se cale sur la hauteur de l'autre : ses images se partagent la place selon leur format */
   .col:not(.lead-col) { display: flex; flex-direction: column; min-height: 100%; height: 0; }
   .col:not(.lead-col) .tile { flex: calc(1 / var(--r)) 1 0; aspect-ratio: auto; }
 
-  /* modèle 3D : cadre à hauteur d'écran, points d'intérêt à côté */
-  .sc-body { display: flex; gap: 24px; }
+  /* modèle 3D : cadre à hauteur d'écran ; points d'intérêt et actions dans un panneau posé dans le coin, sur fond clair */
   #modele-3d { scroll-margin-top: 200px; } /* l'ancre laisse la page en haut */
-  .cadre { position: relative; flex: 1; min-width: 0; height: calc(100svh - 168px); min-height: 420px; overflow: hidden; }
-  .side { flex: 0 0 clamp(170px, 24%, 260px); }
+  .cadre { position: relative; height: calc(100svh - 168px); min-height: 420px; overflow: hidden; }
   .cadre-3d { background: radial-gradient(ellipse at 50% 62%, #F7F4EF 0%, #DAD4CA 76%); }
   .cadre-3d::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 45% at 50% 55%, var(--tint, transparent), transparent 70%); opacity: .14; }
   .viewer { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
@@ -113,14 +109,19 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
   .v-load:not(.err) { animation: v-load 1.6s ease-in-out infinite alternate; }
   .v-load[hidden] { display: none; }
   @keyframes v-load { to { opacity: .35; } }
-  .side-3d { display: flex; flex-direction: column; }
+  .sc-hint { position: absolute; right: 12px; top: 12px; z-index: 4; margin: 0; padding: 6px 10px; background: rgb(244 241 235 / .92); color: var(--bone); pointer-events: none; }
+  .side-3d { position: absolute; left: 12px; bottom: 12px; z-index: 4; box-sizing: border-box; width: clamp(200px, 30%, 250px); padding: 14px 16px 6px; background: rgb(244 241 235 / .94); }
   .side-3d p { margin: 0; }
   .side-3d button { width: 100%; min-height: 44px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--bone); text-align: left; cursor: pointer; transition: color .4s var(--ease), border-color .4s var(--ease); }
+  .side-3d li:last-child button, .poses button:last-child { border-bottom: 0; }
+  .side-3d button:focus-visible { outline: 2px solid var(--bone); }
+  .side-3d button[aria-pressed='true'] { font-weight: 500; }
   .side-3d button:hover, .side-3d button[aria-pressed='true'] { color: var(--cognac); border-color: var(--cognac); }
   .hs-head { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .hs-list { margin: 0; padding: 0; list-style: none; }
-  .hs-text { padding-top: 18px; font-family: var(--serif); font-size: 20px; line-height: 1.3; }
-  .poses { margin-top: auto; border-top: 1px solid var(--line); }
+  .side-3d .hs-text { padding: 12px 0 14px; border-top: 1px solid var(--line); font-family: var(--serif); font-size: 18px; line-height: 1.3; }
+  .side-3d .hs-text:empty { display: none; }
+  .poses { border-top: 1px solid var(--line); }
 
   @media (prefers-reduced-motion: reduce) {
     .tile[data-parallax] :global(img) { top: 0; height: 100%; }
@@ -133,15 +134,14 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
     .bloc, .tile:not(.first) { order: 2; }
     .bloc:first-child .tile { aspect-ratio: var(--r); }
     .sc-bar { margin: 0; }
-    .sc-tabs { gap: 20px; }
-    .sc-tabs button { letter-spacing: .12em; }
-    .sc-body { display: block; }
-    .cadre { height: auto; aspect-ratio: 4 / 5; max-height: 76svh; width: 100%; }
-    .side-3d { margin-top: 16px; }
+    .sc-tabs { flex: 1; }
+    .sc-tabs button { flex: 1; }
+    .cadre { height: calc(100svh - 180px); max-height: 640px; }
+    .side-3d { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 2px 12px; }
     .hs-head { display: none; }
-    .hs-list, .poses { display: flex; flex-wrap: wrap; gap: 8px; }
-    .side-3d button { width: auto; padding: 10px 12px; border: 1px solid var(--line); }
-    .hs-text { min-height: calc(2.6em + 14px); padding-top: 14px; }
-    .poses { margin-top: 14px; border: 0; }
+    .hs-list { display: flex; justify-content: space-between; gap: 8px; }
+    .side-3d button { width: auto; border-bottom: 0; }
+    .poses { display: flex; justify-content: space-between; }
+    .side-3d .hs-text { font-size: 16px; padding: 10px 0; }
   }
 </style>

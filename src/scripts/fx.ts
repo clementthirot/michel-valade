@@ -289,7 +289,8 @@ function curtain(el: HTMLElement) {
  */
 function parallax(frame: HTMLElement) {
   if (reduce) return;
-  gsap.fromTo(frame, { '--py': '-5%' }, { '--py': '5%', ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } });
+  const a = Number(frame.dataset.parallax) || 5; // amplitude en % de la hauteur de l'image ; la marge du CSS doit la couvrir
+  gsap.fromTo(frame, { '--py': `-${a}%` }, { '--py': `${a}%`, ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } });
 }
 
 /** Branche tout ce qui est déclaré dans le markup. */

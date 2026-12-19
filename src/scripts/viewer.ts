@@ -168,6 +168,8 @@ export class Viewer {
   rig: Rig = { theta: 25, phi: 8, r: 4.4, tx: 0, ty: 0.05, tz: 0, fov: 32 };
   /** Décalage horizontal de l'image (fraction de largeur, négatif = objet vers la droite). */
   viewShift = 0;
+  /** Décalage vertical de l'image (fraction de hauteur, positif = objet vers le haut). */
+  viewShiftY = 0;
   keyFollow = true; drift = 0;
   chair?: THREE.Object3D; bag?: THREE.Object3D; current?: THREE.Object3D;
   clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 10); ring: THREE.Mesh;
@@ -243,7 +245,7 @@ export class Viewer {
     this.camera.lookAt(T);
     if (this.camera.fov !== R.fov) this.camera.fov = R.fov;
     const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1;
-    if (this.viewShift) this.camera.setViewOffset(w, h, this.viewShift * w, 0, w, h); else this.camera.clearViewOffset();
+    if (this.viewShift || this.viewShiftY) this.camera.setViewOffset(w, h, this.viewShift * w, this.viewShiftY * h, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     if (this.keyFollow) { const k = th + 40 * d2r; this.key.position.set(T.x + 3.6 * Math.sin(k), 4, T.z + 3.6 * Math.cos(k)); this.key.target.position.copy(T); }
   }
@@ -372,7 +374,9 @@ export class Viewer {
   stageDuo(chairSpec: PieceSpec, bagSpec: PieceSpec) {
     this.shadow.scale.setScalar(0.75);
     const bagReady = this.loadBag(bagSpec).then((bag) => {
-      bag.rotation.y = -1.05; bag.position.set(0.0, this.seatY, 0.08);
+      bag.rotation.y = 0.3; bag.position.set(0.0, this.seatY, 0.04);
+      // sous la lumière de la chaise (plus forte que celle de la fiche), le cuir est assombri pour garder sa teinte et son grain
+      for (const { m, base } of this.bagLeather) { m.color.multiplyScalar(0.6); base.copy(m.color); m.envMapIntensity = 0.7; }
       this.bag = bag; this.scene.add(bag); return bag;
     });
     const ready = Promise.all([this.loadChair(chairSpec), bagReady]).then(([chair, bag]) => {
