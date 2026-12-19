@@ -1,5 +1,5 @@
 ---
-import { u, contactHref } from '../lib/url';
+import { u } from '../lib/url';
 import { riche } from '../lib/texte';
 import { pied as t } from '../textes/commun.json';
 import { SITE_NAME } from '../data/site';
@@ -15,11 +15,9 @@ const cols = [
   { id: 'commander', title: 'Commander', links: [
     { href: u('/commande/aplomb'), label: 'Commander Aplomb' },
     { href: u('/commande/fermoir'), label: 'Précommander Fermoir' },
-    { href: contactHref('devis'), label: 'Entreprises et séries sur mesure' },
   ] },
   { id: 'contact', title: 'Contact', links: [
-    { href: contactHref('question'), label: 'Nous écrire' },
-    { href: contactHref('rendez-vous'), label: 'Prendre rendez-vous' },
+    { href: u('/contact'), label: 'Nous contacter' },
   ] },
 ];
 ---

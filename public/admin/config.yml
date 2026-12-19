@@ -494,12 +494,6 @@ collections:
               - name: contact
                 label: "Lien contact"
                 widget: string
-              - name: bouton
-                label: "Bouton"
-                widget: string
-              - name: boutonCourt
-                label: "Bouton sur mobile"
-                widget: string
               - name: signature
                 label: "Signature du menu mobile"
                 widget: string
@@ -517,9 +511,6 @@ collections:
               - name: texte
                 label: "Texte"
                 widget: text
-              - name: lien
-                label: "Lien"
-                widget: string
               - name: bouton
                 label: "Bouton"
                 widget: string

@@ -20,6 +20,7 @@ SW, ST = 0.018, 0.0036                # bandoulière : largeur, épaisseur
 RMIN = 0.026                          # rayon de pliure minimal de la sangle
 SEWN = 0.062                          # longueur cousue sur le côté
 PITCH = 0.0033                        # pas des points de couture
+FAR = 50.0                            # « loin de toute couture » (mm)
 
 
 # ------------------------------------------------------------------ contour
@@ -92,13 +93,21 @@ def soft(z):
 
 
 # ------------------------------------------------------------------ outils de maillage
-def _mesh(name, V, F, UV, mat, root, coll, sharp=40, parent=None):
+def _mesh(name, V, F, UV, mat, root, coll, sharp=40, parent=None, couture=None):
+    """couture = (double, simple) : deux jeux d'UV lus par src/scripts/couture.ts pour le relief des points sur le site.
+    Par sommet : distance à la couture en mm (FAR = aucune), position en nombre de points."""
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(map(float, v)) for v in V], [], F)
     uvl = me.uv_layers.new(name="UVMap")
     idx = np.empty(len(me.loops), dtype=np.int32)
     me.loops.foreach_get("vertex_index", idx)
     uvl.data.foreach_set("uv", np.asarray(UV, dtype=np.float32)[idx].ravel())
+    if WEB and mat.name == "Sac_cuir":
+        far = np.full((len(V), 2), FAR)
+        for k, nm in enumerate(("Couture_double", "Couture_simple")):
+            a = far if couture is None or couture[k] is None else np.asarray(couture[k], dtype=np.float32)
+            me.uv_layers.new(name=nm).data.foreach_set("uv", np.asarray(a, dtype=np.float32)[idx].ravel())
+        me.uv_layers.active_index = 0
     me.materials.append(mat)
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     if sharp:
@@ -118,7 +127,7 @@ def _sweep(rows, uvs):
     return V, F, UV
 
 
-def _wall(name, prof, mat, root, coll, inner=False, tu=None, tv=None, deform=None):
+def _wall(name, prof, mat, root, coll, inner=False, tu=None, tv=None, deform=None, couture=False):
     tu, tv = tu or TILE_U, tv or TILE_V
     rows, uvs, acc, last = [], [], 0.0, None
     for off, z in prof:
@@ -131,10 +140,17 @@ def _wall(name, prof, mat, root, coll, inner=False, tu=None, tv=None, deform=Non
         last = (off, z)
         uvs.append(np.c_[S / tu, np.full(N + 1, acc / tv)])
     V, F, UV = _sweep(rows, uvs)
-    return _mesh(name, V, [f[::-1] for f in F] if inner else F, UV, mat, root, coll)
+    cout = None
+    if couture:      # les deux coutures de la façade, et la ligne de points sous l'ourlet
+        # signe opposé d'une couture à l'autre : la distance reste continue à mi-chemin
+        d = np.stack([sg * ((S - s0 + PER / 2) % PER - PER / 2) for sg, s0 in zip((1, -1), S_SEAM)]); d = d[np.argmin(np.abs(d), 0), np.arange(N + 1)]
+        d = np.clip(d * 1000, -FAR, FAR)
+        cout = (np.vstack([np.c_[d, np.full(N + 1, (z - 0.006) / PITCH)] for _, z in prof]),
+                np.vstack([np.c_[np.full(N + 1, min((H - 0.0078 - z) * 1000, FAR)), S / PITCH] for _, z in prof]))
+    return _mesh(name, V, [f[::-1] for f in F] if inner else F, UV, mat, root, coll, couture=cout)
 
 
-def _disc(name, off, zf, mat, root, coll, up=True, tile=None):
+def _disc(name, off, zf, mat, root, coll, up=True, tile=None, edge=None):
     """Surface pleine à l'intérieur du contour ; zf(r) = hauteur selon la distance au centre (0 à 1)."""
     P = ring(off); c = np.array([0.0, (P[:, 1].min() + P[:, 1].max()) / 2 - 0.008])
     rows, uvs = [], []
@@ -142,15 +158,23 @@ def _disc(name, off, zf, mat, root, coll, up=True, tile=None):
         q = c + (P - c) * r
         rows.append(np.c_[q, np.full(N + 1, zf(r))]); uvs.append(q / np.array(tile or (TILE_U, TILE_V)))
     V, F, UV = _sweep(rows, uvs)
-    return _mesh(name, V, F if up else [f[::-1] for f in F], UV, mat, root, coll)
+    cout = None
+    if edge is not None:      # ligne de points à `edge` du bord
+        Q = V[:, :2]; dm = np.full(len(Q), 1e9)
+        for a, b in zip(P0[:-1], P0[1:]):
+            ab = b - a; t = np.clip((Q - a) @ ab / (ab @ ab), 0, 1)
+            dm = np.minimum(dm, np.linalg.norm(Q - a - t[:, None] * ab, axis=1))
+        cout = (None, np.c_[(dm - edge) * 1000, np.tile(S / PITCH, len(rows))])
+    return _mesh(name, V, F if up else [f[::-1] for f in F], UV, mat, root, coll, couture=cout)
 
 
 def _stitches(name, lines, mat, root, coll, r=0.00036, length=0.0025, pitch=PITCH):
-    """Points de fil : petits fuseaux posés dans le cuir. lines = [(points, normales)] en 3D, repère du sac."""
+    """Points de fil : petits fuseaux posés dans le cuir. lines = [(points, normales[, abscisses])] en 3D, repère du sac."""
+    if WEB: r, length = r * 1.15, 0.0027      # un peu plus présents : sur le site le sac est vu de plus loin
     V, F = [], []
-    for pts, nrm in lines:
+    for pts, nrm, *ab in lines:
         pts, nrm = np.asarray(pts, float), np.asarray(nrm, float)
-        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+        s = ab[0] if ab else np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
         for c in np.arange(pitch / 2, s[-1] - pitch / 3, pitch):
             at = lambda u, A: np.array([np.interp(u, s, A[:, k]) for k in range(3)])
             nn = at(c, nrm); nn /= np.linalg.norm(nn)
@@ -188,20 +212,26 @@ def _strip(name, pts, side, width, thick, mat, root, coll, ends=(True, True), in
     if ends[0]: w = np.minimum(w, np.sqrt(np.clip(hw ** 2 - np.clip(hw - g, 0, None) ** 2, 1e-9, None)))
     if ends[1]: w = np.minimum(w, np.sqrt(np.clip(hw ** 2 - np.clip(hw - (L - g), 0, None) ** 2, 1e-9, None)))
     h = thick / 2; nt = 0.00035; rd = 0.0007
-    V, UV, F = [], [], []
+    V, UV, F, across = [], [], [], []
     for i in range(len(g)):
         ww = w[i]; r_ = min(rd, ww * 0.5); nn_ = min(nt, ww * 0.4); li = max(ww - inset, 0)
         sec = [(-ww + r_, h), (-li, h * 0.93), (-li * 0.6, h * 1.04), (0, h * 1.07), (li * 0.6, h * 1.04), (li, h * 0.93), (ww - r_, h), (ww - r_ * .25, h * .78),
                (ww, h * 0.4), (ww - nn_, 0), (ww, -h * 0.4), (ww - r_ * .25, -h * .78),
                (ww - r_, -h), (0, -h), (-ww + r_, -h), (-ww + r_ * .25, -h * .78), (-ww, -h * 0.4), (-ww + nn_, 0), (-ww, h * 0.4), (-ww + r_ * .25, h * .78)]
         for a, b in sec:
-            V.append(C[i] + Sd[i] * a + Nn[i] * b); UV.append(((a + (0.03 if b < 0 else 0)) / TILE_U, (uv0 + g[i] + b) / TILE_V))
+            across.append(a); V.append(C[i] + Sd[i] * a + Nn[i] * b); UV.append(((a + (0.03 if b < 0 else 0)) / TILE_U, (uv0 + g[i] + b) / TILE_V))
     k = len(sec)
     for i in range(len(g) - 1):
         for a in range(k):
             F.append((i * k + a, (i + 1) * k + a, (i + 1) * k + (a + 1) % k, i * k + (a + 1) % k))
     F.append(tuple(range(k))); F.append(tuple((len(g) - 1) * k + a for a in range(k))[::-1])
-    o = _mesh(name, V, F, UV, mat, root, coll, sharp=55)
+    cout = None
+    if stitch:
+        a = np.clip(w - inset, 0, None); keep = (g > inset) & (g < L - inset)
+        ln = C + Sd * a[:, None]; ph = np.r_[0, np.cumsum(np.linalg.norm(np.diff(ln, axis=0), axis=1))]
+        ph = (ph - ph[np.argmax(keep)]) / PITCH
+        cout = (None, np.c_[(inset - (np.repeat(w, k) - np.abs(np.array(across)))) * -1000, np.repeat(ph, k)])
+    o = _mesh(name, V, F, UV, mat, root, coll, sharp=55, couture=cout)
     if stitch:
         lines = []
         for face in (1, -1):
@@ -451,7 +481,7 @@ def build(root, coll, strap=None, lid_deg=0.0):
     prof += [(-0.0002, 0.0046), (0.0, 0.0056)] + [(0.0, z) for z in np.linspace(0.008, H - 0.0105, 9 if WEB else 44)]
     prof += [(0.0001, H - 0.0090), (-0.0003, H - 0.0078), (-0.0002, H - 0.0066), (-0.0003, H - 0.0054)]
     prof += [(-0.0010 + 0.0026 * math.cos(a), H - 0.0026 + 0.0026 * math.sin(a)) for a in np.linspace(-math.pi * 0.30, math.pi * 0.75, 16)]
-    _wall("Sac_corps", prof, cu, root, coll, deform=rim)
+    _wall("Sac_corps", prof, cu, root, coll, deform=rim, couture=True)
     _disc("Sac_fond", -0.0038, lambda r: 0.0004, cu, root, coll, up=False)
     # intérieur : bande de cuir puis doublure
     zb = H - 0.030
@@ -462,7 +492,7 @@ def build(root, coll, strap=None, lid_deg=0.0):
     _disc("Sac_doublure_fond", -0.002, lambda r: 0.0045, M["doublure"], root, coll, tile=(dt, dt))
     # coutures du corps
     nr = np.c_[NRM, np.zeros(N + 1)]
-    line = lambda off, z, sg=1: (np.c_[ring(off), np.full(N + 1, z)], nr * sg)
+    line = lambda off, z, sg=1: (np.c_[ring(off), np.full(N + 1, z)], nr * sg, S)
     lines = [line(soft(H - 0.0078) + sr * 0.5 - 0.0002, H - 0.0078), line(-0.0034, H - 0.0070, -1)]
     for s0 in S_SEAM:
         for d in (-0.0029, 0.0029):
@@ -490,12 +520,12 @@ def build(root, coll, strap=None, lid_deg=0.0):
     lidm = root @ piv @ Matrix.Rotation(math.radians(-lid_deg), 4, "X") @ piv.inverted()
     z0, z1 = H + GAP, HT
     dome = lambda r: z1 + 0.0010 * (1 - r ** 4)
-    _disc("Couvercle_dessus", -0.0006, dome, cu, lidm, coll)
-    _disc("Couvercle_dessous", -0.0006, lambda r: z0, cu, lidm, coll, up=False)
+    _disc("Couvercle_dessus", -0.0006, dome, cu, lidm, coll, edge=0.0042)
+    _disc("Couvercle_dessous", -0.0006, lambda r: z0, cu, lidm, coll, up=False, edge=0.0042)
     _wall("Couvercle_bord_haut", [(0.0008, z1 - 0.0014), (0.0006, z1 - 0.0006), (0.0, z1 - 0.0001), (-0.0008, z1)], cu, lidm, coll)
     _wall("Couvercle_tranche", [(-0.0007, z0), (0.0002, z0 + 0.0004), (0.0005, z0 + 0.0012), (0.0004, z0 + 0.0022), (0.0006, z0 + 0.0030), (0.0007, z1 - 0.0013)], noir, lidm, coll)
     q = np.zeros((N + 1, 3)); q[:, 2] = 1
-    _stitches("Couvercle_fil", [(np.c_[ring(-0.0042), np.full(N + 1, z1 + 0.0002)], q), (np.c_[ring(-0.0042), np.full(N + 1, z0)], -q)], fil, lidm, coll)
+    _stitches("Couvercle_fil", [(np.c_[ring(-0.0042), np.full(N + 1, z1 + 0.0002)], q, S), (np.c_[ring(-0.0042), np.full(N + 1, z0)], -q, S)], fil, lidm, coll)
     # charnières : une patte de cuir passe du dos au dessous du couvercle, deux rivets chacune
     R3 = Matrix.Rotation(math.radians(-lid_deg), 3, "X"); pv = Vector((0, HINGE_Y + 0.0012, H + 0.0022))
     for sx in (-1, 1):

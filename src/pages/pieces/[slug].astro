@@ -266,6 +266,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .f-mat-body .eyebrow, .f-mat-note { color: inherit; opacity: .7; margin: 0; }
   .f-mat-title { font-size: clamp(3.2rem, 9vw, 9rem); }
   .f-mat-text { margin: 0; max-width: 30ch; }
+  @media (max-width: 899px) { .f-mat-note { max-width: 74vw; } } /* la note ne passe pas sur la couture */
   /* F1 · la fiche */
   .f-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(12px, 1.6vw, 28px); padding-block: 92px clamp(72px, 12vh, 140px); }
   .f-info { grid-column: 9 / span 4; align-self: start; display: grid; gap: 20px; padding: 12px 0 0 clamp(8px, 1.6vw, 32px); }

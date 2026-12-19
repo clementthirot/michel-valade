@@ -1,5 +1,5 @@
 ---
-import { u, contactHref } from '../lib/url';
+import { u } from '../lib/url';
 import { menu as t } from '../textes/commun.json';
 import { COLLECTION } from '../data/site';
 // Une seule liste : en ligne dans la barre au-dessus de 900 px, en panneau plein écran en dessous.
@@ -7,7 +7,7 @@ const links = [
   { path: '/pieces/aplomb', label: 'Aplomb' },
   { path: '/pieces/fermoir', label: 'Fermoir' },
   { path: '/artisans', label: t.artisans },
-  { path: '/contact', label: t.contact },
+  { path: '/contact', label: t.contact, bouton: true }, // seule entrée vers le contact dans le menu
 ];
 const here = Astro.url.pathname.replace(/\/$/, '');
 ---
@@ -15,14 +15,12 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   <a href={u('/')} class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
     <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
   </a>
-  <a class="rdv-court" href={contactHref('rendez-vous')}>{t.boutonCourt}</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu" class="menu" aria-label="Menu principal">
     <ul>
       {links.map((l, i) => (
-        <li style={`--i:${i}`}><a href={u(l.path)} aria-current={here === u(l.path) ? 'page' : undefined}>{l.label}</a></li>
+        <li style={`--i:${i}`}><a class={l.bouton ? 'rdv' : undefined} href={u(l.path)} aria-current={here === u(l.path) ? 'page' : undefined}>{l.label}</a></li>
       ))}
-      <li style={`--i:${links.length}`}><a class="rdv" href={contactHref('rendez-vous')}>{t.bouton}</a></li>
     </ul>
     <p class="eyebrow">{COLLECTION} · {t.signature}</p>
   </nav>
@@ -35,7 +33,6 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   .x { font-size: 11px; opacity: .6; }
   .hdr a:focus-visible, .menu-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   .menu-btn { display: none; }
-  .rdv-court { display: none; }
 
   @media (min-width: 901px) {
     .menu ul { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 40px); list-style: none; margin: 0; padding: 0; font-size: 15px; font-weight: 400; white-space: nowrap; }
@@ -47,13 +44,12 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   }
 
   @media (max-width: 900px) {
-    .rdv-court, .menu-btn { position: relative; z-index: 1; display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 400; }
+    .menu-btn { position: relative; z-index: 1; display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 400; }
     .menu-btn { background: none; border: 0; padding: 0; color: inherit; font-family: inherit; line-height: inherit; letter-spacing: inherit; cursor: pointer; }
     /* visibility : les liens du panneau fermé ne reçoivent pas le focus */
     .menu { position: fixed; inset: 0; overflow-y: auto; background: linear-gradient(160deg, var(--ivoire), var(--ink-2)); display: flex; flex-direction: column; padding: 100px var(--gutter) 40px; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path 1s var(--ease), visibility 0s 1s; }
     :global(body.menu-open) { overflow: hidden; }
     :global(body.menu-open) .menu { clip-path: inset(0); visibility: visible; transition-delay: 0s; }
-    :global(body.menu-open) .rdv-court { visibility: hidden; }
     .menu ul { list-style: none; margin: auto 0 48px; padding: 0; }
     .menu li { overflow: hidden; }
     .menu a { display: inline-block; padding-block: 4px; font-family: var(--serif); font-size: clamp(40px, 7vw, 64px); line-height: 1.1; transform: translateY(110%); transition: transform 1s var(--ease) calc(var(--i) * 70ms + 200ms), color .4s; }
@@ -63,7 +59,6 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     .menu .eyebrow { margin: 0 0 auto; }
   }
   @media (max-width: 640px) { .hdr { gap: 18px; } .mark { font-size: 14px; gap: 6px; } }
-  @media (max-width: 380px) { .rdv-court { display: none; } }
   @media (prefers-reduced-motion: reduce) { .hdr, .menu, .menu a { transition: none !important; } }
 </style>
 <script>

@@ -2,15 +2,12 @@
   "menu": {
     "artisans": "Les artisans",
     "contact": "Contact",
-    "bouton": "Prendre rendez-vous",
-    "boutonCourt": "Rendez-vous",
     "signature": "acier poli et cuir pleine fleur"
   },
   "carte": {
     "surtitre": "Contact",
     "titre": "Un projet en tête ? *Parlons-en.*",
     "texte": "Une pièce à commander, une question sur les matières, une visite de l’atelier : écrivez-nous. Michel et Harmonie vous répondent sous 48 h.",
-    "lien": "Prendre rendez-vous",
     "bouton": "Nous contacter"
   },
   "pied": {

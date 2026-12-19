@@ -90,7 +90,7 @@ export const pieces: Piece[] = [
       { cols: [[['sac-ouvert-cote', 1, '50% 50%']], [['sac-detail-passant', 0.6, '48% 50%']]], w: 5 },
       { cols: [[['scene-sac', 1.15, '50% 58%']]] },
     ],
-    model: u('/models/bag.glb?v=2'), // ?v= : à augmenter quand le fichier change ; modélisé d'après les photos (Blender, Draco + WebP, 520 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
+    model: u('/models/bag.glb?v=3'), // ?v= : à augmenter quand le fichier change ; modélisé d'après les photos (Blender, Draco + WebP, 590 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
     height: 17.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/strap.ts)
     name: 'Fermoir',
     kind: 'sac',

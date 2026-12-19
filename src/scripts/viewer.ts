@@ -1,4 +1,5 @@
 import { Strap } from './strap';
+import { stitchLeather } from './couture';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
@@ -286,9 +287,11 @@ export class Viewer {
         const obj = await this.loadNormalized(p.model, (p.height ?? 40) * CM, timeout, (o: any) => {
           const m = o.material as THREE.MeshStandardMaterial;
           m.envMapIntensity = m.name === 'metal' ? 1.2 : 1;
-          if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(1.0); }
+          if (m.name === 'cuir' && !leather.includes(m)) { leather.push(m); m.normalScale.setScalar(1.0); stitchLeather(m); }
         });
         this.bagLeather = leather.map((m) => ({ m, base: m.color.clone() }));
+        // un mm du sac dans la scène : le relief des coutures garde sa hauteur quelle que soit l'échelle
+        for (const m of leather) m.userData.mm = { value: 0.001 * obj.scale.x };
         this.bagLid = obj.getObjectByName('couvercle') ?? undefined;
         const wrap = new THREE.Group(); wrap.add(obj); wrap.name = 'bag';
         return wrap;

@@ -4,6 +4,7 @@
  * et se pose sur le sol, le corps du sac ou l'assise de la chaise. Rendue comme un ruban de cuir épais.
  */
 import * as THREE from 'three';
+import { PITCH, stitchLeather } from './couture';
 
 export type Box = { min: THREE.Vector3; max: THREE.Vector3 };
 
@@ -22,6 +23,12 @@ const KZ = DEPTH / (BACK + 0.92), MID = (BACK - 0.92) / 2;
 const zFront = (u: number) => (0.92 * oval(u) + MID) * KZ, zBack = (u: number) => -(hollow(u) - MID) * KZ;
 const KEEP = Math.round(R * (LAP0 + 0.035)), RIVET = Math.round(R * (LAP0 + 0.1));
 const GRAV = -9.81;
+
+/** Géométrie sans piqûre dans la matière du sac : distances « loin de toute couture ». */
+function sansCouture(g: THREE.BufferGeometry) {
+  const far = new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2).fill(50), 2);
+  return g.setAttribute('uv1', far).setAttribute('uv2', far);
+}
 
 export class Strap {
   mesh: THREE.Mesh;
@@ -61,8 +68,14 @@ export class Strap {
     const uv = new Float32Array((R + 1) * 4 * 2);
     for (let i = 0; i <= R; i++) for (let k = 0; k < 4; k++) { uv[(i * 4 + k) * 2] = [0, WIDTH / 0.12, WIDTH / 0.12, 0][k]; uv[(i * 4 + k) * 2 + 1] = (i * LEN) / R / 0.12; }
     this.geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    // relief de la piqûre : même matière que le sac (la couleur est partagée, le coloris suit), lignes à 6,9 mm de l'axe
+    const uv1 = new Float32Array((R + 1) * 4 * 2), uv2 = new Float32Array((R + 1) * 4 * 2).fill(50);
+    for (let i = 0; i <= R; i++) for (let k = 0; k < 4; k++) { uv1[(i * 4 + k) * 2] = [-1, 1, 1, -1][k] * WIDTH * 500; uv1[(i * 4 + k) * 2 + 1] = (i * LEN * 1000) / R / PITCH; }
+    this.geo.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2)); this.geo.setAttribute('uv2', new THREE.BufferAttribute(uv2, 2));
     this.geo.setIndex(idx);
-    this.mesh = new THREE.Mesh(this.geo, mat); this.mesh.name = 'bandouliere';
+    const cuir = mat.clone() as THREE.MeshStandardMaterial; cuir.color = (mat as THREE.MeshStandardMaterial).color; cuir.clippingPlanes = mat.clippingPlanes;
+    cuir.userData = { mm: { value: 0.001 * this.s } }; stitchLeather(cuir, 6.9, false);
+    this.mesh = new THREE.Mesh(this.geo, cuir); this.mesh.name = 'bandouliere';
     this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
     // piqûre : même ruban, recouvert d'un pointillé le long des deux bords
     const sg = new THREE.BufferGeometry();
@@ -72,16 +85,16 @@ export class Strap {
     for (let i = 0; i <= R; i++) for (let k = 0; k < 4; k++) { suv[(i * 4 + k) * 2] = [0, 1, 1, 0][k]; suv[(i * 4 + k) * 2 + 1] = (i * LEN) / R / 0.0132; }
     sg.setAttribute('uv', new THREE.BufferAttribute(suv, 2));
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
-    const cx = cv.getContext('2d')!; cx.strokeStyle = '#fff'; cx.lineWidth = 9; cx.lineCap = 'round';
-    for (const x of [30, 226]) for (let k = 0; k < 4; k++) { cx.beginPath(); cx.moveTo(x, k * 32 + 8); cx.lineTo(x, k * 32 + 24); cx.stroke(); }
-    const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
+    const cx = cv.getContext('2d')!; cx.strokeStyle = '#fff'; cx.lineWidth = 8; cx.lineCap = 'round';
+    for (const x of [30, 226]) for (let k = 0; k < 4; k++) { cx.beginPath(); cx.moveTo(x, k * 32 + 7); cx.lineTo(x, k * 32 + 25); cx.stroke(); }
+    const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 16;
     this.stitches = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: thread, roughness: 0.6, alphaMap: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     this.stitches.material.clippingPlanes = mat.clippingPlanes; this.stitches.frustumCulled = false;
     // le passant : une petite boucle de cuir autour des deux épaisseurs
     this.keeper = new THREE.Group();
     const w = 0.0215 * this.s, h = 0.0115 * this.s, t = 0.0018 * this.s, l = 0.0095 * this.s;
     for (const [y, z, sy, sz] of [[0, w / 2, h, t], [0, -w / 2, h, t], [h / 2, 0, t, w + t], [-h / 2, 0, t, w + t]]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(l, sy, sz), mat); m.position.set(0, y, z); m.castShadow = m.receiveShadow = true; this.keeper.add(m);
+      const m = new THREE.Mesh(sansCouture(new THREE.BoxGeometry(l, sy, sz)), mat); m.position.set(0, y, z); m.castShadow = m.receiveShadow = true; this.keeper.add(m);
     }
     this.rivet = new THREE.Mesh(new THREE.SphereGeometry(0.0034 * this.s, 20, 12).scale(1, 0.5, 1), metal); this.rivet.castShadow = true;
     this.reset();

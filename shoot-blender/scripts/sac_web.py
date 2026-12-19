@@ -1,6 +1,7 @@
 # Modèle 3D du sac pour le site : même construction que les photos (sac.py), maillage léger, Draco + WebP.
 # blender -b --python shoot-blender/scripts/sac_web.py        -> public/models/bag.glb
 # Noms lus par src/scripts/viewer.ts et strap.ts : matières cuir, fil, tranche, doublure, metal ;
+# UV 2 et 3 du cuir : distances aux coutures (sac.py, `couture`), lues par src/scripts/couture.ts ;
 # nœuds couvercle (pivot sur la charnière), attache_g et attache_d (départ de la bandoulière simulée).
 import bpy, os, sys
 from mathutils import Matrix, Vector
@@ -60,5 +61,5 @@ for k, nm in enumerate("xyz"): print("GLB cotes", nm, min(p[k] for p in pts), ma
 out = os.path.join(ROOT, "public", "models", "bag.glb")
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_image_format="WEBP", export_image_quality=85,
                           export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
-                          export_draco_position_quantization=14, export_draco_normal_quantization=10, export_draco_texcoord_quantization=12)
+                          export_draco_position_quantization=14, export_draco_normal_quantization=10, export_draco_texcoord_quantization=14)
 print("GLB", os.path.getsize(out) // 1024, "Ko", "pivot", tuple(piv), "charniere", sac.HINGE_X)

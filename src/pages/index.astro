@@ -34,8 +34,8 @@ const buyPhoto = { aplomb: 'scene-chaise-profil', fermoir: 'sac-trois-quarts' } 
 const orderHref = (p: typeof aplomb) => u(`/commande/${p.slug}`) + (p.variants ? `?coloris=${encodeURIComponent(p.variants[0].name)}` : '');
 // Les rôles, dans le hook (remplace l'ancien manifeste)
 const roles = [t.roles.michel, t.roles.harmonie];
-// Un seul ruban : la chaise (le cadre 3D) en tête, ces quatre photos à la suite (sac / chaise, vue large / détail), la collection en dernier.
-const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'scene-chaise-dos'] as const;
+// Un seul ruban : la chaise (le cadre 3D) en tête, ces sept photos à la suite (sac / chaise, vue large / détail), la collection en dernier.
+const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'scene-chaise-dos', 'sac-ouvert', 'scene-chaise-montant', 'sac-anse-nouee'] as const;
 ---
 <Base description={t.description} jsonld={jsonld} preloadChair>
   <!-- 1 · Hook : le cadre, la chaise, le titre -->
@@ -190,8 +190,8 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   // rb.u : avancée le long du fil (en tours) ; tilt : inclinaison de l'axe ; op : apparition des photos ;
   // ns : échelle de la collection (miniature dans le ruban → 1 en plein écran)
   const items = [frame, ...photos, next];
-  // GAP : écart entre deux photos, WIN + FADE : demi-fenêtre visible du fil (en tours) ; 2 à 3 photos à l'écran
-  const GAP = 0.4, U_END = (items.length - 1) * GAP, TILT = -14, WIN = 0.38, FADE = 0.22;
+  // GAP : écart entre deux photos, WIN + FADE : demi-fenêtre visible du fil (en tours) ; 4 à 5 photos à l'écran
+  const GAP = 0.22, U_END = (items.length - 1) * GAP, TILT = -14, WIN = 0.38, FADE = 0.22;
   const rb = { u: 0, tilt: 0, op: 0, ns: 0.3 };
   const pos = (d: number, cosT: number, sinT: number) => {
     const a = d * Math.PI * 2, x = G.R * Math.sin(a), z = G.R * Math.cos(a);
