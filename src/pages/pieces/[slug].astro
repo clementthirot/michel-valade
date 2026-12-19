@@ -34,7 +34,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   <section class="f-head wrap">
     <FicheScene piece={piece} />
     <div class="f-info" id="info">
-      <p class="mono muted">{piece.kindLabel} · {statusLabel[piece.status]} · N° {pad(piece.serie.number)} / {pad(piece.serie.total)}</p>
+      <p class="mono muted">{piece.kindLabel} · {statusLabel[piece.status]}</p>
       <h1 class="f-name">{piece.name}</h1>
       <p class="lead accroche">{piece.line}</p>
       <p class="desc">{piece.intro}</p>
@@ -60,7 +60,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
           {piece.dimensions && <tr><th class="mono">Dimensions</th><td>{piece.dimensions}</td></tr>}
           {piece.weight && <tr><th class="mono">Poids</th><td>{piece.weight}</td></tr>}
           {piece.extra?.map(([k, v]) => <tr><th class="mono">{k}</th><td>{v}</td></tr>)}
-          <tr><th class="mono">Édition</th><td>{piece.serie.total} exemplaires numérotés</td></tr>
+          <tr><th class="mono">Commande</th><td>À l’atelier ou en ligne, livraison France et Europe</td></tr>
           <tr><th class="mono">Fabrication</th><td>{piece.madeIn}</td></tr>
           {piece.delay && <tr><th class="mono">Délai</th><td>{piece.delay}</td></tr>}
         </tbody>
@@ -73,7 +73,10 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   <!-- F4b · Matière et structure -->
   <section class="f-mat" data-curtain data-leather-host>
-    <canvas class="f-mat-canvas" data-leather={leatherHex} data-stitch={piece.kind === 'sac' ? '1' : undefined} aria-hidden="true"></canvas>
+    {/* cuir raccord avec la pièce : lanières de cuir lisse tressées pour la chaise, grain bien marqué pour le sac */}
+    {piece.kind === 'chaise'
+      ? <canvas class="f-mat-canvas" data-leather="#4a3326" data-flat data-smooth="1" data-weave="150" data-sheen="0.26" data-bump="0.7" data-light-x="0.62" data-light-y="0.6" aria-hidden="true"></canvas>
+      : <canvas class="f-mat-canvas" data-leather={leatherHex} data-stitch="1" data-tile="240" data-bump="1.25" data-sheen="0.12" aria-hidden="true"></canvas>}
     <div class={`wrap f-mat-body ${piece.variants ? 'is-light' : ''}`}>
       <p class="eyebrow">Matière</p>
       <h2 class="display f-mat-title" data-chars>{piece.matiere.titre}</h2>
@@ -89,6 +92,8 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
         <Photo name={decor.large} alt="" sizes="(max-aspect-ratio: 1/1) 1px, 100vw" class="large" />
         <Photo name={decor.haut} alt="" sizes="(max-aspect-ratio: 1/1) 100svh, 1px" class="haut" />
       </span>
+      <span class="autre-spot" aria-hidden="true"></span>
+      <span class="autre-cur mono" aria-hidden="true">{other.linkLabel}</span>
       <span class="autre-texte wrap">
         <span class="mono">L’autre pièce · {other.kindLabel}</span>
         <span class="autre-name" data-r1>{other.name}</span>
@@ -110,6 +115,20 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   import { gsap, ScrollTrigger } from '../../scripts/gsap';
   import { reduce, mobile, debug } from '../../scripts/env';
   import { leatherOf } from '../../scripts/fx';
+
+  // L'autre pièce : la photo et le nom réagissent à la souris, une pastille suit le pointeur
+  const autre = document.querySelector<HTMLElement>('.autre-link');
+  if (autre && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let raf = 0, ex = 0, ey = 0;
+    const paint = () => {
+      raf = 0; const r = autre.getBoundingClientRect(); const x = ex - r.left, y = ey - r.top;
+      autre.style.setProperty('--mx', ((x / r.width) * 2 - 1).toFixed(3)); autre.style.setProperty('--my', ((y / r.height) * 2 - 1).toFixed(3));
+      autre.style.setProperty('--px', `${x}px`); autre.style.setProperty('--py', `${y}px`);
+      autre.style.setProperty('--cx', `${x}px`); autre.style.setProperty('--cy', `${y}px`);
+    };
+    autre.addEventListener('pointermove', (e) => { ex = e.clientX; ey = e.clientY; autre.classList.add('is-on'); if (!raf) raf = requestAnimationFrame(paint); });
+    autre.addEventListener('pointerleave', () => { autre.classList.remove('is-on'); autre.style.setProperty('--mx', '0'); autre.style.setProperty('--my', '0'); });
+  }
 
   const scene = document.getElementById('scene')!;
   const tabs = [...scene.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -271,7 +290,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   .f-info { grid-column: 9 / span 4; align-self: start; display: grid; gap: 20px; padding: 12px 0 0 clamp(8px, 1.6vw, 32px); }
   @media (min-width: 901px) { :global(.js) .f-info { position: sticky; top: 92px; } }
   .f-info > p { margin: 0; }
-  .f-name { font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 6.6vw, 116px); line-height: .9; letter-spacing: -0.03em; margin: 0 0 4px -0.04em; }
+  .f-name { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 4.8vw, 88px); line-height: .9; letter-spacing: -0.03em; margin: 0 0 4px -0.04em; }
   .accroche { font-size: clamp(22px, 1.9vw, 28px); line-height: 1.2; }
   .desc { max-width: 46ch; }
   .buy { display: grid; gap: 18px; justify-items: start; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); }
@@ -293,7 +312,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   /* F5 · l'autre pièce */
   .autre-link { position: relative; display: grid; align-items: end; height: 100svh; min-height: 560px; overflow: hidden; color: var(--ivoire); }
-  .autre-fond { position: absolute; inset: 0; }
+  .autre-fond { position: absolute; inset: -2%; transform: translate3d(calc(var(--mx, 0) * -1.4%), calc(var(--my, 0) * -1.4%), 0); transition: transform 1.4s var(--ease); }
   .autre-fond[data-parallax] :global(img) { position: absolute; left: 0; top: -6%; width: 100%; height: 112%; scale: none; /* marge en hauteur : image plus nette que zoomée */ object-fit: cover; object-position: var(--at); transition: transform 1.8s var(--ease); }
   .autre-fond :global(.haut) { display: none; }
   @media (max-aspect-ratio: 1/1) {
@@ -305,7 +324,20 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
   /* voile sombre sous le texte, pour le contraste */
   .autre-link::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(22,20,15,.86), rgba(22,20,15,.62) var(--voile, 32%), transparent 72%); }
   .autre-texte { position: relative; z-index: 1; display: grid; gap: 12px; padding-bottom: clamp(32px, 6vh, 64px); }
-  .autre-name { font-family: var(--serif); font-size: clamp(88px, 19vw, 340px); line-height: .9; letter-spacing: -0.03em; margin-left: -0.04em; }
+  .autre-name { font-family: var(--serif); font-size: clamp(56px, 10.5vw, 210px); line-height: .9; letter-spacing: -0.03em; margin-left: -0.04em; max-width: 12ch;
+    transform: translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * 6px), 0); transition: transform 1.4s var(--ease); }
+  /* souris : la photo glisse à l'opposé du pointeur, un halo de lumière le suit, une pastille « Découvrir » remplace le curseur */
+  .autre-spot { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .8s var(--ease);
+    background: radial-gradient(circle 32vmax at var(--px, 50%) var(--py, 50%), rgb(255 248 236 / .22), transparent 70%); mix-blend-mode: soft-light; }
+  .autre-cur { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; display: grid; place-items: center; width: 116px; height: 116px; border-radius: 50%;
+    background: rgb(244 237 228 / .92); color: #1d1a16; font-size: 10px; letter-spacing: .1em; text-align: center; padding: 14px;
+    transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-50%, -50%) scale(var(--cs, 0)); transition: transform .5s var(--ease); }
+  @media (hover: hover) and (pointer: fine) {
+    .autre-link.is-on { cursor: none; }
+    .autre-link.is-on .autre-spot { opacity: 1; }
+    .autre-link.is-on .autre-cur { --cs: 1; }
+  }
+  @media (hover: none), (pointer: coarse) { .autre-cur { display: none; } }
   .autre-bas { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; }
   .autre-bas .lead { max-width: 30ch; line-height: 1.2; }
   .autre-link .link-line::after { transform: none; } /* un seul effet au survol : le zoom de l'image */

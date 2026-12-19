@@ -99,7 +99,7 @@ export const demoProvider: CheckoutProvider = {
       ref,
       slug: item.slug,
       mode: item.mode,
-      piece: `${item.kindLabel} ${item.name}`,
+      piece: item.name,
       variant: item.variants.find((v) => v.id === order.line.variant)?.name ?? null,
       quantity: order.line.quantity,
       totals: computeTotals(order.line, order),

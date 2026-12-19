@@ -20,7 +20,7 @@ La clé reste dans ton navigateur. Pour la retirer, déconnecte-toi de `/admin`,
 
 | Tu écris | Résultat |
 | --- | --- |
-| `*Parlons-en.*` | italique |
+| `*Parlons-en.*` | mot mis en avant (plus d’italique sur le site depuis le 19/12 : le texte reste droit) |
 | `[formulaire](/contact)` | lien vers une page du site |
 | touche Entrée | retour à la ligne |
 

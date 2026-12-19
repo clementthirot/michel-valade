@@ -31,7 +31,7 @@ type View = { id: string; main: string[]; fine: string[]; link?: string[]; dims:
 const bean = (o: number) => `M${o} ${Y(7.75)} Q${o} ${Y(13.5 - o)} 6.5 ${Y(13.5 - o)} Q14 ${Y(11.4 - o)} 21.5 ${Y(13.5 - o)} Q${28 - o} ${Y(13.5 - o)} ${28 - o} ${Y(7.75)} Q${28 - o} ${Y(2 + o)} 21 ${Y(2 + o)} L7 ${Y(2 + o)} Q${o} ${Y(2 + o)} ${o} ${Y(7.75)} Z`;
 const pieces: { id: string; name: string; notes: string[]; views: View[] }[] = [
   // Chaise Aplomb, cotes provisoires 45 × 85 × 45 cm, barre carrée 1,5 cm
-  { id: 'chair', name: 'Aplomb', notes: ['Chaise', '45 × 45 × 85 cm'], views: [
+  { id: 'chair', name: 'Chaise à lanières', notes: ['Chaise', '45 × 45 × 85 cm'], views: [
     { id: 'chair-face',
       main: [
         ...post(0, 0, 1.5, 85), ...post(43.5, 0, 1.5, 85), // montants (pieds et dossier alignés)
@@ -54,7 +54,7 @@ const pieces: { id: string; name: string; notes: string[]; views: View[] }[] = [
       label: { x: 0, y: 90, t: 'B — Chaise, profil' } },
   ] },
   // Sac Fermoir, 28 × 11,5 × 17 cm (Clément, 2026-12-18), dessiné 1,5 fois plus grand que la chaise (ZOOM_BAG dans plan.ts)
-  { id: 'bag', name: 'Fermoir', notes: ['Sac, agrandi 1,5 fois', '28 × 11,5 × 17 cm'], views: [
+  { id: 'bag', name: 'Sac à arc', notes: ['Sac, agrandi 1,5 fois', '28 × 11,5 × 17 cm'], views: [
     { id: 'bag-face',
       main: [
         `M0 ${Y(15.5)} L0 ${Y(5)} Q0 ${Y(0)} 5 ${Y(0)} L23 ${Y(0)} Q28 ${Y(0)} 28 ${Y(5)} L28 ${Y(15.5)} Z`, // corps
@@ -90,7 +90,7 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
       </div>
     </div>
     <figure class="plan-bp">
-      <svg role="img" aria-label="Planche des deux pièces. Chaise Aplomb, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm. Sac Fermoir, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm.">
+      <svg role="img" aria-label="Planche des deux pièces. Chaise à lanières, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm. Sac à arc, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm.">
         {pieces.map((p) => (
           <g data-p={p.id}>
             <path class="bp-l bp-f bp-sol" pathLength="1" />

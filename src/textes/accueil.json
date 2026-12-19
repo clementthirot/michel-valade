@@ -1,66 +1,117 @@
 {
-  "description": "Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris.",
+  "description": "Chaise à lanières et Sac à arc : des créations en acier et en cuir, faites à la main par deux artisans français, Metal Nature et Brunette Paris. Fabriquées à la commande, livrées en France et en Europe.",
   "ouverture": {
     "ligne1": "Découvrez les créations",
-    "ligne2": "d'un duo d'artisans"
+    "ligne2": "de deux artisans français"
   },
   "roles": {
-    "surtitre": "A chaque artisan sa spécialité",
-    "phrase": "C'est l'association du métal et du cuir qui permet de fabriquer des objets de design originaux à porter et pour habiller votre intérieur.",
+    "surtitre": "Deux artisans, deux spécialités",
+    "phrase": "Le métal et le cuir, réunis pour créer des objets de design originaux : à porter, ou pour habiller votre intérieur.",
     "michel": {
       "maison": "Metal Nature",
       "nom": "Michel",
-      "matiere": "L’acier",
-      "texte": "Dessine la structure, cintre la barre, la soude et la polit jusqu’au miroir."
+      "matiere": "Le métal",
+      "texte": "Dessine la structure, cintre l’acier, le soude et le polit jusqu’au miroir."
     },
     "harmonie": {
       "maison": "Brunette Paris",
       "nom": "Harmonie",
       "matiere": "Le cuir",
-      "texte": "Sélectionne les peaux une à une, coupe, coud au point sellier et teint chaque tranche à la main."
+      "texte": "Sélectionne les peaux, les découpe, les coud au point sellier et finit chaque tranche à la main."
     }
   },
   "ruban": [
     {
-      "surtitre": "Aplomb · Fermoir",
-      "titre": "Deux matières,\n*une seule ligne.*"
+      "surtitre": "Chaise à lanières · Sac à arc",
+      "titre": "Le métal et le cuir,\ndans le même objet."
     },
     {
-      "surtitre": "Acier · veau pleine fleur",
-      "titre": "Dessinées ensemble,\n*faites à la main.*"
+      "surtitre": "Acier poli · cuir pleine fleur",
+      "titre": "Dessinées ensemble,\nfaites à la main."
     }
   ],
   "collection": {
-    "surtitre": "La collection",
-    "titre": "Deux pièces, deux éditions."
+    "surtitre": "Les créations",
+    "titre": "Une chaise, un sac."
   },
   "plan": {
-    "surtitre": "Le processus · du plan à la pièce",
+    "surtitre": "Du dessin à la pièce finie",
     "chapitres": [
       {
         "qui": "Michel · Metal Nature",
-        "titre": "Le trait, puis l’acier.",
-        "texte": "Michel dessine chaque pièce : une ligne, une proportion, un équilibre. Puis il cintre la barre d’acier, la soude et la polit jusqu’au miroir."
+        "titre": "Dessiner, puis façonner l’acier.",
+        "texte": "Michel dessine la pièce et ses proportions. Il cintre ensuite l’acier, soude chaque jonction et polit la structure jusqu’au miroir : elle est rigide, stable et sans aspérité."
       },
       {
         "qui": "Harmonie · Brunette Paris",
-        "titre": "La peau, choisie à la main.",
-        "texte": "Harmonie choisit les cuirs un à un, pour leur grain et leur souplesse. Elle trace, coupe, coud au point sellier et teint chaque tranche."
+        "titre": "Sélectionner, couper, coudre le cuir.",
+        "texte": "Harmonie sélectionne les peaux pour leur grain et leur tenue, puis découpe chaque élément. Elle coud au point sellier, à la main, et teint puis lisse chaque tranche pour un cuir qui dure et se patine bien."
       }
     ]
+  },
+  "etapes": {
+    "surtitre": "Comment nous fabriquons",
+    "titre": "Les étapes, du métal au cuir",
+    "texte": "Chaque pièce passe par les deux ateliers. Voici les gestes qui la rendent solide, confortable et durable.",
+    "metal": {
+      "titre": "Le métal, chez Metal Nature",
+      "liste": [
+        {
+          "titre": "Dessin",
+          "texte": "Michel dessine la structure et fixe ses proportions. C’est là que se jouent la stabilité de la chaise et l’équilibre de la ligne."
+        },
+        {
+          "titre": "Cintrage",
+          "texte": "L’acier est courbé à partir de barres droites. Une courbe continue évite les points faibles et donne une ligne nette."
+        },
+        {
+          "titre": "Soudure",
+          "texte": "Chaque jonction est soudée, puis reprise à la lime. La structure ne bouge pas et ne montre aucune vis."
+        },
+        {
+          "titre": "Polissage",
+          "texte": "L’acier est poli jusqu’au miroir. La surface est lisse au toucher et s’entretient d’un simple chiffon."
+        }
+      ]
+    },
+    "cuir": {
+      "titre": "Le cuir, chez Brunette Paris",
+      "liste": [
+        {
+          "titre": "Sélection",
+          "texte": "Harmonie choisit chaque peau pour son grain, sa souplesse et son épaisseur. Une bonne peau tient sa forme et se patine avec les années."
+        },
+        {
+          "titre": "Découpe",
+          "texte": "Chaque élément est tracé puis découpé à la main, dans la meilleure partie de la peau, là où le cuir est le plus régulier."
+        },
+        {
+          "titre": "Couture",
+          "texte": "Les pièces sont cousues au point sellier, avec deux aiguilles. Si un fil casse, la couture tient quand même."
+        },
+        {
+          "titre": "Teinture des tranches",
+          "texte": "Les bords coupés sont teints à la main. Ils prennent la couleur du cuir et sont protégés de l’usure."
+        },
+        {
+          "titre": "Finition",
+          "texte": "Les tranches sont poncées puis lissées, et le cuir est contrôlé avant assemblage. Le bord reste net et ne s’effiloche pas."
+        }
+      ]
+    }
   },
   "artisans": {
     "surtitre": "Les artisans",
     "titre": "Deux ateliers, une collection.",
-    "michel": "Metal Nature · l’acier",
+    "michel": "Metal Nature · le métal",
     "harmonie": "Brunette Paris · le cuir",
-    "texte": "Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie choisit les peaux, coupe, coud au point sellier et teint chaque tranche à la main.",
+    "texte": "Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie sélectionne les peaux, les découpe, les coud au point sellier et finit chaque tranche à la main.",
     "lien": "Rencontrer les artisans"
   },
   "acquerir": {
-    "surtitre": "Acquérir",
-    "titre": "Une pièce, chez vous.",
-    "texte": "Chaque pièce est numérotée, livrée avec son certificat en France et en Europe. Une question avant de choisir : réponse sous 48 h.",
+    "surtitre": "Commander",
+    "titre": "Deux façons de commander.",
+    "texte": "À l’atelier : venez voir les pièces, toucher les cuirs et passer commande sur place. En ligne : commandez depuis le site, la pièce est fabriquée pour vous à l’atelier puis livrée chez vous, en France et en Europe. Une question avant de choisir ? Réponse sous 48 h.",
     "commander": "Commander",
     "precommander": "Rejoindre la précommande"
   }

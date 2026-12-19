@@ -9,10 +9,11 @@
 import type { Typo } from '../lib/typo';
 
 export const typo: Typo = {
-  // Titres, noms des pièces, chapôs (--serif)
-  titres: { famille: 'Instrument Serif', source: 'google', graisses: [400], italique: true, repli: "'Times New Roman', serif", reglages: {} },
+  // Titres, noms des pièces, chapôs (--serif, mais c'est une sans) : Mona Sans semi-condensée (largeur 87,5), OFL.
+  // Fichier variable 200–900 servi déjà calé en semi-condensé (recherche : /mnt/project-files/typo/recherche-typo.md, 2026-12-19).
+  titres: { famille: 'Mona Sans SemiCondensed', source: 'fichiers', fichiers: [{ fichier: 'mona-sans-semi-condensed-latin.woff2', graisse: '200 900', italique: false }], repli: "'Arial Narrow', system-ui, sans-serif", reglages: { taille: 0.9, interlettrage: 0.01, interligne: 1.06, italique: 'jamais' } },
   // Texte courant, boutons, menu (--sans)
-  texte: { famille: 'Geist', source: 'google', graisses: [300, 400, 500], italique: false, repli: 'system-ui, sans-serif', reglages: {} },
+  texte: { famille: 'Geist', source: 'google', graisses: [300, 400, 500], italique: false, repli: 'system-ui, sans-serif', reglages: { italique: 'jamais' } },
   // Petites capitales techniques : repères, cotes, légendes (--mono)
   mono: { famille: 'Geist Mono', source: 'google', graisses: [400], italique: false, repli: 'ui-monospace, monospace', reglages: {} },
 };

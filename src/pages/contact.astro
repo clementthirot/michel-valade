@@ -26,8 +26,8 @@ import Base from '../layouts/Base.astro';
         <label class="field"><span>Pièce concernée</span>
           <select name="piece">
             <option value="">—</option>
-            <option value="aplomb">Aplomb</option>
-            <option value="fermoir">Fermoir</option>
+            <option value="aplomb">Chaise à lanières</option>
+            <option value="fermoir">Sac à arc</option>
             <option value="autre">Autre</option>
           </select>
         </label>
@@ -90,7 +90,7 @@ import Base from '../layouts/Base.astro';
   .field[hidden] { display: none; }
   .field.full { grid-column: 1 / -1; }
   .field span { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--bone-dim); }
-  .field em { text-transform: none; letter-spacing: 0.02em; font-style: italic; }
+  .field em { text-transform: none; letter-spacing: 0.02em; font-style: normal; }
   .field select { appearance: none; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--bone); font-family: var(--serif); font-size: 22px; font-weight: 300; padding: 8px 0 10px; border-radius: 0; outline: none; color-scheme: light; cursor: pointer; }
   .field select:focus { border-bottom-color: var(--bone); }
   .field input, .field textarea { background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--bone); font-family: var(--serif); font-size: 22px; font-weight: 300; padding: 8px 0 10px; border-radius: 0; outline: none; transition: border-color 0.4s var(--ease); resize: vertical; color-scheme: light; }

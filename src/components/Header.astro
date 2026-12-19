@@ -2,10 +2,12 @@
 import { u, contactHref } from '../lib/url';
 import { menu as t } from '../textes/commun.json';
 import { COLLECTION } from '../data/site';
+import aplomb from '../textes/aplomb.json';
+import fermoir from '../textes/fermoir.json';
 // Une seule liste : en ligne dans la barre au-dessus de 900 px, en panneau plein écran en dessous.
 const links = [
-  { path: '/pieces/aplomb', label: 'Aplomb' },
-  { path: '/pieces/fermoir', label: 'Fermoir' },
+  { path: '/pieces/aplomb', label: aplomb.nom },
+  { path: '/pieces/fermoir', label: fermoir.nom },
   { path: '/artisans', label: t.artisans },
   { path: '/contact', label: t.contact },
 ];
@@ -57,7 +59,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     .menu ul { list-style: none; margin: auto 0 48px; padding: 0; }
     .menu li { overflow: hidden; }
     .menu a { display: inline-block; padding-block: 4px; font-family: var(--serif); font-size: clamp(40px, 7vw, 64px); line-height: 1.1; transform: translateY(110%); transition: transform 1s var(--ease) calc(var(--i) * 70ms + 200ms), color .4s; }
-    .menu a:hover, .menu a[aria-current] { color: var(--cognac); font-style: italic; }
+    .menu a:hover, .menu a[aria-current] { color: var(--cognac); font-style: normal; }
     .menu a:focus-visible { outline-offset: -2px; }
     :global(body.menu-open) .menu a { transform: none; }
     .menu .eyebrow { margin: 0 0 auto; }

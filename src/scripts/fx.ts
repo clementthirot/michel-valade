@@ -92,17 +92,32 @@ export function initVeil() {
 // Le drapé (grandes ondulations) est calculé dans le shader.
 const LEATHER = NOISE + `
 varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uRes, uLight; uniform vec3 uColor;
-uniform float uTile, uBump, uSheen, uStitch, uSweep, uDrape;
+uniform float uTile, uBump, uSheen, uStitch, uSweep, uDrape, uWeave, uSmooth;
 float drape(vec2 p){ vec2 q = p + .6 * vec2(fbm(p * .5), fbm(p * .5 + 3.7)); return fbm(q * .7) + .35 * sin(q.x * 1.3 + q.y * .6); }
 void main(){
   vec2 px = vUv * uRes; vec2 asp = vec2(uRes.x / uRes.y, 1.);
   vec3 t = texture2D(tMap, px / uTile).rgb;
-  vec2 nm = t.xy * 2. - 1.;
+  // cuir lisse (uSmooth) : le grain photographié s'efface, il ne reste qu'un léger moiré
+  vec2 nm = (t.xy * 2. - 1.) * (1. - uSmooth * .88);
+  float tb = mix(t.b, .5, uSmooth * .75);
+  // tressage (uWeave = largeur d'une lanière en px) : lanières croisées dessus-dessous, bords arrondis,
+  // creux entre les lanières et là où l'une plonge sous l'autre
+  vec2 wG = vec2(0.); float ao = 1., tone = 0.;
+  if (uWeave > 0.){
+    vec2 q = px / uWeave; vec2 c = floor(q), f = fract(q);
+    bool hTop = mod(c.x + c.y, 2.) < 1.;
+    float a = (hTop ? f.y : f.x) * 2. - 1., al = hTop ? f.x : f.y;
+    float edge = smoothstep(.8, 1., abs(a));
+    float gA = -sign(a) * edge * 1.8, gL = cos(al * 3.14159) * .3;
+    wG = hTop ? vec2(gL, gA) : vec2(gA, gL);
+    ao = (1. - smoothstep(.9, 1., abs(a)) * .75) * (1. - pow(1. - sin(al * 3.14159), 2.) * .35);
+    tone = h21(hTop ? vec2(c.y, 7.) : vec2(c.x, 3.)) - .5;
+  }
   // drapé : gradient du bruit fractal (amplitude réglable, nulle pour un panneau tendu)
   vec2 dM = vec2(0.);
   if (uDrape > 0.){ vec2 p = vUv * asp * 2.2; float E = .03;
     dM = vec2(drape(p + vec2(E, 0.)) - drape(p - vec2(E, 0.)), drape(p + vec2(0., E)) - drape(p - vec2(0., E))) / (2. * E) * uDrape; }
-  vec3 n = normalize(vec3(nm * uBump - dM * .16, 1.));
+  vec3 n = normalize(vec3(nm * uBump - dM * .16 - wG * .55, 1.));
   // lumière ponctuelle au-dessus du cuir, à la position du pointeur
   vec3 Lp = vec3(uLight * uRes, uRes.y * .55); vec3 Lv = Lp - vec3(px, 0.);
   float dist = length(Lv.xy) / uRes.y; vec3 L = normalize(Lv);
@@ -111,9 +126,9 @@ void main(){
   float diff = max(dot(n, L), 0.);
   float spec = pow(max(dot(n, H), 0.), 36.) * uSheen;                       // satiné, jamais brillant
   float sweep = exp(-pow((vUv.x + vUv.y * .4 - uSweep) * 3.2, 2.)) * .25;  // balayage lié au scroll
-  vec3 base = pow(uColor, vec3(2.2)) * (1. + (t.b - .5) * .9);
+  vec3 base = pow(uColor, vec3(2.2)) * (1. + (tb - .5) * .9) * (1. + tone * .14);
   vec3 lin = base * (.5 + .72 * diff * att - .12 * (1. - att)) + mix(vec3(1., .97, .92), base * 2., .35) * spec * (att * att + sweep);
-  vec3 col = pow(lin, vec3(1. / 2.2));
+  vec3 col = pow(lin * ao, vec3(1. / 2.2));
   // couture sellier optionnelle (points obliques en bas)
   if (uStitch > .5){ float y = vUv.y - .14; float line = smoothstep(.006, .0, abs(y));
     float dash = step(.45, fract((vUv.x * asp.x) * 26. + y * 40.)); col = mix(col, uColor * 1.25 + .08, line * dash * .9);
@@ -136,7 +151,8 @@ export type LeatherHandle = { setColor: (hex: string, d?: number) => void; el: H
 /**
  * Cuir éclairé à la souris. Markup : `<canvas data-leather="#hex">` dans un hôte `[data-leather-host]`.
  * Options : data-tile (taille de la tuile en px CSS, 360 par défaut),
- * data-flat (pas de drapé : panneau tendu), data-stitch (couture), data-relief (nom de la matière).
+ * data-flat (pas de drapé : panneau tendu), data-stitch (couture), data-relief (nom de la matière),
+ * data-smooth (0 à 1 : cuir lisse, grain effacé), data-weave (largeur d'une lanière en px : tressage).
  * Souris : la lumière suit le pointeur. Tactile : elle glisse avec le scroll (et suit le doigt au toucher).
  * Mouvement réduit : une seule image, lumière fixe.
  */
@@ -167,6 +183,7 @@ export function leather(canvas: HTMLCanvasElement): LeatherHandle | null {
     gl.uniform3fv(loc('uColor'), col.v); gl.uniform1f(loc('uTile'), tile * k);
     gl.uniform1f(loc('uSheen'), Number(ds.sheen ?? 0.16)); gl.uniform1f(loc('uBump'), Number(ds.bump ?? 0.75)); gl.uniform1f(loc('uStitch'), ds.stitch ? 1 : 0);
     gl.uniform1f(loc('uDrape'), ds.flat !== undefined ? 0 : 1);
+    gl.uniform1f(loc('uSmooth'), Number(ds.smooth ?? 0)); gl.uniform1f(loc('uWeave'), Number(ds.weave ?? 0) * k);
     gl.uniform1f(loc('uSweep'), sweep.v);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };

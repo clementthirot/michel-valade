@@ -16,7 +16,7 @@ output:
 collections:
   - name: textes
     label: "Textes du site"
-    description: "Italique : *mot*. Lien : [mot](/contact). Retour à la ligne : touche Entrée. Le site est à jour une à deux minutes après l’enregistrement."
+    description: "Lien : [mot](/contact). Retour à la ligne : touche Entrée. Le site est à jour une à deux minutes après l’enregistrement."
     format: json
     editor:
       preview: false
@@ -37,7 +37,7 @@ collections:
                 label: "Titre, première partie"
                 widget: string
               - name: ligne2
-                label: "Titre, seconde partie (en italique)"
+                label: "Titre, seconde partie (en gris)"
                 widget: string
           - name: roles
             label: "Les deux artisans, à côté de la chaise"
@@ -134,6 +134,58 @@ collections:
                   - name: texte
                     label: "Texte"
                     widget: text
+          - name: etapes
+            label: "Les étapes de fabrication (métal, cuir)"
+            widget: object
+            collapsed: true
+            fields:
+              - name: surtitre
+                label: "Surtitre"
+                widget: string
+              - name: titre
+                label: "Titre"
+                widget: string
+              - name: texte
+                label: "Phrase d’introduction"
+                widget: text
+              - name: metal
+                label: "Colonne métal"
+                widget: object
+                collapsed: true
+                fields:
+                  - name: titre
+                    label: "Titre de la colonne"
+                    widget: string
+                  - name: liste
+                    label: "Étapes"
+                    widget: list
+                    summary: "{{fields.titre}}"
+                    fields:
+                      - name: titre
+                        label: "Étape"
+                        widget: string
+                      - name: texte
+                        label: "Texte"
+                        widget: text
+              - name: cuir
+                label: "Colonne cuir"
+                widget: object
+                collapsed: true
+                fields:
+                  - name: titre
+                    label: "Titre de la colonne"
+                    widget: string
+                  - name: liste
+                    label: "Étapes"
+                    widget: list
+                    summary: "{{fields.titre}}"
+                    fields:
+                      - name: titre
+                        label: "Étape"
+                        widget: string
+                      - name: texte
+                        label: "Texte"
+                        widget: text
           - name: artisans
             label: "Les artisans"
             widget: object
@@ -178,9 +230,12 @@ collections:
                 label: "Bouton précommander"
                 widget: string
       - name: aplomb
-        label: "Fiche Aplomb (chaise)"
+        label: "Fiche chaise"
         file: src/textes/aplomb.json
         fields:
+          - name: nom
+            label: "Nom de la pièce (affiché partout)"
+            widget: string
           - name: line
             label: "Accroche"
             widget: text
@@ -261,9 +316,12 @@ collections:
             label: "Description pour les moteurs (données produit)"
             widget: text
       - name: fermoir
-        label: "Fiche Fermoir (sac)"
+        label: "Fiche sac"
         file: src/textes/fermoir.json
         fields:
+          - name: nom
+            label: "Nom de la pièce (affiché partout)"
+            widget: string
           - name: line
             label: "Accroche"
             widget: text

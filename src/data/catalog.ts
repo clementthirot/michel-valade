@@ -44,7 +44,7 @@ export const FREE_SHIPPING_COUNTRIES = ['FR'];
 export const catalog: Record<CatalogSlug, CatalogItem> = {
   aplomb: {
     slug: 'aplomb',
-    name: 'Aplomb',
+    name: 'Chaise à lanières',
     kindLabel: 'Chaise',
     unitAmount: 25000,
     currency: 'eur',
@@ -59,7 +59,7 @@ export const catalog: Record<CatalogSlug, CatalogItem> = {
   },
   fermoir: {
     slug: 'fermoir',
-    name: 'Fermoir',
+    name: 'Sac à arc',
     kindLabel: 'Sac',
     unitAmount: 60000,
     currency: 'eur',

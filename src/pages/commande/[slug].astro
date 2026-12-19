@@ -26,14 +26,14 @@ const mention = preorder
   : demo
     ? 'Paiement sécurisé par Stripe — mode démonstration, aucun débit.'
     : 'Paiement sécurisé par Stripe. Vous serez redirigé vers sa page de paiement.';
-const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`;
+const title = preorder ? `Précommander · ${item.name}` : `Commander · ${item.name}`;
 ---
-<Base title={title} description={`${item.kindLabel} ${item.name}, édition numérotée de ${item.edition}. ${item.leadTime}.`}>
+<Base title={title} description={`${item.name} : fabriquée à la main, à la commande, dans nos ateliers. ${item.leadTime}. Livraison France et Europe.`}>
   <section class="warm order wrap">
     <div class="order-grid">
       <figure class="visual co-in" style="--i:0">
         <div class="cadre"><Photo name={bySlug(slug).photo} eager sizes="(max-width: 900px) 100vw, 45vw" /></div>
-        <figcaption class="mono">Photo · édition de {item.edition}</figcaption>
+        <figcaption class="mono">Photo · {item.name}</figcaption>
       </figure>
 
       <div class="panel">
@@ -41,7 +41,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
         <p class="eyebrow co-in" style="--i:1">{preorder ? 'Précommande' : 'Commande'} · {item.kindLabel}</p>
         <h1 class="title co-in" style="--i:2">{item.name}</h1>
         <p class="meta mono co-in" style="--i:2">
-          <span>{price}</span><span aria-hidden="true">·</span><span>Édition de {item.edition}</span><span aria-hidden="true">·</span><span>{preorder ? 'En préparation' : '6 à 8 semaines'}</span>
+          <span>{price}</span><span aria-hidden="true">·</span><span>Fabriquée à la commande</span><span aria-hidden="true">·</span><span>{preorder ? 'En préparation' : '6 à 8 semaines'}</span>
         </p>
 
         <form id="order-form" class="form" data-slug={slug} novalidate>
@@ -65,7 +65,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
                   <input id="qty" name="quantity" type="number" inputmode="numeric" min="1" max={item.maxQuantity} value="1" aria-describedby="qty-hint" />
                   <button type="button" class="step-btn" data-qty="1" aria-label="Ajouter une chaise">+</button>
                 </div>
-                <p id="qty-hint" class="hint">Jusqu’à {item.maxQuantity} chaises par commande. Numéro d’exemplaire attribué à l’expédition.</p>
+                <p id="qty-hint" class="hint">Jusqu’à {item.maxQuantity} chaises par commande. Chaque chaise est fabriquée pour vous à l’atelier.</p>
               </div>
             )}
             {preorder && <p id="variant-name" class="chosen" aria-live="polite">Coloris : <span data-variant-label>{item.variants[0].name}</span></p>}
@@ -93,7 +93,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
           <fieldset class="step co-in" style="--i:5">
             <legend><span class="num">03</span> Récapitulatif</legend>
             <dl class="recap" aria-live="polite">
-              <div><dt>{item.kindLabel} {item.name}</dt><dd data-r="line">{price}</dd></div>
+              <div><dt>{item.name}</dt><dd data-r="line">{price}</dd></div>
               <div><dt>Sous-total</dt><dd data-r="subtotal">{price}</dd></div>
               <div><dt>Livraison</dt><dd data-r="shipping">Offerte</dd></div>
             </dl>
@@ -108,7 +108,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
             <button class="btn solid primary" type="submit"><span data-label>{cta}</span><span aria-hidden="true">→</span></button>
             <p class="status mono" data-status aria-live="polite" hidden>{preorder ? 'Inscription…' : 'Redirection sécurisée…'}</p>
             <p class="mention">{mention}</p>
-            <p class="legal">{item.leadTime}. {item.legalNote} Réparation à l’atelier, certificat numéroté, réponse sous 48 h.</p>
+            <p class="legal">{item.leadTime}. {item.legalNote} Réparation à l’atelier, livraison ou remise en main propre, réponse sous 48 h.</p>
           </div>
         </form>
       </div>
@@ -223,7 +223,7 @@ const title = preorder ? `Précommander ${item.name}` : `Commander ${item.name}`
   .step legend + * { clear: both; }
   .num { color: var(--cognac); margin-right: 14px; }
   .lbl { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pierre); }
-  .lbl em { text-transform: none; font-style: italic; font-family: var(--sans); letter-spacing: 0; }
+  .lbl em { text-transform: none; font-style: normal; font-family: var(--sans); letter-spacing: 0; }
   .hint, .chosen { font-size: 13px; color: var(--pierre); margin: 14px 0 0; }
   .chosen span { color: var(--encre); font-family: var(--serif); font-size: 20px; }
 
