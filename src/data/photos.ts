@@ -23,7 +23,7 @@ export const photos = {
   'sac-detail-passant': 'Détail du sac à arc : le passant en cuir et les trous de réglage de la bandoulière',
   // Portraits des artisans (fournis par Clément, 2026-12-18, noir et blanc)
   'artisan-michel': 'Michel, de Metal Nature, en portrait devant un mur de pierre',
-  'artisan-harmonie': 'Harmonie, de Brunette Paris, à son établi, une pièce de cuir entre les mains',
+  'artisan-harmonie': 'Armonie, de Brunette Paris, à son établi, une pièce de cuir entre les mains',
   // Scène 3D (Blender, shoot-blender/) : images de synthèse exportées par tools/photos/scene.mjs
   'scene-ensemble': 'La chaise à lanières dans un salon aux murs de chaux, le sac à arc posé sur l’enfilade derrière elle',
   'scene-chaise-trois-quarts': 'La chaise à lanières vue de trois quarts, la lumière d’un volet à barres sur le cuir et le tapis',

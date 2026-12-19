@@ -7,7 +7,7 @@
 - **Coloris du sac** : sur sa fiche, 5 pastilles (Lavande d'origine, Rose poudré, Sauge, Bleu brume, Sable). Le shader garde la luminance de la texture et remplace la teinte ; transition de 0,8 s, la lumière de fond suit.
 - **Éclairage** : clé chaude et dure avec ombres portées, contre froid, ambiance très basse.
 - **Ouverture** : gros plan sur une jonction d'acier poli traversée par un reflet, recul, le sac se pose sur l'assise, puis le titre.
-- **Textes** : ton plus sobre (« L'acier poli. Le cuir pleine fleur. »), Harmonie nommée, promesses au présent, prix réels (chaise 250 € la pièce, sac 600 €).
+- **Textes** : ton plus sobre (« L'acier poli. Le cuir pleine fleur. »), Armonie nommée, promesses au présent, prix réels (chaise 250 € la pièce, sac 600 €).
 - **Visuels** : en attendant les photos, rendus 3D dans `public/snaps/` (macro acier, macro cuir, chaise, sac, image de partage `og.jpg`).
 
 ## POC v2 · deux pièces, une scène (6 décembre 2026)
@@ -37,7 +37,7 @@ Branche `claude/project-thread-5evdus`. Briefs suivis : `poc-v2/brief-product-de
 - Le point « Tressage » est placé au dos du dossier, l'assise étant occupée par le sac.
 
 ### Validé depuis (6 décembre 2026)
-Livraison France et Europe, réparation à l'atelier, certificat numéroté, réponse sous 48 heures : confirmés et affichés au présent. L'artisan cuir s'appelle Harmonie.
+Livraison France et Europe, réparation à l'atelier, certificat numéroté, réponse sous 48 heures : confirmés et affichés au présent. L'artisan cuir s'appelle Armonie.
 
 ## POC v1 (historique)
 

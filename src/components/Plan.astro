@@ -1,9 +1,9 @@
 ---
 // Le plan (croquis de Clément, 2026-12-18) : section épinglée qui suit la collection.
 // 1. un quadrillage se dessine en traits très discrets ;
-// 2. à gauche le processus (Michel, puis Harmonie), à droite une seule planche calée sur la grille : la chaise s'y dessine
+// 2. à gauche le processus (Michel, puis Armonie), à droite une seule planche calée sur la grille : la chaise s'y dessine
 //    trait par trait, puis le sac à côté d'elle ; les deux restent visibles ensemble ;
-// 3. la planche s'efface, les portraits de Michel et Harmonie apparaissent, chacun dans une case, à deux hauteurs ;
+// 3. la planche s'efface, les portraits de Michel et Armonie apparaissent, chacun dans une case, à deux hauteurs ;
 // 4. la grille s'agrandit (zoom à gauche de l'écran) et disparaît ; les portraits restent, carrés, à gauche, et le
 //    texte des artisans arrive à droite (le <slot />, dont .art-ph marque la place des deux portraits).
 // Animation et placement des vues : scripts/plan.ts (initPlan, appelé par la page juste après le pin du hook).
@@ -75,7 +75,7 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
     <div class="plan-zoom">
       <svg class="plan-grid" aria-hidden="true"></svg>
       <figure class="pz"><Photo name="artisan-michel" sizes="(max-width: 900px) 45vw, 24vw" alt="Michel, Metal Nature, dans son atelier" /></figure>
-      <figure class="pz"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 45vw, 24vw" alt="Harmonie, Brunette Paris, à l’établi" /></figure>
+      <figure class="pz"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 45vw, 24vw" alt="Armonie, Brunette Paris, à l’établi" /></figure>
     </div>
     <div class="plan-txt wrap">
       <p class="eyebrow" id="plan-titre">{t.surtitre}</p>
@@ -156,7 +156,7 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
   @media (max-width: 900px) {
     .plan-txt { top: calc(84px + 2vh); transform: none; width: 100%; }
     .plan-txt > .eyebrow { margin-bottom: 18px; }
-    .plan-ch { grid-area: 1 / 1; gap: 10px; } /* Harmonie remplace Michel : la place manque pour les deux */
+    .plan-ch { grid-area: 1 / 1; gap: 10px; } /* Armonie remplace Michel : la place manque pour les deux */
     .plan-p { font-size: 14px; line-height: 1.5; }
     .bp-r, .bp-cart .bp-l { display: none; }
     .bp-n { font-size: 19px; }

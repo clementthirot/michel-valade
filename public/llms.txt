@@ -1,11 +1,11 @@
 # Metal Nature × Brunette Paris
 
-> Deux artisans français : Michel (Metal Nature) travaille le métal, Harmonie (Brunette Paris) travaille le cuir. Ensemble, ils créent des objets qui associent l'acier et le cuir, faits à la main en France : la chaise à lanières et le sac à arc (noms provisoires). Chaque pièce est fabriquée à la commande, dans leurs ateliers : on vient la voir à l'atelier, ou on la commande en ligne et on la reçoit chez soi.
+> Deux artisans français : Michel (Metal Nature) travaille le métal, Armonie (Brunette Paris) travaille le cuir. Ensemble, ils créent des objets qui associent l'acier et le cuir, faits à la main en France : la chaise à lanières et le sac à arc (noms provisoires). Chaque pièce est fabriquée à la commande, dans leurs ateliers : on vient la voir à l'atelier, ou on la commande en ligne et on la reçoit chez soi.
 
 ## Pages
 
 - [Accueil](/): les deux créations, les étapes de fabrication du métal et du cuir, les deux artisans, comment commander.
-- [Les artisans](/artisans): Michel et Harmonie, leurs gestes, les cuirs et finitions métal proposés.
+- [Les artisans](/artisans): Michel et Armonie, leurs gestes, les cuirs et finitions métal proposés.
 - [Prendre rendez-vous](/contact): question, devis ou visite de l'atelier.
 
 ## Pièces

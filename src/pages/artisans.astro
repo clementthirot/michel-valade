@@ -16,10 +16,10 @@ const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: SITE_NAME,
-  description: 'Deux artisans français : Michel (Metal Nature) travaille le métal, Harmonie (Brunette Paris) le cuir.',
+  description: 'Deux artisans français : Michel (Metal Nature) travaille le métal, Armonie (Brunette Paris) le cuir.',
   member: [
     { '@type': 'Person', name: 'Michel', affiliation: 'Metal Nature' },
-    { '@type': 'Person', name: 'Harmonie', affiliation: 'Brunette Paris' },
+    { '@type': 'Person', name: 'Armonie', affiliation: 'Brunette Paris' },
   ],
   address: { '@type': 'PostalAddress', addressCountry: 'FR' },
 };
@@ -151,7 +151,7 @@ const jsonld = {
   /* Une seule grille pour toute la page : 12 colonnes, même gouttière, bords = --gutter */
   .g12 { --g: clamp(16px, 2vw, 36px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); }
 
-  /* Ouverture : titre, Michel, Harmonie (4 colonnes chacun) ; dessous, chapô et textes, puis les faits ligne à ligne */
+  /* Ouverture : titre, Michel, Armonie (4 colonnes chacun) ; dessous, chapô et textes, puis les faits ligne à ligne */
   .duo { position: relative; padding-top: clamp(88px, 11vh, 120px); padding-bottom: clamp(72px, 12vh, 150px); }
   .duo > .eyebrow { grid-column: 1 / -1; margin: 0 0 16px; }
   .titre { grid-column: 1 / span 4; grid-row: 2; container-type: inline-size; }
@@ -163,7 +163,7 @@ const jsonld = {
   .person { --c: 5; }
   .person + .person { --c: 9; }
   .portrait { grid-column: var(--c) / span 4; grid-row: 2; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
-  /* léger zoom : la photo d’Harmonie a un liseré noir en bas */
+  /* léger zoom : la photo d’Armonie a un liseré noir en bas */
   .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.012); transform-origin: 50% 0; }
   .bio { grid-column: var(--c) / span 4; grid-row: 3; padding: 32px 0 48px; }
   .bio .eyebrow { margin: 0 0 12px; }

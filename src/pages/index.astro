@@ -1,7 +1,7 @@
 ---
 // Accueil (croquis de Clément, 2026-12-18), de haut en bas :
 // 1. hook épinglé : cadre au centre avec la chaise 3D et le titre ; plein écran ; la chaise à droite et les rôles de
-//    Michel et Harmonie ; la section rétrécit en photo et part sur un seul ruban de photos qui tournoie, deux textes
+//    Michel et Armonie ; la section rétrécit en photo et part sur un seul ruban de photos qui tournoie, deux textes
 //    au centre du tube ; la dernière photo est la collection (#pieces), qui reprend le plein écran ;
 // 2. le plan épinglé (Plan.astro + scripts/plan.ts) : grille, processus et plans chaise/sac, zoom sur les portraits
 //    jusqu'aux artisans (#artisans, passé en slot) ;
@@ -297,7 +297,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     if (scrollY < 10) { v.reveal(chair, 1.8); gsap.from(v.rig, { theta: A.theta - 70, duration: 2.6, ease: 'expo.out' }); }
 
     // Le scroll (croquis de Clément, 2026-12-18), progression 0 → 1 du pin :
-    // 1. la chaise passe en plein écran, glisse à droite, les rôles de Michel et Harmonie s'affichent ;
+    // 1. la chaise passe en plein écran, glisse à droite, les rôles de Michel et Armonie s'affichent ;
     // 2. le texte part, la section rétrécit en photo ;
     // 3. cette photo part sur un ruban (un seul fil) qui tournoie, les photos suivent, un texte au centre du tube ;
     // 4. la dernière photo du ruban est la collection ;

@@ -68,7 +68,7 @@ collections:
                     label: "Texte"
                     widget: text
               - name: harmonie
-                label: "Harmonie"
+                label: "Armonie"
                 widget: object
                 collapsed: true
                 fields:
@@ -201,7 +201,7 @@ collections:
                 label: "Sous le nom de Michel"
                 widget: string
               - name: harmonie
-                label: "Sous le nom d’Harmonie"
+                label: "Sous le nom d’Armonie"
                 widget: string
               - name: texte
                 label: "Texte"
@@ -432,7 +432,7 @@ collections:
                 label: "Signe"
                 widget: string
           - name: harmonie
-            label: "Harmonie"
+            label: "Armonie"
             widget: object
             collapsed: true
             fields:

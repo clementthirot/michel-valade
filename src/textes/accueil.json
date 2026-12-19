@@ -15,7 +15,7 @@
     },
     "harmonie": {
       "maison": "Brunette Paris",
-      "nom": "Harmonie",
+      "nom": "Armonie",
       "matiere": "Le cuir",
       "texte": "Sélectionne les peaux, les découpe, les coud au point sellier et finit chaque tranche à la main."
     }
@@ -43,9 +43,9 @@
         "texte": "Michel dessine la pièce et ses proportions. Il cintre ensuite l’acier, soude chaque jonction et polit la structure jusqu’au miroir : elle est rigide, stable et sans aspérité."
       },
       {
-        "qui": "Harmonie · Brunette Paris",
+        "qui": "Armonie · Brunette Paris",
         "titre": "Sélectionner, couper, coudre le cuir.",
-        "texte": "Harmonie sélectionne les peaux pour leur grain et leur tenue, puis découpe chaque élément. Elle coud au point sellier, à la main, et teint puis lisse chaque tranche pour un cuir qui dure et se patine bien."
+        "texte": "Armonie sélectionne les peaux pour leur grain et leur tenue, puis découpe chaque élément. Elle coud au point sellier, à la main, et teint puis lisse chaque tranche pour un cuir qui dure et se patine bien."
       }
     ]
   },
@@ -79,7 +79,7 @@
       "liste": [
         {
           "titre": "Sélection",
-          "texte": "Harmonie choisit chaque peau pour son grain, sa souplesse et son épaisseur. Une bonne peau tient sa forme et se patine avec les années."
+          "texte": "Armonie choisit chaque peau pour son grain, sa souplesse et son épaisseur. Une bonne peau tient sa forme et se patine avec les années."
         },
         {
           "titre": "Découpe",
@@ -105,7 +105,7 @@
     "titre": "Deux ateliers, une collection.",
     "michel": "Metal Nature · le métal",
     "harmonie": "Brunette Paris · le cuir",
-    "texte": "Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Harmonie sélectionne les peaux, les découpe, les coud au point sellier et finit chaque tranche à la main.",
+    "texte": "Michel dessine les structures, cintre l’acier, le soude et le polit jusqu’au miroir. Armonie sélectionne les peaux, les découpe, les coud au point sellier et finit chaque tranche à la main.",
     "lien": "Rencontrer les artisans"
   },
   "acquerir": {

@@ -1,9 +1,9 @@
 {
   "onglet": "Les artisans",
-  "description": "Michel (Metal Nature) travaille le métal, Harmonie (Brunette Paris) travaille le cuir. Ensemble, ils dessinent et fabriquent à la main une chaise et un sac, à la commande, en France.",
+  "description": "Michel (Metal Nature) travaille le métal, Armonie (Brunette Paris) travaille le cuir. Ensemble, ils dessinent et fabriquent à la main une chaise et un sac, à la commande, en France.",
   "surtitre": "Les artisans",
   "titre": "Deux artisans, deux matières",
-  "chapo": "Michel travaille l’acier, Harmonie le cuir. Ils dessinent chaque pièce ensemble, puis la fabriquent à la main dans leurs ateliers, en France, à chaque commande.",
+  "chapo": "Michel travaille l’acier, Armonie le cuir. Ils dessinent chaque pièce ensemble, puis la fabriquent à la main dans leurs ateliers, en France, à chaque commande.",
   "michel": {
     "surtitre": "Metal Nature · le métal",
     "nom": "Michel",
@@ -14,8 +14,8 @@
   },
   "harmonie": {
     "surtitre": "Brunette Paris · le cuir",
-    "nom": "Harmonie",
-    "texte": "Harmonie sélectionne les peaux une à une, découpe chaque élément et le coud au point sellier. Elle teint, ponce et lisse chaque tranche à la main pour un bord net et durable.",
+    "nom": "Armonie",
+    "texte": "Armonie sélectionne les peaux une à une, découpe chaque élément et le coud au point sellier. Elle teint, ponce et lisse chaque tranche à la main pour un bord net et durable.",
     "matiere": "Cuir pleine fleur, lisse ou grainé",
     "gestes": "Sélection, découpe, couture sellier, tranches",
     "signe": "Les lanières de la chaise, le Sac à arc"
@@ -32,8 +32,8 @@
   "pieces": {
     "surtitre": "Leurs créations",
     "titre": "Une chaise, un sac",
-    "aplomb": "Chaise à lanières · Michel et Harmonie",
-    "fermoir": "Sac à arc · Harmonie"
+    "aplomb": "Chaise à lanières · Michel et Armonie",
+    "fermoir": "Sac à arc · Armonie"
   },
   "nuancier": {
     "surtitre": "Matières et finitions",

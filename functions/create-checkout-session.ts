@@ -211,7 +211,7 @@ export async function stripeWebhook(req: Request, env: Env): Promise<Response> {
         await stripe.paymentIntents.update(session.payment_intent, { metadata: { exemplaires: label } });
       if (typeof session.setup_intent === 'string')
         await stripe.setupIntents.update(session.setup_intent, { metadata: { exemplaires: label } });
-      // + e-mail à l'atelier (Michel / Harmonie), réponse au client sous 48 h.
+      // + e-mail à l'atelier (Michel / Armonie), réponse au client sous 48 h.
       break;
     }
     case 'checkout.session.expired':
