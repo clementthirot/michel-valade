@@ -1,12 +1,12 @@
 {
   "description": "Aplomb et Fermoir : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur. Première collection Metal Nature × Brunette Paris.",
   "ouverture": {
-    "ligne1": "L’acier",
-    "ligne2": "tient le cuir."
+    "ligne1": "Découvrez les créations",
+    "ligne2": "d'un duo d'artisans"
   },
   "roles": {
-    "surtitre": "Deux artisans, deux matières",
-    "phrase": "L’un apporte la ligne, l’autre la chaleur. Ensemble, des pièces qu’aucun des deux n’aurait faites seul.",
+    "surtitre": "A chaque artisan sa spécialité",
+    "phrase": "C'est l'association du métal et du cuir qui permet de fabriquer des objets de design originaux à porter et pour habiller votre intérieur.",
     "michel": {
       "maison": "Metal Nature",
       "nom": "Michel",
@@ -17,7 +17,7 @@
       "maison": "Brunette Paris",
       "nom": "Harmonie",
       "matiere": "Le cuir",
-      "texte": "Choisit les peaux une à une, coupe, coud au point sellier et teint chaque tranche à la main."
+      "texte": "Sélectionne les peaux une à une, coupe, coud au point sellier et teint chaque tranche à la main."
     }
   },
   "ruban": [
