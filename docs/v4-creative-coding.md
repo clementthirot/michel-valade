@@ -36,7 +36,7 @@ Mode démo par défaut (`PUBLIC_CHECKOUT_PROVIDER=demo`).
 
 - Tokens globaux passés en clair (`--ink` = fond blanc grisé `#EDECE9`, `--bone` = encre `#141414`). Menu, hotspots, manifest et `theme-color` suivent. Les bandes de cuir restent des moments matière.
 - Rendus 3D (`public/snaps/`) refaits sur fond clair depuis le viewer des fiches (`?debug=1`, rig figé).
-- Nouvelle page `/artisans` (Michel · Metal Nature, Harmonie · Brunette Paris) : portraits matière sous verre cannelé, bande de cuir procédural, gestes, leurs pièces avec prix et statut, service. `/atelier` redirige vers `/artisans`.
+- Nouvelle page `/artisans` (Michel · Metal Nature, Armonie · Brunette Paris) : portraits matière sous verre cannelé, bande de cuir procédural, gestes, leurs pièces avec prix et statut, service. `/atelier` redirige vers `/artisans`.
 - Une page par produit : `/pieces/aplomb` (Commander → `/commande/aplomb`) et `/pieces/fermoir` (Rejoindre la précommande → `/commande/fermoir?coloris=…`). Le tunnel `/commande/<slug>` reste branché sur `src/lib/checkout.ts` : `PUBLIC_CHECKOUT_PROVIDER=stripe` + `PUBLIC_CHECKOUT_ENDPOINT` suffisent pour passer de la démo à Stripe ; un autre prestataire = un nouveau `CheckoutProvider`. Détails : `docs/stripe-checkout.md`.
 - Captures : `docs/captures-v6/`.
 

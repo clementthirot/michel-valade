@@ -85,7 +85,7 @@ export function initPlan(root: HTMLElement | null) {
     for (let i = -1; i < cols; i++) { const l = document.createElementNS(SVGNS, 'line'); const x = gx(i); l.setAttribute('x1', String(x)); l.setAttribute('x2', String(x)); l.setAttribute('y1', '0'); l.setAttribute('y2', String(H)); l.dataset.len = String(H); if (i % 4 === 0) l.classList.add('mj'); grid.append(l); }
     for (let j = -1; j < rows; j++) { const l = document.createElementNS(SVGNS, 'line'); const y = gy(j); l.setAttribute('y1', String(y)); l.setAttribute('y2', String(y)); l.setAttribute('x1', '0'); l.setAttribute('x2', String(W)); l.dataset.len = String(W); if (j % 4 === 0) l.classList.add('mj'); grid.append(l); }
     placeSheet();
-    // le zoom : chaque portrait occupe exactement une case (Michel, puis Harmonie une case plus bas et à droite) ;
+    // le zoom : chaque portrait occupe exactement une case (Michel, puis Armonie une case plus bas et à droite) ;
     // agrandie, la grille pose ces deux cases sur la place .art-ph de la section artisans (deux carrés en quinconce)
     zoom.style.transform = 'none';
     cell = mobile ? { a: 1, b: Math.floor(H / c) - 4 } : { a: 2, b: Math.floor(H / c / 2) - 1 };
@@ -172,7 +172,7 @@ export function initPlan(root: HTMLElement | null) {
     // 1 · la grille se dessine
     lines.forEach((l) => { l.style.strokeDasharray = `${l.dataset.len}`; });
     tl.fromTo(lines, { opacity: 1, strokeDashoffset: (_: number, l: Element) => +(l as HTMLElement).dataset.len! }, { opacity: 1, strokeDashoffset: 0, duration: 0.25, stagger: { each: 0.25 / lines.length, from: 'start' }, ease: 'power2.out', ...iv }, 0);
-    // 2 · la chaise puis le sac (drive) ; sur mobile le texte d'Harmonie remplace celui de Michel
+    // 2 · la chaise puis le sac (drive) ; sur mobile le texte d'Armonie remplace celui de Michel
     if (mobile) tl.to(chs[0], { opacity: 0, filter: 'blur(10px)', y: -20, duration: 0.15, ease: 'power1.in' }, 1.03);
     // 3 · la planche et les textes s'effacent
     tl.fromTo([txt, bp], { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(10px)', duration: 0.16, ease: 'power1.in', ...iv }, OUT)

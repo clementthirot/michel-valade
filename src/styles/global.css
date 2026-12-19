@@ -13,7 +13,7 @@
   --cognac: #8B5A36;
   --laiton: #B59A6A;
   --sable: #D9D0C2;        /* sable des murs du shoot, adouci */
-  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --serif: 'Mona Sans SemiCondensed', 'Arial Narrow', system-ui, sans-serif;
   --sans: 'Geist', system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, monospace;
   --btn-on: var(--cognac);  /* survol de tous les boutons : fond, puis texte */
@@ -23,7 +23,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--ink); color: var(--bone); -webkit-font-smoothing: antialiased; }
-body { margin: 0; font-family: var(--sans); font-weight: 300; font-size: 15px; line-height: 1.6; letter-spacing: 0.01em; background: var(--ink); overflow-x: hidden; }
+body { font-variant-ligatures: no-common-ligatures; margin: 0; font-family: var(--sans); font-weight: 300; font-size: 15px; line-height: 1.6; letter-spacing: 0.01em; background: var(--ink); overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 ::selection { background: #141414; color: var(--ivoire); }
@@ -55,7 +55,7 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; } }
 
 .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
-.signed { font-family: var(--serif); font-style: italic; }
+.signed { font-family: var(--serif); font-style: normal; }
 /* sections ivoire (comparatif, panneau de fiche, invitation) : encre et filets plus chauds */
 .warm { background: var(--ivoire); color: var(--encre); --bone: var(--encre); --bone-dim: var(--pierre); --line: var(--filet); }
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 200; background: var(--bone); color: var(--ivoire); padding: 8px 12px; }
@@ -70,7 +70,7 @@ img { max-width: 100%; display: block; }
 .swap { display: inline-grid; overflow: hidden; vertical-align: bottom; }
 .swap-w { grid-area: 1 / 1; }
 .swap-w + .swap-w { transform: translateY(100%); }
-.swap-w.alt { font-style: italic; color: var(--cognac); }
+.swap-w.alt { font-style: normal; color: var(--cognac); }
 
 /* ---------- Transition de page : trois colonnes (components/PageTransition.astro) ---------- */
 .pt { position: fixed; inset: 0; z-index: 150; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; }

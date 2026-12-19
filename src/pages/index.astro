@@ -1,7 +1,7 @@
 ---
 // Accueil (croquis de Clément, 2026-12-18), de haut en bas :
 // 1. hook épinglé : cadre au centre avec la chaise 3D et le titre ; plein écran ; la chaise à droite et les rôles de
-//    Michel et Harmonie ; la section rétrécit en photo et part sur un seul ruban de photos qui tournoie, deux textes
+//    Michel et Armonie ; la section rétrécit en photo et part sur un seul ruban de photos qui tournoie, deux textes
 //    au centre du tube ; la dernière photo est la collection (#pieces), qui reprend le plein écran ;
 // 2. le plan épinglé (Plan.astro + scripts/plan.ts) : grille, processus et plans chaise/sac, zoom sur les portraits
 //    jusqu'aux artisans (#artisans, passé en slot) ;
@@ -47,7 +47,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
         <div class="stage" id="stage" aria-hidden="true"></div>
       </div>
       <p class="eyebrow hook-kicker" id="hook-kicker">{SITE_NAME} · {COLLECTION}</p>
-      <h1 class="hook-title" id="hook-title"><span class="hl">{t.ouverture.ligne1}</span> <em class="hl">{t.ouverture.ligne2}</em></h1>
+      <h1 class="hook-title" id="hook-title"><span class="hl">{t.ouverture.ligne1}</span> <span class="hl hl-2">{t.ouverture.ligne2}</span></h1>
       <p class="mono hook-cue" id="hook-cue" aria-hidden="true">Faire défiler<span></span></p>
       <!-- les rôles : la chaise glisse à droite, le texte arrive à gauche -->
       <div class="roles wrap" id="roles">
@@ -84,7 +84,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
             <a class="card" href={u(`/pieces/${p.slug}`)}>
               <div class="card-img"><Photo name={cardPhoto[p.slug]} sizes="(max-width: 900px) 60vw, 32vw" eager /></div>
               <div class="card-txt">
-                <p class="mono muted card-meta"><span>{p.kindLabel}</span><span>{statusLabel[p.status]}</span><span>{p.serie.total} exemplaires</span></p>
+                <p class="mono muted card-meta"><span>{p.kindLabel}</span><span>{statusLabel[p.status]}</span>{p.delay && <span>{p.delay}</span>}</p>
                 <h3 class="card-name">{p.name}</h3>
                 <p class="card-line">{p.line}</p>
                 <p class="card-foot"><span class="serif card-price">{priceLabel(p)}</span><span class="link-line">{p.linkLabel}<span class="card-arrow" aria-hidden="true"> →</span></span></p>
@@ -119,6 +119,31 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     </div>
   </Plan>
 
+  <!-- 2 ter · Les étapes : ce que fait chaque atelier, geste par geste -->
+  <section class="etapes section wrap" id="etapes" aria-labelledby="etapes-titre">
+    <header class="et-head">
+      <p class="eyebrow" data-blur>{t.etapes.surtitre}</p>
+      <h2 class="et-t" id="etapes-titre" data-chars>{t.etapes.titre}</h2>
+      <p class="muted et-intro" data-blur set:html={riche(t.etapes.texte)} />
+    </header>
+    <div class="et-cols">
+      {[t.etapes.metal, t.etapes.cuir].map((col, c) => (
+        <div class="et-col">
+          <p class="mono et-col-t" data-blur>{col.titre}</p>
+          <ol class="et-list">
+            {col.liste.map((e, i) => (
+              <li class="et-item" data-blur="el" data-blur-delay={String(i * 0.06 + c * 0.1)}>
+                <span class="mono et-n">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="et-name">{e.titre}</h3>
+                <p class="muted et-txt" set:html={riche(e.texte)} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
   <!-- 3 · Acquérir : les deux pièces, leur prix, le geste d'achat -->
   <section class="acq section wrap" id="acquerir">
     <div class="acq-head">
@@ -131,7 +156,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
         <li class="acq-row" data-blur="el" data-blur-delay={String(i * 0.1)}>
           <a class="acq-img" href={u(`/pieces/${p.slug}`)} tabindex="-1" aria-hidden="true"><Photo name={buyPhoto[p.slug]} sizes="(max-width: 900px) 30vw, 180px" /></a>
           <div class="acq-info">
-            <p class="mono muted">{p.kindLabel} · {statusLabel[p.status]} · {p.serie.total} exemplaires</p>
+            <p class="mono muted">{p.kindLabel} · {statusLabel[p.status]}{p.delay && ` · ${p.delay}`}</p>
             <h3 class="acq-name"><a href={u(`/pieces/${p.slug}`)}>{p.name}</a></h3>
             <p class="muted acq-line">{p.line}</p>
           </div>
@@ -272,7 +297,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     if (scrollY < 10) { v.reveal(chair, 1.8); gsap.from(v.rig, { theta: A.theta - 70, duration: 2.6, ease: 'expo.out' }); }
 
     // Le scroll (croquis de Clément, 2026-12-18), progression 0 → 1 du pin :
-    // 1. la chaise passe en plein écran, glisse à droite, les rôles de Michel et Harmonie s'affichent ;
+    // 1. la chaise passe en plein écran, glisse à droite, les rôles de Michel et Armonie s'affichent ;
     // 2. le texte part, la section rétrécit en photo ;
     // 3. cette photo part sur un ruban (un seul fil) qui tournoie, les photos suivent, un texte au centre du tube ;
     // 4. la dernière photo du ruban est la collection ;
@@ -363,7 +388,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     /* différence avec ce qui est derrière : encre sur le fond ivoire (fond − encre ≈ cette teinte), ivoire sur le cuir noir */
     color: rgb(218 215 210); mix-blend-mode: difference; }
   .hook-title .hl { display: block; }
-  .hook-title em { font-style: italic; }
+  .hook-title .hl-2 { color: var(--bone-dim); }
   .hook-kicker { position: absolute; left: 0; right: 0; top: calc(84px + 2vh); margin: 0; text-align: center; z-index: 3000; }
   .hook-cue { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; color: var(--bone-dim); z-index: 3000; }
   .hook-cue span { position: relative; width: 1px; height: 36px; overflow: hidden; background: var(--line); }
@@ -376,7 +401,7 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   .roles-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 48px); max-width: 640px; margin-top: 1vh; }
   .role { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); align-content: start; }
   .role-name { font-size: clamp(30px, 2.6vw, 44px); line-height: 1; }
-  .role-mat { font-family: var(--serif); font-style: italic; font-size: 20px; }
+  .role-mat { font-family: var(--serif); font-style: normal; font-size: 20px; }
   .role-txt { font-size: 15px; line-height: 1.5; max-width: 30ch; }
   .is-static .roles { position: relative; top: auto; transform: none; width: auto; visibility: visible; padding-block: clamp(64px, 12vh, 140px); }
   .is-static .hook-in { height: auto; }
@@ -396,7 +421,6 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   .tube-t > * { opacity: 0; }
   .tube-txt .mono { color: var(--bone-dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
   .tube-big { font-size: clamp(44px, 7.4vw, 128px); line-height: 0.95; letter-spacing: -0.02em; }
-  .tube-big em { font-style: italic; }
   .is-static .tube-txt { display: none; }
   /* la collection : dernière photo du ruban, puis plein écran */
   /* grille de 12 colonnes : chaque carte en prend 6, la photo entière (4:5) 4, le texte 2 ; --head : tout ce qui n'est pas la photo */
@@ -420,6 +444,21 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   .card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
   .card-txt p { margin: 0; }
   .card-meta span { display: block; }
+  /* 2 ter · étapes : tête centrée, deux colonnes (métal, cuir), une ligne par geste */
+  .etapes { padding-block: clamp(96px, 16vh, 200px); }
+  .et-head { text-align: center; max-width: 60ch; margin: 0 auto clamp(56px, 9vh, 104px); display: grid; justify-items: center; gap: 20px; }
+  .et-head .eyebrow { margin: 0; }
+  .et-t { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6.4vw, 112px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; max-width: 14ch; }
+  .et-intro { margin: 0; max-width: 46ch; }
+  .et-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); }
+  .et-col-t { margin: 0 0 8px; color: var(--bone-dim); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+  .et-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .et-item { display: grid; grid-template-columns: 3.2em 1fr; column-gap: 16px; row-gap: 6px; padding: clamp(20px, 3vh, 32px) 0; border-bottom: 1px solid var(--line); transition: background-color .5s var(--ease); }
+  .et-n { grid-row: span 2; color: var(--bone-dim); font-size: 12px; padding-top: .7em; }
+  .et-name { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 40px); line-height: 1; letter-spacing: -0.01em; margin: 0; transition: transform .6s var(--ease); }
+  .et-txt { margin: 0; max-width: 44ch; }
+  @media (hover: hover) { .et-item:hover .et-name { transform: translateX(10px); } }
+  @media (max-width: 900px) { .et-cols { grid-template-columns: 1fr; } }
   .card-name { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 4.2vw, 84px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; }
   .card-line { max-width: 26ch; color: var(--bone-dim); }
   .card-foot { margin-top: auto !important; display: grid; gap: 14px; justify-items: start; }
@@ -478,7 +517,22 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     .card-arrow { display: none; }
     .card-img { width: min(62%, (100svh - var(--head)) * .4); }
     .card-txt { gap: 8px; padding-top: 8px; }
-    .card-name { font-size: 32px; }
+    /* 2 ter · étapes : tête centrée, deux colonnes (métal, cuir), une ligne par geste */
+  .etapes { padding-block: clamp(96px, 16vh, 200px); }
+  .et-head { text-align: center; max-width: 60ch; margin: 0 auto clamp(56px, 9vh, 104px); display: grid; justify-items: center; gap: 20px; }
+  .et-head .eyebrow { margin: 0; }
+  .et-t { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6.4vw, 112px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; max-width: 14ch; }
+  .et-intro { margin: 0; max-width: 46ch; }
+  .et-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); }
+  .et-col-t { margin: 0 0 8px; color: var(--bone-dim); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+  .et-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .et-item { display: grid; grid-template-columns: 3.2em 1fr; column-gap: 16px; row-gap: 6px; padding: clamp(20px, 3vh, 32px) 0; border-bottom: 1px solid var(--line); transition: background-color .5s var(--ease); }
+  .et-n { grid-row: span 2; color: var(--bone-dim); font-size: 12px; padding-top: .7em; }
+  .et-name { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 40px); line-height: 1; letter-spacing: -0.01em; margin: 0; transition: transform .6s var(--ease); }
+  .et-txt { margin: 0; max-width: 44ch; }
+  @media (hover: hover) { .et-item:hover .et-name { transform: translateX(10px); } }
+  @media (max-width: 900px) { .et-cols { grid-template-columns: 1fr; } }
+  .card-name { font-size: 32px; }
     .card-line { font-size: 13px; line-height: 1.4; }
     .card-foot { gap: 8px; }
     .card-price { font-size: 22px; }

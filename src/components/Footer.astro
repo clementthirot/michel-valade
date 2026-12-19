@@ -3,18 +3,20 @@ import { u } from '../lib/url';
 import { riche } from '../lib/texte';
 import { pied as t } from '../textes/commun.json';
 import { SITE_NAME } from '../data/site';
+import aplomb from '../textes/aplomb.json';
+import fermoir from '../textes/fermoir.json';
 const cols = [
   { id: 'pieces', title: 'Pièces', links: [
-    { href: u('/pieces/aplomb'), label: 'Aplomb, la chaise' },
-    { href: u('/pieces/fermoir'), label: 'Fermoir, le sac' },
+    { href: u('/pieces/aplomb'), label: aplomb.nom },
+    { href: u('/pieces/fermoir'), label: fermoir.nom },
   ] },
   { id: 'maison', title: 'La maison', links: [
     { href: u('/artisans'), label: 'Les artisans' },
-    { href: u('/#pieces'), label: 'La collection' },
+    { href: u('/#pieces'), label: 'Les créations' },
   ] },
   { id: 'commander', title: 'Commander', links: [
-    { href: u('/commande/aplomb'), label: 'Commander Aplomb' },
-    { href: u('/commande/fermoir'), label: 'Précommander Fermoir' },
+    { href: u('/commande/aplomb'), label: 'Commander la chaise' },
+    { href: u('/commande/fermoir'), label: 'Précommander le sac' },
   ] },
   { id: 'contact', title: 'Contact', links: [
     { href: u('/contact'), label: 'Nous contacter' },

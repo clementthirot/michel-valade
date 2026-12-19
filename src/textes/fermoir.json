@@ -1,24 +1,25 @@
 {
-  "line": "Un volume ovale en veau pleine fleur, porté à l’épaule.",
-  "teaser": "Un corps ovale et un couvercle ajusté, en veau pleine fleur. Une bandoulière nouée, réglable. Plusieurs coloris pastel. Édition de huit, en préparation.",
-  "intro": "Harmonie coupe le corps et le couvercle dans un veau pleine fleur, les coud au point sellier et teint chaque tranche à la main. La bandoulière se noue et se règle à sa hauteur. Le sac existera en plusieurs coloris pastel, en édition de huit pièces numérotées.",
+  "nom": "Sac à arc",
+  "line": "Un sac ovale en cuir grainé, porté à l’épaule.",
+  "teaser": "Un corps ovale et un rabat rigide en veau pleine fleur au grain visible. Une bandoulière nouée, réglable. Cinq coloris pastel. En préparation, ouvert à la précommande.",
+  "intro": "Armonie sélectionne un veau pleine fleur au grain marqué, découpe le corps et le rabat, les coud au point sellier et teint chaque tranche à la main. Le rabat pivote sur deux charnières. La bandoulière se noue et se règle à votre hauteur. Cinq coloris pastel : lavande, rose poudré, sauge, bleu brume et sable.",
   "materials": [
-    "Veau pleine fleur",
-    "Couture sellier, tranches teintes"
+    "Veau pleine fleur grainé",
+    "Couture sellier, tranches teintes à la main"
   ],
-  "madeIn": "Fabriqué à l’atelier, France",
+  "madeIn": "À la main, dans nos ateliers en France",
   "hotspots": [
     {
-      "label": "Couvercle",
-      "text": "Un couvercle rigide, ajusté au corps du sac, qui pivote sur deux charnières."
+      "label": "Rabat",
+      "text": "Un rabat rigide, ajusté au corps du sac, qui pivote sur deux charnières pour ouvrir et fermer d’un geste."
     },
     {
       "label": "Bandoulière",
-      "text": "Une sangle de cuir nouée, que l’on règle à sa hauteur."
+      "text": "Une lanière de cuir nouée, que l’on règle à sa hauteur pour porter le sac à l’épaule ou en travers."
     },
     {
       "label": "Tranche",
-      "text": "Teintée, poncée puis lissée à l’os, en sept passes."
+      "text": "Teinte, poncée puis lissée à la main. Le bord reste net et résiste à l’usure."
     }
   ],
   "care": [
@@ -35,16 +36,16 @@
       "texte": "Une couture, une tranche, une patine : nous reprenons le sac à l’atelier."
     },
     {
-      "titre": "Certificat",
-      "texte": "Chaque sac est livré avec un certificat qui porte son numéro."
+      "titre": "Fabrication",
+      "texte": "Chaque sac sera fabriqué à la commande, à la main, dans nos ateliers. Rejoignez la précommande pour être prévenu de l’ouverture."
     }
   ],
   "linkLabel": "Découvrir le sac",
-  "title": "Fermoir · Sac en veau pleine fleur | Metal Nature × Brunette Paris",
-  "meta": "Sac Fermoir : veau pleine fleur, couvercle ajusté, bandoulière nouée, en coloris pastel. Édition de huit, 600 €. Metal Nature × Brunette Paris.",
-  "description": "Sac en veau pleine fleur, corps ovale, couvercle ajusté et bandoulière nouée. Coloris pastel. Édition numérotée de huit, faite en France.",
+  "title": "Sac à arc · Veau pleine fleur grainé | Metal Nature × Brunette Paris",
+  "meta": "Sac à arc : veau pleine fleur au grain visible, rabat rigide sur charnières, bandoulière nouée, cinq coloris pastel. 600 €, à venir : rejoignez la précommande.",
+  "description": "Sac en veau pleine fleur grainé, corps ovale, rabat rigide sur deux charnières et bandoulière nouée. Coloris pastel. Fabriqué à la commande en France.",
   "matiere": {
-    "titre": "Veau pleine fleur.",
-    "texte": "Un cuir souple au grain visible, cousu au point sellier. Chaque tranche est teinte, poncée puis lissée à l’os."
+    "titre": "Un grain bien visible.",
+    "texte": "Un veau pleine fleur souple, au grain marqué, cousu au point sellier. Chaque tranche est teinte, poncée puis lissée à la main."
   }
 }

@@ -7,7 +7,7 @@ import { u, contactHref } from '../../lib/url';
     <div class="inner">
       <p class="eyebrow co-in" style="--i:0" data-eyebrow>Confirmation</p>
       <h1 class="title co-in" style="--i:1" data-title>Merci.</h1>
-      <p class="lead co-in" style="--i:2" data-lead>Votre demande est bien enregistrée. Michel ou Harmonie vous répond personnellement sous 48 heures.</p>
+      <p class="lead co-in" style="--i:2" data-lead>Votre demande est bien enregistrée. Michel ou Armonie vous répond personnellement sous 48 heures.</p>
 
       <dl class="recap co-in" style="--i:3" data-recap hidden>
         <div><dt>Référence</dt><dd data-f="ref"></dd></div>
@@ -55,8 +55,8 @@ import { u, contactHref } from '../../lib/url';
     set('totalLabel', preorder ? 'Total à l’ouverture' : 'Total');
     set('total', formatAmount(order.totals.total) + (order.totals.shipping === null ? ' + livraison' : ''));
     const steps = preorder
-      ? ['Nous vous prévenons par e-mail dès l’ouverture de la précommande.', 'Le prix et la date d’expédition vous sont confirmés avant tout paiement.', 'Édition de huit, chaque sac livré avec son certificat numéroté.']
-      : ['Réalisation à l’atelier en 6 à 8 semaines.', 'Nous vous écrivons sous 48 heures pour confirmer les détails de livraison.', 'Votre chaise est livrée avec son certificat numéroté.'];
+      ? ['Nous vous prévenons par e-mail dès l’ouverture de la précommande.', 'Le prix et la date d’expédition vous sont confirmés avant tout paiement.', 'Votre sac sera fabriqué à la main, à la commande, dans nos ateliers.']
+      : ['Votre chaise est fabriquée à l’atelier en 6 à 8 semaines.', 'Nous vous écrivons sous 48 heures pour confirmer la livraison ou la remise en main propre à l’atelier.', 'Une lanière à remplacer, un poli à reprendre : nous reprenons la chaise à l’atelier.'];
     const ul = q<HTMLUListElement>('[data-next]');
     steps.forEach((s, i) => { const li = document.createElement('li'); li.innerHTML = `<span class="n">0${i + 1}</span>`; li.append(s); ul.append(li); });
     ul.hidden = false;

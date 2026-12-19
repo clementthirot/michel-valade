@@ -1,12 +1,13 @@
 {
-  "line": "Une ligne d’acier poli. Un tressage de cuir pleine fleur.",
-  "teaser": "Un tube d’acier cintré, poli jusqu’au miroir. Une assise et un dossier en sangles de veau pleine fleur, tressées à la main. Édition de douze, réalisée à la commande.",
-  "intro": "Michel cintre la structure, la soude puis la polit jusqu’à ce qu’elle reflète la pièce où elle se trouve. Harmonie tresse l’assise et le dossier en sangles de veau pleine fleur, tendues une à une. Hauteur d’assise 45 cm, 6,5 kg. Douze chaises numérotées, réalisées en 6 à 8 semaines.",
+  "nom": "Chaise à lanières",
+  "line": "Une structure en acier poli, une assise en lanières de cuir tressées.",
+  "teaser": "Une structure en acier cintré et poli miroir. Une assise et un dossier en lanières de cuir lisse, tressées et tendues à la main. Fabriquée à la commande dans nos ateliers.",
+  "intro": "Michel cintre la structure en acier, la soude puis la polit jusqu’au miroir. Armonie découpe les lanières dans un cuir lisse pleine fleur, puis les tresse et les tend une à une sur l’assise et le dossier. Hauteur d’assise 45 cm, 6,5 kg. Chaque chaise est fabriquée à votre commande, en 6 à 8 semaines.",
   "materials": [
     "Acier poli miroir",
-    "Sangles de veau pleine fleur tressées"
+    "Lanières de cuir lisse pleine fleur, tressées"
   ],
-  "madeIn": "Fabriquée à l’atelier, France",
+  "madeIn": "À la main, dans nos ateliers en France",
   "delay": "6 à 8 semaines",
   "dimensions": "H 82 × L 52 × P 56 cm",
   "weight": "6,5 kg",
@@ -14,15 +15,15 @@
   "hotspots": [
     {
       "label": "Soudure",
-      "text": "Chaque jonction est soudée, reprise à la lime, puis polie jusqu’à disparaître."
+      "text": "Chaque jonction est soudée, reprise à la lime puis polie. La structure est d’un seul tenant, sans vis apparente."
     },
     {
       "label": "Tressage",
-      "text": "Les sangles de veau sont croisées et tendues à la main, une à une."
+      "text": "Les lanières de cuir sont croisées à la main, une à une, pour une assise ferme et régulière."
     },
     {
-      "label": "Numéro gravé",
-      "text": "Le numéro de la chaise est gravé sous l’assise, sur la traverse."
+      "label": "Tension",
+      "text": "Chaque lanière est tendue sur l’acier puis fixée. L’assise garde sa tenue et une lanière se remplace à l’atelier si besoin."
     }
   ],
   "care": [
@@ -36,19 +37,19 @@
     },
     {
       "titre": "Réparation",
-      "texte": "Une sangle à remplacer, un poli à reprendre : nous reprenons la chaise à l’atelier."
+      "texte": "Une lanière à remplacer, un poli à reprendre : nous reprenons la chaise à l’atelier."
     },
     {
-      "titre": "Certificat",
-      "texte": "Chaque chaise est livrée avec un certificat qui porte son numéro."
+      "titre": "Fabrication",
+      "texte": "Votre chaise est fabriquée à la commande, à la main, dans nos ateliers. Comptez 6 à 8 semaines."
     }
   ],
   "linkLabel": "Découvrir la chaise",
-  "title": "Aplomb · Chaise en acier poli et cuir tressé | Metal Nature × Brunette Paris",
-  "meta": "Chaise Aplomb : acier poli miroir et sangles de veau pleine fleur tressées à la main. Édition de douze, 250 € la pièce, réalisée à la commande en France.",
-  "description": "Chaise en acier poli miroir, assise et dossier en sangles de veau pleine fleur tressées à la main. Édition numérotée de douze, faite en France.",
+  "title": "Chaise à lanières · Acier poli et cuir tressé | Metal Nature × Brunette Paris",
+  "meta": "Chaise à lanières : structure en acier poli miroir, assise et dossier en lanières de cuir lisse tressées à la main. 250 €, fabriquée à la commande en France en 6 à 8 semaines.",
+  "description": "Chaise en acier poli miroir, assise et dossier en lanières de cuir lisse pleine fleur tressées à la main. Fabriquée à la commande en France.",
   "matiere": {
-    "titre": "Sangles tressées.",
-    "texte": "Des sangles de veau pleine fleur, croisées et tendues une à une sur l’acier. Le cuir se patine, l’acier garde son poli."
+    "titre": "Cuir lisse, tressé.",
+    "texte": "Des lanières de cuir lisse pleine fleur, croisées et tendues une à une sur l’acier. Le cuir se patine avec le temps, l’acier garde son poli."
   }
 }

@@ -1,9 +1,9 @@
 ---
 // Le plan (croquis de Clément, 2026-12-18) : section épinglée qui suit la collection.
 // 1. un quadrillage se dessine en traits très discrets ;
-// 2. à gauche le processus (Michel, puis Harmonie), à droite une seule planche calée sur la grille : la chaise s'y dessine
+// 2. à gauche le processus (Michel, puis Armonie), à droite une seule planche calée sur la grille : la chaise s'y dessine
 //    trait par trait, puis le sac à côté d'elle ; les deux restent visibles ensemble ;
-// 3. la planche s'efface, les portraits de Michel et Harmonie apparaissent, chacun dans une case, à deux hauteurs ;
+// 3. la planche s'efface, les portraits de Michel et Armonie apparaissent, chacun dans une case, à deux hauteurs ;
 // 4. la grille s'agrandit (zoom à gauche de l'écran) et disparaît ; les portraits restent, carrés, à gauche, et le
 //    texte des artisans arrive à droite (le <slot />, dont .art-ph marque la place des deux portraits).
 // Animation et placement des vues : scripts/plan.ts (initPlan, appelé par la page juste après le pin du hook).
@@ -31,7 +31,7 @@ type View = { id: string; main: string[]; fine: string[]; link?: string[]; dims:
 const bean = (o: number) => `M${o} ${Y(7.75)} Q${o} ${Y(13.5 - o)} 6.5 ${Y(13.5 - o)} Q14 ${Y(11.4 - o)} 21.5 ${Y(13.5 - o)} Q${28 - o} ${Y(13.5 - o)} ${28 - o} ${Y(7.75)} Q${28 - o} ${Y(2 + o)} 21 ${Y(2 + o)} L7 ${Y(2 + o)} Q${o} ${Y(2 + o)} ${o} ${Y(7.75)} Z`;
 const pieces: { id: string; name: string; notes: string[]; views: View[] }[] = [
   // Chaise Aplomb, cotes provisoires 45 × 85 × 45 cm, barre carrée 1,5 cm
-  { id: 'chair', name: 'Aplomb', notes: ['Chaise', '45 × 45 × 85 cm'], views: [
+  { id: 'chair', name: 'Chaise à lanières', notes: ['Chaise', '45 × 45 × 85 cm'], views: [
     { id: 'chair-face',
       main: [
         ...post(0, 0, 1.5, 85), ...post(43.5, 0, 1.5, 85), // montants (pieds et dossier alignés)
@@ -54,7 +54,7 @@ const pieces: { id: string; name: string; notes: string[]; views: View[] }[] = [
       label: { x: 0, y: 90, t: 'B — Chaise, profil' } },
   ] },
   // Sac Fermoir, 28 × 11,5 × 17 cm (Clément, 2026-12-18), dessiné 1,5 fois plus grand que la chaise (ZOOM_BAG dans plan.ts)
-  { id: 'bag', name: 'Fermoir', notes: ['Sac, agrandi 1,5 fois', '28 × 11,5 × 17 cm'], views: [
+  { id: 'bag', name: 'Sac à arc', notes: ['Sac, agrandi 1,5 fois', '28 × 11,5 × 17 cm'], views: [
     { id: 'bag-face',
       main: [
         `M0 ${Y(15.5)} L0 ${Y(5)} Q0 ${Y(0)} 5 ${Y(0)} L23 ${Y(0)} Q28 ${Y(0)} 28 ${Y(5)} L28 ${Y(15.5)} Z`, // corps
@@ -75,7 +75,7 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
     <div class="plan-zoom">
       <svg class="plan-grid" aria-hidden="true"></svg>
       <figure class="pz"><Photo name="artisan-michel" sizes="(max-width: 900px) 45vw, 24vw" alt="Michel, Metal Nature, dans son atelier" /></figure>
-      <figure class="pz"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 45vw, 24vw" alt="Harmonie, Brunette Paris, à l’établi" /></figure>
+      <figure class="pz"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 45vw, 24vw" alt="Armonie, Brunette Paris, à l’établi" /></figure>
     </div>
     <div class="plan-txt wrap">
       <p class="eyebrow" id="plan-titre">{t.surtitre}</p>
@@ -90,7 +90,7 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
       </div>
     </div>
     <figure class="plan-bp">
-      <svg role="img" aria-label="Planche des deux pièces. Chaise Aplomb, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm. Sac Fermoir, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm.">
+      <svg role="img" aria-label="Planche des deux pièces. Chaise à lanières, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm. Sac à arc, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm.">
         {pieces.map((p) => (
           <g data-p={p.id}>
             <path class="bp-l bp-f bp-sol" pathLength="1" />
@@ -156,7 +156,7 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
   @media (max-width: 900px) {
     .plan-txt { top: calc(84px + 2vh); transform: none; width: 100%; }
     .plan-txt > .eyebrow { margin-bottom: 18px; }
-    .plan-ch { grid-area: 1 / 1; gap: 10px; } /* Harmonie remplace Michel : la place manque pour les deux */
+    .plan-ch { grid-area: 1 / 1; gap: 10px; } /* Armonie remplace Michel : la place manque pour les deux */
     .plan-p { font-size: 14px; line-height: 1.5; }
     .bp-r, .bp-cart .bp-l { display: none; }
     .bp-n { font-size: 19px; }

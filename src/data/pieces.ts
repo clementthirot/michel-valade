@@ -64,7 +64,7 @@ export const pieces: Piece[] = [
       { cols: [[['scene-ensemble', 1.2, '50% 62%']]] },
     ],
     model: u('/models/chair.glb?v=2'), // ?v= : à augmenter quand le fichier change (ici et dans Base.astro) ; chaise des photos, exportée par shoot-blender/scripts/chaise_web.py, Draco + WebP 2K
-    name: 'Aplomb',
+    name: aplomb.nom,
     kind: 'chaise',
     kindLabel: 'Chaise',
     serie: { number: 3, total: catalog.aplomb.edition },
@@ -75,7 +75,7 @@ export const pieces: Piece[] = [
     hotspots: points(aplomb.hotspots, [
       { position: [0.301, 0.143, 0.309] }, // Soudure
       { position: [0.06, 0.537, 0.08], view: [24, 30] }, // Tressage
-      { position: [0, 0.143, 0.31] }, // Numéro gravé
+      { position: [0, 0.143, 0.31] }, // Tension
     ]),
   },
   {
@@ -92,7 +92,7 @@ export const pieces: Piece[] = [
     ],
     model: u('/models/bag.glb?v=3'), // ?v= : à augmenter quand le fichier change ; modélisé d'après les photos (Blender, Draco + WebP, 590 Ko) ; couvercle articulé, bandoulière souple simulée, coloris = couleur du cuir
     height: 17.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/strap.ts)
-    name: 'Fermoir',
+    name: fermoir.nom,
     kind: 'sac',
     kindLabel: 'Sac',
     serie: { number: 1, total: catalog.fermoir.edition },
@@ -114,5 +114,5 @@ export { pad };
 export const priceLabel = (p: Piece) =>
   p.price ? formatAmount(p.price * 100) : p.status === 'avenir' ? 'Prix au lancement' : 'Sur demande';
 
-export const statusLabel = { disponible: 'Disponible', commande: 'Réalisée à la commande', achevee: 'Édition achevée', avenir: 'À venir' } as const;
+export const statusLabel = { disponible: 'Disponible à l’atelier', commande: 'Fabriquée à la commande', achevee: 'Plus fabriquée', avenir: 'À venir · précommande ouverte' } as const;
 export const spec = (p: Piece) => ({ kind: p.kind, model: p.model, palette: p.palette, height: p.height });

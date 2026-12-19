@@ -1,46 +1,46 @@
 {
   "onglet": "Les artisans",
-  "description": "Michel, Metal Nature, travaille l’acier. Harmonie, Brunette Paris, travaille le cuir. Deux ateliers français, une chaise et un sac.",
+  "description": "Michel (Metal Nature) travaille le métal, Armonie (Brunette Paris) travaille le cuir. Ensemble, ils dessinent et fabriquent à la main une chaise et un sac, à la commande, en France.",
   "surtitre": "Les artisans",
-  "titre": "Deux mains, deux matières",
-  "chapo": "L’acier de Michel, le cuir d’Harmonie. Chaque pièce est dessinée ensemble, puis fabriquée dans leurs ateliers, en France.",
+  "titre": "Deux artisans, deux matières",
+  "chapo": "Michel travaille l’acier, Armonie le cuir. Ils dessinent chaque pièce ensemble, puis la fabriquent à la main dans leurs ateliers, en France, à chaque commande.",
   "michel": {
     "surtitre": "Metal Nature · le métal",
     "nom": "Michel",
-    "texte": "Michel dessine les structures. Il cintre l’acier à la main, le soude, puis le polit jusqu’au miroir. Une structure d’Aplomb part de barres droites ; elle sort de l’atelier sans une vis apparente.",
+    "texte": "Michel dessine les structures. Il cintre l’acier à partir de barres droites, soude chaque jonction puis polit jusqu’au miroir. La structure de la Chaise à lanières sort de l’atelier d’un seul tenant, sans vis apparente.",
     "matiere": "Acier, laiton",
-    "gestes": "Cintrage, soudure, polissage",
-    "signe": "La structure d’Aplomb"
+    "gestes": "Dessin, cintrage, soudure, polissage",
+    "signe": "La structure de la Chaise à lanières"
   },
   "harmonie": {
     "surtitre": "Brunette Paris · le cuir",
-    "nom": "Harmonie",
-    "texte": "Harmonie choisit les peaux, les coupe et les coud au point sellier. Elle teint et lisse chaque tranche à la main, couche après couche.",
-    "matiere": "Veau pleine fleur",
-    "gestes": "Coupe, couture sellier, tranches",
-    "signe": "L’assise d’Aplomb, le sac Fermoir"
+    "nom": "Armonie",
+    "texte": "Armonie sélectionne les peaux une à une, découpe chaque élément et le coud au point sellier. Elle teint, ponce et lisse chaque tranche à la main pour un bord net et durable.",
+    "matiere": "Cuir pleine fleur, lisse ou grainé",
+    "gestes": "Sélection, découpe, couture sellier, tranches",
+    "signe": "Les lanières de la chaise, le Sac à arc"
   },
   "gestes": {
-    "surtitre": "Les gestes",
+    "surtitre": "Nos engagements",
     "liste": [
-      "Acier cintré à la main, soudé, poli jusqu’au miroir.",
-      "Veau pleine fleur, choisi pour sa façon de vieillir.",
-      "Couture sellier : deux aiguilles, un fil de lin ciré.",
-      "Chaque pièce numérotée, livrée avec son certificat."
+      "Acier cintré, soudé et poli à la main, sans vis apparente.",
+      "Cuir pleine fleur sélectionné peau par peau, pour sa tenue et sa patine.",
+      "Couture sellier à deux aiguilles, tranches teintes et lissées à la main.",
+      "Chaque pièce fabriquée à votre commande, à l’atelier, puis livrée ou remise en main propre."
     ]
   },
   "pieces": {
-    "surtitre": "Leurs pièces",
+    "surtitre": "Leurs créations",
     "titre": "Une chaise, un sac",
-    "aplomb": "Chaise · Michel et Harmonie",
-    "fermoir": "Sac · Harmonie"
+    "aplomb": "Chaise à lanières · Michel et Armonie",
+    "fermoir": "Sac à arc · Armonie"
   },
   "nuancier": {
-    "surtitre": "Nuancier",
-    "titre": "Ce que nous travaillons",
+    "surtitre": "Matières et finitions",
+    "titre": "Les cuirs et les métaux",
     "cuirs": "Cuirs",
     "metaux": "Finitions métal",
-    "note": "D’autres cuirs et finitions sont possibles, parlons-en à l’atelier.",
+    "note": "D’autres cuirs et finitions sont possibles sur commande. Parlons-en à l’atelier.",
     "bouton": "Prendre rendez-vous"
   }
 }
