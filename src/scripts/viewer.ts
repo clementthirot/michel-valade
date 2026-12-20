@@ -303,7 +303,7 @@ export class Viewer {
   }
   bagLeather: { m: THREE.MeshStandardMaterial; base: THREE.Color }[] = [];
   bagLid?: THREE.Object3D;
-  /** Bandoulière souple (physique), accrochée aux nœuds `attache_g` / `attache_d` du sac. */
+  /** Bandoulière (physique), accrochée aux nœuds `attache_g` / `attache_d` du sac. */
   strap?: Strap;
   /** Accroche la bandoulière au sac une fois celui-ci posé. `boxes` : obstacles (assise de la chaise). */
   attachStrap(bag: THREE.Object3D, boxes: { min: THREE.Vector3; max: THREE.Vector3 }[] = []) {
@@ -315,8 +315,8 @@ export class Viewer {
     const st = new Strap(ag.parent!, ag, ad, this.bagLeather[0].m, metal ?? this.bagLeather[0].m, thread);
     st.floorY = FLOOR; st.boxes = boxes; st.reset();
     this.scene.add(st.mesh, st.stitches, st.keeper, st.rivet); this.strap = st;
-    // sans animation (ou en capture figée) : la sangle est déjà posée
-    if (reduce || params.has('introAt') || params.has('poster')) st.settle(5); else st.settle(0.25);
+    // la sangle est déjà posée quand le sac apparaît : raide, elle ne « tombe » pas à l'écran
+    st.settle(5);
   }
   /** Coloris du sac : hex, ou null pour la couleur d'origine (lavande du modèle). */
   setBagTint(hex: string | null, duration = 0.8) {
@@ -346,11 +346,13 @@ export class Viewer {
   setBagBottom(show: boolean) {
     const b = this.current?.name === 'bag' ? this.current : this.bag; if (!b) return gsap.timeline();
     const d2r = Math.PI / 180; this.bagRestY ??= b.position.y; const y0 = this.bagRestY;
-    gsap.killTweensOf([b.position, b.rotation]);
+    const st = this.strap; gsap.killTweensOf([b.position, b.rotation, st].filter(Boolean)); if (st) st.hold = 0;
     const tl = gsap.timeline();
     if (show) tl.to(b.position, { y: y0 + 0.34, duration: 1.1, ease: 'power2.inOut' }, 0).to(b.rotation, { x: -105 * d2r, duration: 1.3, ease: 'power2.inOut' }, 0.15);
     else tl.to(b.rotation, { x: 0, duration: 1.1, ease: 'power2.inOut' }, 0).to(b.position, { y: y0, duration: 1.0, ease: 'power2.inOut' }, 0.25);
-    if (reduce) tl.progress(1);
+    // la bandoulière, tombée derrière, repasse d'un bloc au-dessus du sac, se repose devant, puis redevient libre
+    if (st && !show) tl.fromTo(st, { swing: 3.5 }, { swing: 0, duration: 1.5, ease: 'power2.inOut' }, 0.15).to(st, { hold: 1, duration: 0.5, ease: 'power1.in' }, 0.1).to(st, { hold: 0, duration: 0.5, ease: 'power1.out' }, 1.75);
+    if (reduce) { tl.progress(1); if (st && !show) { st.reset(); st.settle(5); } }
     return tl;
   }
   makeBag(p: PieceSpec, scale: number) {

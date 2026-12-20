@@ -4,11 +4,11 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageTransition from '../components/PageTransition.astro';
-import { SITE_NAME } from '../data/site';
+import { SITE_NAME, MAISONS } from '../data/site';
 import { typo } from '../data/typo';
 import { urlGoogle, cssTypo, aReglages, instrumenter } from '../lib/typo';
 interface Props { title?: string; fullTitle?: string; description?: string; jsonld?: object; image?: string; preloadChair?: boolean; }
-const { title, image = '/snaps/og.jpg', description = 'Une chaise en acier poli et lanières de cuir, un sac en veau pleine fleur : des créations faites à la main par deux artisans, ' + SITE_NAME + '.', jsonld, preloadChair = false } = Astro.props;
+const { title, image = '/snaps/og.jpg', description = 'Une chaise en acier poli et lanières de cuir, un sac en veau pleine fleur : des créations ' + SITE_NAME + ', faites à la main par deux artisans français, ' + MAISONS + '.', jsonld, preloadChair = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(u(image), Astro.site).href;
 const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE_NAME}` : SITE_NAME);
@@ -27,6 +27,8 @@ const labo = `try{if(new URLSearchParams(location.search).has("typo"))sessionSto
   <meta name="description" content={description} />
   <meta name="theme-color" content="#EDEAE4" />
   <meta name="robots" content="noindex, nofollow" /><!-- domaine provisoire -->
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta name="application-name" content={SITE_NAME} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />

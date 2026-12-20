@@ -3,4 +3,4 @@
 User-agent: *
 Disallow: /
 
-# Sitemap: https://[domaine-a-definir]/sitemap-index.xml
+# Sitemap: https://istel-design.com/sitemap-index.xml

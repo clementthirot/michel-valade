@@ -2,7 +2,7 @@
 import { u } from '../lib/url';
 import { riche } from '../lib/texte';
 import { pied as t } from '../textes/commun.json';
-import { SITE_NAME } from '../data/site';
+import { SITE_NAME, MAISONS } from '../data/site';
 import aplomb from '../textes/aplomb.json';
 import fermoir from '../textes/fermoir.json';
 const cols = [
@@ -27,6 +27,7 @@ const cols = [
   <div class="grid">
     <div class="marque">
       <a class="serif nom" href={u('/')}>{SITE_NAME}</a>
+      <p>Une création {MAISONS}</p>
       <p set:html={riche(t.texte)} />
     </div>
     {cols.map((c) => (
@@ -46,7 +47,7 @@ const cols = [
   .ftr { --doux: color-mix(in srgb, var(--bone) 70%, var(--ink)); position: relative; background: var(--ink); border-top: 1px solid var(--line); padding-top: clamp(48px, 8vh, 80px); }
   .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 40px clamp(16px, 2vw, 32px); padding-bottom: clamp(48px, 8vh, 80px); }
   .marque { grid-column: span 4; }
-  .nom { font-size: 24px; line-height: 1.2; }
+  .nom { font-size: 32px; line-height: 1.2; }
   .marque p { max-width: 32ch; margin: 14px 0 0; color: var(--doux); }
   .col { grid-column: span 2; }
   .col h2 { margin: 6px 0 12px; font-weight: 400; color: var(--doux); }

@@ -1,6 +1,6 @@
-# Metal Nature × Brunette Paris — POC du site
+# Istel — POC du site
 
-Premier prototype du site de la collaboration (chaises et sacs, métal et cuir, petites séries faites en France).
+Premier prototype du site d'Istel, la marque née de la collaboration Metal Nature × Brunette Paris (chaises et sacs, métal et cuir, petites séries faites en France).
 Stack : **Astro** (génération statique) · **three.js** (pièces 3D) · **GSAP** + **Lenis** (animations, défilement).
 
 ## Lancer le POC
@@ -33,4 +33,4 @@ Sans modèle, la pièce est générée en procédural (chaise ou sac) pour la d�
 
 ## Ce qui reste fictif
 
-Nom de marque (centralisé dans `src/data/site.ts`), cuirs et finitions du nuancier, photographies (rendus 3D dans `public/snaps/` en attendant), mentions légales.
+Cuirs et finitions du nuancier, photographies (rendus 3D dans `public/snaps/` en attendant), mentions légales.

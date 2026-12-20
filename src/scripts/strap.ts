@@ -1,7 +1,8 @@
 /*
- * Bandoulière souple du sac Fermoir : une chaîne de points simulée (Verlet + contraintes de longueur),
- * accrochée aux deux pattes du sac (nœuds `attache_g` / `attache_d` du GLB), qui tombe sous la gravité
- * et se pose sur le sol, le corps du sac ou l'assise de la chaise. Rendue comme un ruban de cuir épais.
+ * Bandoulière du sac Fermoir : une lame de cuir assez raide, simulée (Verlet, flexion élastique résolue en implicite,
+ * contraintes de longueur), tenue par les deux pattes du sac (nœuds `attache_g` / `attache_d` du GLB). D'après les photos,
+ * elle monte droit des pattes, tient en grandes boucles au-dessus du sac et se pose sur la tranche : une sangle ne plie
+ * que dans son épaisseur, sa largeur suit donc l'axe de la courbe (voir `frames`).
  */
 import * as THREE from 'three';
 import { PITCH, stitchLeather } from './couture';
@@ -11,7 +12,11 @@ export type Box = { min: THREE.Vector3; max: THREE.Vector3 };
 const N = 72;                 // segments
 const LEN = 1.1;              // longueur libre de la sangle (m, échelle du modèle), entre les deux parties cousues
 const WIDTH = 0.018, THICK = 0.0036;
-const BEND = 0.06;             // rayon de courbure minimal (m)
+// Raideur en flexion : longueur (m) au bout de laquelle la sangle commence à ployer sous son poids, (EI / poids au mètre)^(1/3).
+// 0,05 = ruban mou, 0,16 = cuir doublé et cousu des photos, 0,3 = presque un jonc.
+const STIFF = 0.16;
+const LAP_STIFF = 3;          // le recouvrement (deux épaisseurs) plie d'autant moins
+const HARD = 10, TWIST = 1.3; // résistance à plier dans la largeur, et à se vriller, par rapport à la flexion normale
 const SUB = 3, R = N * SUB;   // sections dessinées : la courbe simulée est lissée
 const LAP0 = 0.14, LAP1 = 0.34; // recouvrement des deux bouts (fraction de la longueur), tenu par un passant et un rivet
 // Corps du sac (shoot-blender/scripts/sac.py) : contour ovale creusé au dos, 28 × 11,5 × 17 cm, façade vers +z.
@@ -23,6 +28,8 @@ const KZ = DEPTH / (BACK + 0.92), MID = (BACK - 0.92) / 2;
 const zFront = (u: number) => (0.92 * oval(u) + MID) * KZ, zBack = (u: number) => -(hollow(u) - MID) * KZ;
 const KEEP = Math.round(R * (LAP0 + 0.035)), RIVET = Math.round(R * (LAP0 + 0.1));
 const GRAV = -9.81;
+// Pas courts et peu d'itérations : la longueur reste exacte sans créer de plis.
+const H = 1 / 600, ITER = 4, DAMP = 0.985 ** (120 * H);
 
 /** Géométrie sans piqûre dans la matière du sac : distances « loin de toute couture ». */
 function sansCouture(g: THREE.BufferGeometry) {
@@ -42,7 +49,16 @@ export class Strap {
   private inv = new THREE.Matrix4();
   private pos: Float32Array; private geo: THREE.BufferGeometry;
   private acc = 0;
-  private touch = new Float32Array(N + 1);
+  /** Forme au repos (repère du sac) et rappel vers elle, de 0 à 1 : ramène la sangle en place quand le sac se repose. */
+  private rest: THREE.Vector3[] = []; private restAngle = new Float32Array(N + 1);
+  hold = 0;
+  /** Pendant ce rappel : angle (rad) dont la forme est basculée vers l'arrière autour des deux attaches. 0 = au repos, devant le sac. */
+  swing = 0;
+  private low: Float64Array[] = []; private diag = new Float64Array(N + 1); private bend = new Float64Array(N + 1);
+  /** Sens de la largeur de la sangle à chaque point (monde), et angle correspondant dans le repère transporté. */
+  private side: THREE.Vector3[] = Array.from({ length: N + 1 }, () => new THREE.Vector3(0, 0, 1));
+  private nrm: THREE.Vector3[] = Array.from({ length: N + 1 }, () => new THREE.Vector3(1, 0, 0));
+  private angle = new Float32Array(N + 1);
 
   /**
    * @param root   objet du modèle (échelle appliquée), qui porte les attaches et le corps
@@ -55,6 +71,7 @@ export class Strap {
     root.updateWorldMatrix(true, true);
     this.s = new THREE.Vector3().setFromMatrixScale(root.matrixWorld).x;
     this.seg = (LEN * this.s) / N;
+    this.factor(H);
     // géométrie : 4 sommets par section (ruban épais), faces entre sections
     this.pos = new Float32Array((R + 1) * 4 * 3);
     const idx: number[] = [];
@@ -114,104 +131,156 @@ export class Strap {
       const u = i / N; const v = this.a.clone().lerp(this.b, u).addScaledVector(up, rise * Math.sin(Math.PI * u));
       this.p.push(v); this.q.push(v.clone());
     }
+    this.angle.fill(0); this.frames(200);
   }
   /** Fait tomber la sangle d'un coup (mouvement réduit, ou mise en place avant l'affichage). */
-  settle(seconds = 4) { for (let t = 0; t < seconds; t += 1 / 120) this.sub(1 / 120); this.write(); }
+  settle(seconds = 4) { for (let i = 0; i < seconds / H; i++) { this.sub(H); if (i % 20 === 0) this.frames(10); } this.frames(100); this.write();
+    this.inv.copy(this.root.matrixWorld).invert();
+    this.rest = this.p.map((p) => p.clone().applyMatrix4(this.inv)); this.restAngle.set(this.angle);
+  }
 
   /** Petite impulsion (le sac bouge, le couvercle claque). */
   nudge(strength = 0.6) {
-    for (let i = 1; i < N; i++) { const k = Math.sin((Math.PI * i) / N) * strength * this.s * (1 / 120); this.q[i].x -= k * 0.6; this.q[i].z += k; }
+    for (let i = 1; i < N; i++) { const k = Math.sin((Math.PI * i) / N) * strength * this.s * H; this.q[i].x -= k * 0.6; this.q[i].z += k; }
   }
 
   update(dt: number) {
     this.acc = Math.min(this.acc + dt, 1 / 20);
-    while (this.acc >= 1 / 120) { this.sub(1 / 120); this.acc -= 1 / 120; }
-    this.write();
+    while (this.acc >= H) { this.sub(H); this.acc -= H; }
+    this.frames(12); this.write();
+  }
+
+  /**
+   * Flexion élastique : énergie = somme des (p[i-1] - 2 p[i] + p[i+1])², matrice à cinq diagonales constante,
+   * factorisée une fois (LDLᵀ). Résolue en implicite, elle reste stable quelle que soit la raideur.
+   */
+  private factor(h: number) {
+    const k = (h * h * STIFF ** 3 * -GRAV) / (LEN / N) ** 4;
+    for (let i = 1; i < N; i++) { const u = i / N; this.bend[i] = k * (u > LAP0 && u < LAP1 ? LAP_STIFF : 1); }
+    const B = this.bend, l1 = new Float64Array(N + 1), l2 = new Float64Array(N + 1), D = this.diag;
+    for (let i = 2; i <= N - 2; i++) {
+      const a0 = 1 + B[i - 1] + 4 * B[i] + B[i + 1], a1 = i > 2 ? -2 * (B[i - 1] + B[i]) : 0, a2 = i > 3 ? B[i - 1] : 0;
+      l2[i] = i > 3 ? a2 / D[i - 2] : 0;
+      l1[i] = i > 2 ? (a1 - (i > 3 ? l2[i] * D[i - 2] * l1[i - 1] : 0)) / D[i - 1] : 0;
+      D[i] = a0 - (i > 2 ? l1[i] ** 2 * D[i - 1] : 0) - (i > 3 ? l2[i] ** 2 * D[i - 2] : 0);
+    }
+    this.low = [l1, l2];
+  }
+  private flex() {
+    const [l1, l2] = this.low, D = this.diag, B = this.bend, P = this.p;
+    for (const c of ['x', 'y', 'z'] as const) {
+      // les deux points de chaque bout sont tenus par la couture : ils passent au second membre
+      P[2][c] += 2 * (B[1] + B[2]) * P[1][c] - B[1] * P[0][c]; P[3][c] -= B[2] * P[1][c];
+      P[N - 2][c] += 2 * (B[N - 1] + B[N - 2]) * P[N - 1][c] - B[N - 1] * P[N][c]; P[N - 3][c] -= B[N - 2] * P[N - 1][c];
+      for (let i = 3; i <= N - 2; i++) P[i][c] -= l1[i] * P[i - 1][c] + (i > 3 ? l2[i] * P[i - 2][c] : 0);
+      for (let i = 2; i <= N - 2; i++) P[i][c] /= D[i];
+      for (let i = N - 3; i >= 2; i--) P[i][c] -= l1[i + 1] * P[i + 1][c] + (i < N - 3 ? l2[i + 2] * P[i + 2][c] : 0);
+    }
   }
 
   private sub(h: number) {
-    this.anchors(); this.touch.fill(0);
+    this.anchors();
     const g = GRAV * this.s * h * h;
     for (let i = 1; i < N; i++) {
       const p = this.p[i], q = this.q[i];
-      const vx = (p.x - q.x) * 0.985, vy = (p.y - q.y) * 0.985, vz = (p.z - q.z) * 0.985;
+      const vx = (p.x - q.x) * DAMP, vy = (p.y - q.y) * DAMP, vz = (p.z - q.z) * DAMP;
       q.copy(p); p.x += vx; p.y += vy + g; p.z += vz;
+    }
+    if (this.hold > 0 && this.rest.length) {
+      const v = new THREE.Vector3(), k = 0.06 * this.hold ** 2, o = this.rest[0], cs = Math.cos(this.swing), sn = Math.sin(this.swing);
+      for (let i = 2; i < N - 1; i++) {
+        const r = this.rest[i], y = r.y - o.y, z = r.z - o.z;
+        this.p[i].lerp(v.set(r.x, o.y + y * cs + z * sn, o.z + z * cs - y * sn).applyMatrix4(this.root.matrixWorld), k);
+      }
     }
     this.p[0].copy(this.a); this.p[N].copy(this.b);
     // la sangle prolonge la partie cousue : elle monte droit avant de retomber
     const rise = new THREE.Vector3(0, 1, 0).transformDirection(this.root.matrixWorld).multiplyScalar(this.seg);
     this.p[1].copy(this.a).add(rise); this.p[N - 1].copy(this.b).add(rise);
-    const r = this.seg;
-    for (let it = 0; it < 14; it++) {
-      for (let i = 0; i < N; i++) {
+    this.flex();
+    for (let it = 0; it < ITER; it++) {
+      // longueur constante ; balayage alterné, pour ne pas tirer la sangle d'un côté
+      for (let j = 1; j < N - 1; j++) {
+        const i = it % 2 ? N - 1 - j : j;
         const p0 = this.p[i], p1 = this.p[i + 1];
         const dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;
-        const d = Math.hypot(dx, dy, dz) || 1e-6; const k = (d - r) / d;
-        const w0 = i <= 1 ? 0 : 0.5, w1 = i + 1 >= N - 1 ? 0 : 0.5;
-        const f0 = w0 && w1 ? 0.5 : w0 ? 1 : 0, f1 = w0 && w1 ? 0.5 : w1 ? 1 : 0;
+        const d = Math.hypot(dx, dy, dz) || 1e-6; const k = (d - this.seg) / d;
+        const f0 = i === 1 ? 0 : i === N - 2 ? 1 : 0.5, f1 = 1 - f0;
         p0.x += dx * k * f0; p0.y += dy * k * f0; p0.z += dz * k * f0;
         p1.x -= dx * k * f1; p1.y -= dy * k * f1; p1.z -= dz * k * f1;
-      }
-      // raideur en flexion : le cuir épais ne se plie pas à angle vif (distance minimale entre points i et i+2, puis lissage)
-      const r2 = 1.94 * r;
-      for (let i = 0; i < N - 1; i++) {
-        const p0 = this.p[i], p2 = this.p[i + 2];
-        const dx = p2.x - p0.x, dy = p2.y - p0.y, dz = p2.z - p0.z; const d = Math.hypot(dx, dy, dz) || 1e-6;
-        if (d >= r2) continue;
-        const k = ((d - r2) / d) * 0.5; const f0 = i <= 1 ? 0 : 1, f2 = i + 2 >= N - 1 ? 0 : 1; const sum = f0 + f2 || 1;
-        p0.x += dx * k * (f0 / sum); p0.y += dy * k * (f0 / sum); p0.z += dz * k * (f0 / sum);
-        p2.x -= dx * k * (f2 / sum); p2.y -= dy * k * (f2 / sum); p2.z -= dz * k * (f2 / sum);
-      }
-      // rayon de courbure minimal (6 cm) : la sangle fait de grandes courbes, pas de petites boucles
-      const r6 = 2 * BEND * this.s * Math.sin((6 * r) / (2 * BEND * this.s));
-      for (let i = 0; i <= N - 6; i++) {
-        const p0 = this.p[i], p6 = this.p[i + 6];
-        const dx = p6.x - p0.x, dy = p6.y - p0.y, dz = p6.z - p0.z; const d = Math.hypot(dx, dy, dz) || 1e-6;
-        if (d >= r6) continue;
-        const f0 = i <= 1 ? 0 : 1, f6 = i + 6 >= N - 1 ? 0 : 1; const k = ((d - r6) / d) * 0.3 / (f0 + f6 || 1);
-        p0.x += dx * k * f0; p0.y += dy * k * f0; p0.z += dz * k * f0;
-        p6.x -= dx * k * f6; p6.y -= dy * k * f6; p6.z -= dz * k * f6;
-      }
-      for (let i = 2; i < N - 2; i++) {
-        const a = this.p[i - 1], m = this.p[i], b = this.p[i + 1];
-        m.x += ((a.x + b.x) / 2 - m.x) * 0.14; m.y += ((a.y + b.y) / 2 - m.y) * 0.14; m.z += ((a.z + b.z) / 2 - m.z) * 0.14;
       }
       this.collide();
     }
   }
 
   private collide() {
-    const half = (THICK * this.s) / 2 + 0.002 * this.s;
+    const W = (WIDTH * this.s) / 2, T = (THICK * this.s) / 2 + 0.001 * this.s;
     this.inv.copy(this.root.matrixWorld).invert();
-    const v = new THREE.Vector3();
+    const v = new THREE.Vector3(), sd = new THREE.Vector3(), nm = new THREE.Vector3();
+    const grip = (p: THREE.Vector3, q: THREE.Vector3) => { q.x += (p.x - q.x) * 0.35; q.z += (p.z - q.z) * 0.35; };
     for (let i = 2; i < N - 1; i++) {
-      const p = this.p[i];
+      const p = this.p[i], q = this.q[i];
+      // demi-encombrement vertical : la sangle posée sur la tranche est plus haute qu'à plat
+      const half = W * Math.abs(this.side[i].y) + T * Math.abs(this.nrm[i].y);
       // sol (avec frottement : le point posé ne glisse presque plus)
-      if (p.y < this.floorY + half + 1e-4) { p.y = Math.max(p.y, this.floorY + half); const q = this.q[i]; q.x += (p.x - q.x) * 0.35; q.z += (p.z - q.z) * 0.35; this.touch[i] = 1; }
+      if (p.y < this.floorY + half) { p.y = this.floorY + half; grip(p, q); }
       // boîtes (assise de la chaise)
       for (const bx of this.boxes) {
         if (p.x > bx.min.x && p.x < bx.max.x && p.z > bx.min.z && p.z < bx.max.z && p.y < bx.max.y + half && p.y > bx.min.y) {
           const dTop = bx.max.y + half - p.y;
           const dx0 = p.x - bx.min.x, dx1 = bx.max.x - p.x, dz0 = p.z - bx.min.z, dz1 = bx.max.z - p.z;
           const m = Math.min(dTop, dx0, dx1, dz0, dz1);
-          if (m === dTop) { p.y = bx.max.y + half; const q = this.q[i]; q.x += (p.x - q.x) * 0.35; q.z += (p.z - q.z) * 0.35; this.touch[i] = 1; }
+          if (m === dTop) { p.y = bx.max.y + half; grip(p, q); }
           else if (m === dx0) p.x = bx.min.x; else if (m === dx1) p.x = bx.max.x; else if (m === dz0) p.z = bx.min.z; else p.z = bx.max.z;
         }
       }
       // corps du sac : super-ellipse (repère du modèle, en mètres)
       v.copy(p).applyMatrix4(this.inv);
-      const m = THICK / 2 + 0.002;
-      if (v.y < TOP + m && v.y > -0.01 && Math.abs(v.x) < HALF_W + m) {
-        const u = v.x / (HALF_W + m);
-        const dF = zFront(u) + m - v.z, dB = v.z - (zBack(u) - m);
-        if (dF > 0 && dB > 0) {
-          const dX = HALF_W + m - Math.abs(v.x), dT = TOP + m - v.y, d = Math.min(dF, dB, dX, dT);
-          if (d === dT) { v.y = TOP + m; this.touch[i] = 1; }
-          else if (d === dX) v.x = Math.sign(v.x) * (HALF_W + m);
+      if (v.y < TOP + 0.012 && v.y > -0.01 && Math.abs(v.x) < HALF_W + 0.012) {
+        sd.copy(this.side[i]).transformDirection(this.inv); nm.copy(this.nrm[i]).transformDirection(this.inv);
+        const ext = (a: number, b: number) => (WIDTH / 2) * Math.abs(a) + (THICK / 2 + 0.001) * Math.abs(b);
+        const mx = ext(sd.x, nm.x), my = ext(sd.y, nm.y), mz = ext(sd.z, nm.z);
+        const u = v.x / (HALF_W + mx);
+        const dF = zFront(u) + mz - v.z, dB = v.z - (zBack(u) - mz), dX = HALF_W + mx - Math.abs(v.x), dT = TOP + my - v.y;
+        if (dF > 0 && dB > 0 && dX > 0 && dT > 0) {
+          const d = Math.min(dF, dB, dX, dT);
+          if (d === dT) v.y += dT;
+          else if (d === dX) v.x += Math.sign(v.x) * dX;
           else if (d === dF) v.z += dF; else v.z -= dB;
           p.copy(v.applyMatrix4(this.root.matrixWorld));
         }
       }
+    }
+  }
+
+  /**
+   * Oriente la sangle : repère transporté sans vrille depuis la patte gauche, puis un angle par point qui minimise
+   * la flexion dans la largeur (elle préfère se vriller) et la vrille ; les deux bouts sont tenus par les pattes.
+   */
+  private frames(iterations: number) {
+    const P = this.p, U = this.side, V = this.nrm, A = this.angle;
+    const axis = new THREE.Vector3(0, 0, 1).transformDirection(this.root.matrixWorld);
+    const t = new THREE.Vector3(), e0 = new THREE.Vector3(), e1 = new THREE.Vector3(), bn = new THREE.Vector3(), prev = axis.clone();
+    const ds = LEN / N, c = TWIST / ds; const want = new Float32Array(N + 1), pull = new Float32Array(N + 1);
+    for (let i = 0; i <= N; i++) {
+      t.subVectors(P[Math.min(i + 1, N)], P[Math.max(i - 1, 0)]).normalize();
+      U[i].copy(prev).addScaledVector(t, -prev.dot(t)).normalize(); prev.copy(U[i]); V[i].crossVectors(t, U[i]);
+      if (i > 0 && i < N) {
+        e0.subVectors(P[i], P[i - 1]).normalize(); e1.subVectors(P[i + 1], P[i]).normalize(); bn.crossVectors(e0, e1);
+        want[i] = Math.atan2(bn.dot(V[i]), bn.dot(U[i])); pull[i] = (HARD * bn.lengthSq()) / ds;
+      }
+    }
+    // une sangle retournée d'un demi-tour est la même : on garde le tour le plus proche
+    const near = (a: number, ref: number) => a + Math.PI * Math.round((ref - a) / Math.PI);
+    if (this.hold > 0.95 && this.swing < 0.02) A.set(this.restAngle);
+    A[0] = 0; A[N] = near(Math.atan2(axis.dot(V[N]), axis.dot(U[N])), A[N]);
+    for (let it = 0; it < iterations; it++) for (let j = 1; j < N; j++) {
+      const i = it % 2 ? N - j : j;
+      A[i] = (c * (A[i - 1] + A[i + 1]) + pull[i] * near(want[i], A[i])) / (2 * c + pull[i]);
+    }
+    for (let i = 0; i <= N; i++) {
+      const cs = Math.cos(A[i]), sn = Math.sin(A[i]);
+      e0.copy(U[i]); U[i].multiplyScalar(cs).addScaledVector(V[i], sn); V[i].multiplyScalar(cs).addScaledVector(e0, -sn);
     }
   }
 
@@ -229,23 +298,13 @@ export class Strap {
   }
 
   private write() {
-    const P = this.curve(); const t = new THREE.Vector3(), side = new THREE.Vector3(), flat = new THREE.Vector3(), nrm = new THREE.Vector3();
-    const up = new THREE.Vector3(0, 1, 0);
-    // repère qui se transporte le long de la sangle (pas de vrille), en partant de la largeur des pattes (axe z du modèle) ;
-    // là où la sangle repose (sol, assise, dessus du sac), elle se couche à plat.
-    const prev = new THREE.Vector3(0, 0, 1).transformDirection(this.root.matrixWorld);
+    const P = this.curve(); const t = new THREE.Vector3(), side = new THREE.Vector3(), nrm = new THREE.Vector3();
     const w = (WIDTH * this.s) / 2, th = (THICK * this.s) / 2;
-    const c = new Float32Array(R + 1);
-    for (let i = 0; i <= R; i++) { const m = Math.round(i / SUB); let a = 0, n = 0; for (let j = Math.max(0, m - 3); j <= Math.min(N, m + 3); j++) { a += this.touch[j]; n++; } c[i] = a / n; }
     const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
     for (let i = 0; i <= R; i++) {
       t.subVectors(P[Math.min(i + 1, R)], P[Math.max(i - 1, 0)]).normalize();
-      side.copy(prev).addScaledVector(t, -prev.dot(t));
-      if (side.lengthSq() < 1e-8) side.copy(prev); side.normalize();
-      if (c[i] > 0) {
-        flat.crossVectors(t, up); if (flat.lengthSq() > 1e-6) { flat.normalize(); if (flat.dot(side) < 0) flat.negate(); side.lerp(flat, c[i]).normalize(); }
-      }
-      prev.copy(side);
+      const m = Math.min(Math.floor(i / SUB), N - 1);
+      side.copy(this.side[m]).lerp(this.side[m + 1], i / SUB - m); side.addScaledVector(t, -side.dot(t)).normalize();
       nrm.crossVectors(t, side).normalize();
       // recouvrement : deux épaisseurs de cuir
       const lap = i > R * LAP0 && i < R * LAP1 ? 2 : 1;

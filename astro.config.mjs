@@ -1,12 +1,13 @@
 import { defineConfig } from 'astro/config';
 
 // Sur GitHub Pages (project page), le workflow passe SITE_URL et BASE_PATH.
+// Domaine prévu : istel-design.com (valeur par défaut, à mettre aussi dans le workflow quand il sera branché).
 // En local, rien à régler : le site reste servi à la racine.
 const base = process.env.BASE_PATH || '/';
 const b = base.replace(/\/$/, '');
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://example.com',
+  site: process.env.SITE_URL || 'https://istel-design.com',
   base,
   server: { port: 4321 },
   devToolbar: { enabled: false },

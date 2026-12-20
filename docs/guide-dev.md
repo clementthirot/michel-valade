@@ -1,6 +1,6 @@
 # Guide de développement
 
-Bonnes pratiques pour faire évoluer le site Metal Nature × Brunette Paris sans casser ce qui existe.
+Bonnes pratiques pour faire évoluer le site Istel (Metal Nature × Brunette Paris) sans casser ce qui existe.
 À lire avant toute nouvelle page, tout nouvel effet ou tout branchement (paiement, CMS, photos).
 
 ## 1. Le périmètre, en une phrase
@@ -18,7 +18,7 @@ src/
                     Pur TypeScript : aussi importé par la fonction serveur de paiement.
     pieces.ts       Éditorial des pièces (textes, points d'intérêt 3D, entretien, modèle GLB).
                     Lit prix, édition et coloris dans catalog.ts : ne jamais les recopier.
-    site.ts         Nom de marque (provisoire) et libellé de collection.
+    site.ts         Nom de marque (Istel), les deux maisons et libellé de collection.
   lib/
     url.ts          u(path) : préfixe le base path (GitHub Pages). contactHref(motif, piece?).
     format.ts       pad(n) → « 03 », formatAmount(centimes) → « 250 € ». Pur (serveur OK).
@@ -31,7 +31,7 @@ src/
     text.ts         Recettes de texte (R1 lignes masquées, R2 compteur, R4 mot qui change).
     fx.ts           Effets déclaratifs (data-*) : voile, cuir, flou, mots, rideau, parallaxe d'image.
     plan.ts         Plans d'architecte tracés trait par trait (composant Plan).
-    strap.ts        Bandoulière souple du sac (physique).
+    strap.ts        Bandoulière du sac (physique ; raideur : constante STIFF).
     viewer.ts       Viewer three.js (chaise + sac, rig caméra, points d'intérêt, plan de coupe).
   components/       Header, Footer, PageTransition (trois colonnes), Photo (AVIF + WebP), FicheScene (galerie 2/3
                     ou modèle 3D de la fiche), Plan (plans dessinés au scroll), ContactCard (carte contact en cuir).
@@ -68,7 +68,7 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 - Ajouter un **texte, un point d'intérêt, un modèle** : `src/data/pieces.ts`. Les coordonnées des points d'intérêt se calent avec `?debug=hs` (clic sur la pièce, coordonnées locales dans la console).
 - Le premier coloris du sac est celui de la texture du GLB (pas de teinte) ; les suivants teintent le shader.
 - Statuts : `commande` (réalisée à la commande), `avenir` (précommande). Le sac n'est **jamais** « Disponible » tant qu'il n'est pas prêt.
-- Textes encore provisoires (à ne pas présenter comme définitifs) : nom de marque, cuirs et finitions du nuancier, délais B2B. Pas de citation d'artisan inventée.
+- Textes encore provisoires (à ne pas présenter comme définitifs) : cuirs et finitions du nuancier, délais B2B. Pas de citation d'artisan inventée.
 
 ## 6. Scripts et animations
 

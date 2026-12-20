@@ -1,3 +1,4 @@
-// Constantes du site. Le nom de marque n'est pas définitif : le changer ici d'abord.
-export const SITE_NAME = 'Metal Nature × Brunette Paris';
+// Constantes du site : la marque, et les deux maisons qui la signent.
+export const SITE_NAME = 'Istel';
+export const MAISONS = 'Metal Nature × Brunette Paris';
 export const COLLECTION = 'Collection 01';

@@ -1,7 +1,7 @@
 ---
 import { u } from '../lib/url';
 import { menu as t } from '../textes/commun.json';
-import { COLLECTION } from '../data/site';
+import { SITE_NAME, COLLECTION } from '../data/site';
 import aplomb from '../textes/aplomb.json';
 import fermoir from '../textes/fermoir.json';
 // Une seule liste : en ligne dans la barre au-dessus de 900 px, en panneau plein écran en dessous.
@@ -14,9 +14,7 @@ const links = [
 const here = Astro.url.pathname.replace(/\/$/, '');
 ---
 <header class="hdr wrap">
-  <a href={u('/')} class="mark" aria-label="Metal Nature × Brunette Paris, accueil">
-    <span class="serif">Metal Nature</span><span class="x">×</span><span class="serif">Brunette Paris</span>
-  </a>
+  <a href={u('/')} class="mark" aria-label={`${SITE_NAME}, accueil`}><span class="serif">{SITE_NAME}</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu" class="menu" aria-label="Menu principal">
     <ul>
@@ -31,8 +29,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   /* Transparent en haut de page et sur l'ouverture de l'accueil, puis fond clair uni : lisible sur photo et sur cuir. */
   .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 24px; height: 84px; color: var(--bone); border-bottom: 1px solid transparent; transition: height .5s var(--ease), background-color .4s, border-color .4s; }
   .hdr.is-solid { height: 68px; background-color: var(--ink); border-color: var(--line); }
-  .mark { position: relative; z-index: 1; margin-right: auto; padding-block: 10px; font-size: 18px; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
-  .x { font-size: 11px; opacity: .6; }
+  .mark { position: relative; z-index: 1; margin-right: auto; padding-block: 8px; font-size: 28px; line-height: 1.2; letter-spacing: 0.02em; white-space: nowrap; }
   .hdr a:focus-visible, .menu-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   .menu-btn { display: none; }
 
@@ -60,7 +57,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     :global(body.menu-open) .menu a { transform: none; }
     .menu .eyebrow { margin: 0 0 auto; }
   }
-  @media (max-width: 640px) { .hdr { gap: 18px; } .mark { font-size: 14px; gap: 6px; } }
+  @media (max-width: 640px) { .hdr { gap: 18px; } .mark { font-size: 25px; } }
   @media (prefers-reduced-motion: reduce) { .hdr, .menu, .menu a { transition: none !important; } }
 </style>
 <script>

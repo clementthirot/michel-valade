@@ -55,7 +55,7 @@ Côté site (publiques, lues au build par Vite, préfixe `PUBLIC_`) :
 | Variable | Valeurs | Défaut |
 | --- | --- | --- |
 | `PUBLIC_CHECKOUT_PROVIDER` | `demo` \| `stripe` | `demo` |
-| `PUBLIC_CHECKOUT_ENDPOINT` | URL de la fonction, ex. `https://exemple.fr/api/create-checkout-session` | — |
+| `PUBLIC_CHECKOUT_ENDPOINT` | URL de la fonction, ex. `https://istel-design.com/api/create-checkout-session` | — |
 
 Côté fonction serveur (secrètes, **jamais** `PUBLIC_`) : `STRIPE_SECRET_KEY` (idéalement une clé restreinte : Checkout Sessions en écriture, PaymentIntents/SetupIntents en écriture), `STRIPE_WEBHOOK_SECRET`, `SITE_URL` (avec le base path éventuel), `ALLOWED_ORIGIN`, `SHIPPING_RATE_FR`, `SHIPPING_RATE_EU`, `PREORDER_STRATEGY` (`closed` | `payment` | `setup`), `PREORDER_SHIP_DATE`.
 

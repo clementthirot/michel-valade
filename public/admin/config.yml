@@ -7,6 +7,7 @@ backend:
   auth_methods: [token]
   commit_messages:
     update: 'Textes : {{slug}}'
+# Passer à https://istel-design.com quand le domaine sera branché.
 site_url: https://clementthirot.github.io/michel-valade
 media_folder: public/photos
 public_folder: /photos
@@ -15,7 +16,7 @@ output:
     indent_size: 2
 collections:
   - name: textes
-    label: "Textes du site"
+    label: "Textes du site Istel"
     description: "Lien : [mot](/contact). Retour à la ligne : touche Entrée. Le site est à jour une à deux minutes après l’enregistrement."
     format: json
     editor:

@@ -9,7 +9,7 @@
  * Variables d'environnement (serveur uniquement, jamais préfixées PUBLIC_) :
  *   STRIPE_SECRET_KEY        sk_test_… / sk_live_… (ou clé restreinte rk_…)
  *   STRIPE_WEBHOOK_SECRET    whsec_…
- *   SITE_URL                 https://exemple.fr (+ base path éventuel, sans / final)
+ *   SITE_URL                 https://istel-design.com (+ base path éventuel, sans / final)
  *   ALLOWED_ORIGIN           origine autorisée en CORS (souvent = SITE_URL sans chemin)
  *   SHIPPING_RATE_FR         shr_… (livraison offerte, France métropolitaine)
  *   SHIPPING_RATE_EU         shr_… (Europe)

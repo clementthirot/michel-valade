@@ -27,6 +27,7 @@ jobs:
       - name: Build (project page /michel-valade/)
         run: npm run build
         env:
+          # Domaine prévu : https://istel-design.com (et BASE_PATH vide) une fois le domaine branché.
           SITE_URL: https://clementthirot.github.io
           BASE_PATH: /michel-valade
       - uses: actions/upload-pages-artifact@v4
