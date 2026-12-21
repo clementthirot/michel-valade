@@ -5,7 +5,8 @@
 import type { MeshStandardMaterial } from 'three';
 
 /** Pas des points et demi-écart des deux lignes d'une couture, en mm (mêmes valeurs dans shoot-blender/scripts/sac.py). */
-export const PITCH = 3.3, HALF = 2.9;
+export const PITCH = 3.3,
+  HALF = 2.9;
 
 /** Distances en mm, p en nombre de points (trou sur les entiers, milieu du point à 0,5). x > 0 : côté grain. */
 export const COUTURE = `
@@ -23,19 +24,32 @@ float cPli(float a, float h){ float u = min(abs(abs(a) / h * 2. - 1.), 1.); retu
  */
 export function stitchLeather(m: MeshStandardMaterial, half = HALF, pli = true) {
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uv1; attribute vec2 uv2; varying vec4 vCout;')
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute vec2 uv1; attribute vec2 uv2; varying vec4 vCout;',
+      )
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCout = vec4(uv1, uv2);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
 varying vec4 vCout;
 ${COUTURE}
 float cHaut(vec4 q){ return cLigne(abs(q.x) - ${half.toFixed(2)}, q.y) + cLigne(q.z, q.w)${pli ? ` + .35 * cPli(q.x, ${half.toFixed(2)}) * step(abs(q.x), ${half.toFixed(2)})` : ''}; }
 // ombre du sillon : élargie et allégée quand un pixel couvre plus que le fil (pas de scintillement de loin)
-float cOmbre(float d, float w, float px){ float s = sqrt(w * w + px * px * .3); return exp(-d * d / (s * s)) * w / s; }`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
+float cOmbre(float d, float w, float px){ float s = sqrt(w * w + px * px * .3); return exp(-d * d / (s * s)) * w / s; }`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
 vec2 cPx = vec2(length(vec2(dFdx(vCout.x), dFdy(vCout.x))), length(vec2(dFdx(vCout.z), dFdy(vCout.z))));
 float cA = cOmbre(cAxe(abs(vCout.x) - ${half.toFixed(2)}, vCout.y), .55, cPx.x), cB = cOmbre(cAxe(vCout.z, vCout.w), .55, cPx.y);
-diffuseColor.rgb *= (1. - .72 * cA) * (1. - .72 * cB)${pli ? ' * (1. - .5 * cOmbre(vCout.x, .35, cPx.x))' : ''};`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+diffuseColor.rgb *= (1. - .72 * cA) * (1. - .72 * cB)${pli ? ' * (1. - .5 * cOmbre(vCout.x, .35, cPx.x))' : ''};`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
 { // bourrelets lisses : le grain s'efface entre les deux lignes
   ${pli ? `normal = normalize(mix(normal, nonPerturbedNormal, .8 * (1. - smoothstep(${(half - 0.6).toFixed(2)}, ${half.toFixed(2)}, abs(vCout.x)))));` : ''}
   // calculé partout, sans branche : les dérivées d'écran y seraient indéfinies (traits parasites)
@@ -47,7 +61,9 @@ diffuseColor.rgb *= (1. - .72 * cA) * (1. - .72 * cB)${pli ? ' * (1. - .5 * cOmb
   float k = uMm * (1. - smoothstep(.7, 2., min(cPx.x, cPx.y)));
   vec3 gr = sign(det) * (dot(g, dFdx(vCout)) * r1 + dot(g, dFdy(vCout)) * r2) * k;
   normal = normalize(abs(det) * normal - gr);
-}`).replace('varying vec4 vCout;', 'varying vec4 vCout; uniform float uMm;');
+}`,
+      )
+      .replace('varying vec4 vCout;', 'varying vec4 vCout; uniform float uMm;');
     s.uniforms.uMm = m.userData.mm ??= { value: 0.001 };
   };
   m.customProgramCacheKey = () => `couture-${half}-${pli}`;

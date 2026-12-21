@@ -11,28 +11,64 @@ import { COUTURE, HALF, PITCH } from './couture';
 /* ---------- mini moteur WebGL ---------- */
 const VERT = `attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 
-type Gl = { gl: WebGLRenderingContext; prog: WebGLProgram; loc: (n: string) => WebGLUniformLocation | null };
-function makeGl(canvas: HTMLCanvasElement, frag: string, opts: WebGLContextAttributes = {}): Gl | null {
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false, powerPreference: 'low-power', ...opts });
+type Gl = {
+  gl: WebGLRenderingContext;
+  prog: WebGLProgram;
+  loc: (n: string) => WebGLUniformLocation | null;
+};
+function makeGl(
+  canvas: HTMLCanvasElement,
+  frag: string,
+  opts: WebGLContextAttributes = {},
+): Gl | null {
+  const gl = canvas.getContext('webgl', {
+    antialias: false,
+    alpha: true,
+    premultipliedAlpha: false,
+    powerPreference: 'low-power',
+    ...opts,
+  });
   if (!gl) return null;
   const sh = (type: number, src: string) => {
-    const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; }
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.warn(gl.getShaderInfoLog(s));
+      return null;
+    }
     return s;
   };
-  const v = sh(gl.VERTEX_SHADER, VERT), f = sh(gl.FRAGMENT_SHADER, 'precision highp float;\n' + frag);
+  const v = sh(gl.VERTEX_SHADER, VERT),
+    f = sh(gl.FRAGMENT_SHADER, 'precision highp float;\n' + frag);
   if (!v || !f) return null;
-  const prog = gl.createProgram()!; gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog);
+  const prog = gl.createProgram()!;
+  gl.attachShader(prog, v);
+  gl.attachShader(prog, f);
+  gl.linkProgram(prog);
   gl.useProgram(prog);
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const pl = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+  const pl = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(pl);
+  gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
   const cache = new Map<string, WebGLUniformLocation | null>();
-  return { gl, prog, loc: (n) => (cache.has(n) ? cache.get(n)! : (cache.set(n, gl.getUniformLocation(prog, n)), cache.get(n)!)) };
+  return {
+    gl,
+    prog,
+    loc: (n) =>
+      cache.has(n) ? cache.get(n)! : (cache.set(n, gl.getUniformLocation(prog, n)), cache.get(n)!),
+  };
 }
 function fit(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, scale: number) {
-  const w = Math.max(1, Math.round(canvas.clientWidth * scale)), h = Math.max(1, Math.round(canvas.clientHeight * scale));
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+  const w = Math.max(1, Math.round(canvas.clientWidth * scale)),
+    h = Math.max(1, Math.round(canvas.clientHeight * scale));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+    gl.viewport(0, 0, w, h);
+  }
   return [w, h] as const;
 }
 
@@ -45,7 +81,9 @@ float fbm(vec2 p){ float a = .5, s = 0.; mat2 m = mat2(1.6, 1.2, -1.2, 1.6); for
 `;
 
 /* ---------- 1 · Voile : bruit fractal à domaine déformé + grain filmique ---------- */
-const VEIL = NOISE + `
+const VEIL =
+  NOISE +
+  `
 varying vec2 vUv; uniform vec2 uRes; uniform float uTime, uScroll, uVel;
 void main(){
   vec2 uv = vUv; vec2 p = uv * vec2(uRes.x / uRes.y, 1.) * 1.6;
@@ -64,26 +102,63 @@ void main(){
 
 export function initVeil() {
   if (document.getElementById('fx-veil')) return;
-  const c = document.createElement('canvas'); c.id = 'fx-veil'; c.setAttribute('aria-hidden', 'true');
+  const c = document.createElement('canvas');
+  c.id = 'fx-veil';
+  c.setAttribute('aria-hidden', 'true');
   document.body.appendChild(c);
-  const g = makeGl(c, VEIL); if (!g) { c.remove(); return; }
+  const g = makeGl(c, VEIL);
+  if (!g) {
+    c.remove();
+    return;
+  }
   document.documentElement.classList.add('has-veil');
-  const { gl, loc } = g; gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  let vel = 0, last = scrollY, t0 = performance.now(), raf = 0;
+  const { gl, loc } = g;
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  let vel = 0,
+    last = scrollY,
+    t0 = performance.now(),
+    raf = 0;
   const draw = () => {
     const [w, h] = fit(c, gl, Math.min(devicePixelRatio, 1.5) * 0.5); // demi-résolution
     const t = (performance.now() - t0) / 1000;
-    const dy = scrollY - last; last = scrollY; vel += (Math.min(Math.abs(dy), 120) / 120 - vel) * 0.08;
-    gl.uniform2f(loc('uRes'), w, h); gl.uniform1f(loc('uTime'), t);
-    gl.uniform1f(loc('uScroll'), scrollY / innerHeight); gl.uniform1f(loc('uVel'), vel);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const dy = scrollY - last;
+    last = scrollY;
+    vel += (Math.min(Math.abs(dy), 120) / 120 - vel) * 0.08;
+    gl.uniform2f(loc('uRes'), w, h);
+    gl.uniform1f(loc('uTime'), t);
+    gl.uniform1f(loc('uScroll'), scrollY / innerHeight);
+    gl.uniform1f(loc('uVel'), vel);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  if (reduce) { draw(); addEventListener('resize', draw); return; }
+  if (reduce) {
+    draw();
+    addEventListener('resize', draw);
+    return;
+  }
   // ~30 i/s suffisent pour un voile lent
-  let acc = 0, prev = performance.now();
-  const loop = (now: number) => { raf = requestAnimationFrame(loop); acc += now - prev; prev = now; if (acc < 33) return; acc = 0; draw(); };
-  const start = () => { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } };
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  let acc = 0,
+    prev = performance.now();
+  const loop = (now: number) => {
+    raf = requestAnimationFrame(loop);
+    acc += now - prev;
+    prev = now;
+    if (acc < 33) return;
+    acc = 0;
+    draw();
+  };
+  const start = () => {
+    if (!raf) {
+      prev = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   start();
 }
@@ -91,7 +166,10 @@ export function initVeil() {
 /* ---------- 2 · Cuir : grain photographié (carte de relief), lumière qui suit le pointeur ---------- */
 // La texture vient des photos de Clément (tools/textures/relief.py) : R,G = normale, B = détail de teinte.
 // Le drapé (grandes ondulations) est calculé dans le shader.
-const LEATHER = NOISE + COUTURE + `
+const LEATHER =
+  NOISE +
+  COUTURE +
+  `
 varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uRes, uLight; uniform vec3 uColor;
 uniform float uTile, uBump, uSheen, uStitch, uSweep, uDrape, uWeave, uSmooth; uniform vec3 uSeam; // uSeam : axe de la couture, ligne de l'ourlet (px), px par mm
 float drape(vec2 p){ vec2 q = p + .6 * vec2(fbm(p * .5), fbm(p * .5 + 3.7)); return fbm(q * .7) + .35 * sin(q.x * 1.3 + q.y * .6); }
@@ -157,8 +235,17 @@ const RELIEF: Record<string, string> = { 'pleine-fleur': 'grain-pleine-fleur' };
 const reliefImg = new Map<string, Promise<HTMLImageElement>>();
 function loadRelief(name: string) {
   const file = `${RELIEF[name] || RELIEF['pleine-fleur']}-${coarse || innerWidth < 900 ? 512 : 1024}.webp`;
-  if (!reliefImg.has(file)) reliefImg.set(file, new Promise((ok, ko) => {
-    const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = ko; im.src = u(`/textures/${file}`); }));
+  if (!reliefImg.has(file))
+    reliefImg.set(
+      file,
+      new Promise((ok, ko) => {
+        const im = new Image();
+        im.decoding = 'async';
+        im.onload = () => ok(im);
+        im.onerror = ko;
+        im.src = u(`/textures/${file}`);
+      }),
+    );
   return reliefImg.get(file)!;
 }
 
@@ -172,7 +259,8 @@ export type LeatherHandle = { setColor: (hex: string, d?: number) => void; el: H
  * Mouvement réduit : une seule image, lumière fixe.
  */
 export function leather(canvas: HTMLCanvasElement): LeatherHandle | null {
-  const g = makeGl(canvas, LEATHER, { alpha: false }); if (!g) return null;
+  const g = makeGl(canvas, LEATHER, { alpha: false });
+  if (!g) return null;
   const { gl, loc } = g;
   const ds = canvas.dataset;
   const col = { v: hexToRgb(ds.leather || '#8b5a36') };
@@ -180,54 +268,134 @@ export function leather(canvas: HTMLCanvasElement): LeatherHandle | null {
   const light = { x: rest.x, y: rest.y, tx: rest.x, ty: rest.y };
   const sweep = { v: reduce ? 0.7 : -0.6 };
   const tile = Number(ds.tile || 360);
-  let visible = false, ready = false, raf = 0, dirty = true;
+  let visible = false,
+    ready = false,
+    raf = 0,
+    dirty = true;
   const tex = gl.createTexture();
-  loadRelief(ds.relief || 'pleine-fleur').then((im) => {
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-    gl.uniform1i(loc('tMap'), 0); ready = true; canvas.classList.add('is-ready'); kick();
-  }).catch(() => {});
+  loadRelief(ds.relief || 'pleine-fleur')
+    .then((im) => {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.uniform1i(loc('tMap'), 0);
+      ready = true;
+      canvas.classList.add('is-ready');
+      kick();
+    })
+    .catch(() => {});
   const draw = () => {
     const k = Math.min(devicePixelRatio, coarse ? 1.25 : 1.5);
     const [w, h] = fit(canvas, gl, k);
-    light.x += (light.tx - light.x) * 0.08; light.y += (light.ty - light.y) * 0.08;
-    gl.uniform2f(loc('uRes'), w, h); gl.uniform2f(loc('uLight'), light.x, light.y);
-    gl.uniform3fv(loc('uColor'), col.v); gl.uniform1f(loc('uTile'), tile * k);
-    gl.uniform1f(loc('uSheen'), Number(ds.sheen ?? 0.16)); gl.uniform1f(loc('uBump'), Number(ds.bump ?? 0.75)); gl.uniform1f(loc('uStitch'), ds.stitch ? 1 : 0);
+    light.x += (light.tx - light.x) * 0.08;
+    light.y += (light.ty - light.y) * 0.08;
+    gl.uniform2f(loc('uRes'), w, h);
+    gl.uniform2f(loc('uLight'), light.x, light.y);
+    gl.uniform3fv(loc('uColor'), col.v);
+    gl.uniform1f(loc('uTile'), tile * k);
+    gl.uniform1f(loc('uSheen'), Number(ds.sheen ?? 0.16));
+    gl.uniform1f(loc('uBump'), Number(ds.bump ?? 0.75));
+    gl.uniform1f(loc('uStitch'), ds.stitch ? 1 : 0);
     const mm = (canvas.clientWidth < 900 ? 7 : 9) * k; // px par mm
-    gl.uniform3f(loc('uSeam'), Math.round(w * (canvas.clientWidth < 900 ? 0.9 : 0.8)), 5.5 * mm, mm);
+    gl.uniform3f(
+      loc('uSeam'),
+      Math.round(w * (canvas.clientWidth < 900 ? 0.9 : 0.8)),
+      5.5 * mm,
+      mm,
+    );
     gl.uniform1f(loc('uDrape'), ds.flat !== undefined ? 0 : 1);
-    gl.uniform1f(loc('uSmooth'), Number(ds.smooth ?? 0)); gl.uniform1f(loc('uWeave'), Number(ds.weave ?? 0) * k);
+    gl.uniform1f(loc('uSmooth'), Number(ds.smooth ?? 0));
+    gl.uniform1f(loc('uWeave'), Number(ds.weave ?? 0) * k);
     gl.uniform1f(loc('uSweep'), sweep.v);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const loop = () => {
-    raf = 0; if (!visible || !ready) return;
+    raf = 0;
+    if (!visible || !ready) return;
     const moving = Math.abs(light.tx - light.x) + Math.abs(light.ty - light.y) > 0.001;
-    if (moving || dirty) { draw(); dirty = false; }
+    if (moving || dirty) {
+      draw();
+      dirty = false;
+    }
     if (moving) raf = requestAnimationFrame(loop);
   };
-  function kick() { dirty = true; if (!raf && visible) raf = requestAnimationFrame(loop); }
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }, { rootMargin: '100px' }).observe(canvas);
+  function kick() {
+    dirty = true;
+    if (!raf && visible) raf = requestAnimationFrame(loop);
+  }
+  new IntersectionObserver(
+    ([e]) => {
+      visible = e.isIntersecting;
+      if (visible) kick();
+    },
+    { rootMargin: '100px' },
+  ).observe(canvas);
   new ResizeObserver(kick).observe(canvas);
   const host = (canvas.closest('[data-leather-host]') as HTMLElement) || canvas;
   if (!reduce) {
-    const follow = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); light.tx = (e.clientX - r.left) / r.width; light.ty = 1 - (e.clientY - r.top) / r.height; kick(); };
+    const follow = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      light.tx = (e.clientX - r.left) / r.width;
+      light.ty = 1 - (e.clientY - r.top) / r.height;
+      kick();
+    };
     host.addEventListener('pointermove', follow);
     host.addEventListener('pointerdown', follow);
-    if (!coarse) host.addEventListener('pointerleave', () => { light.tx = rest.x; light.ty = rest.y; kick(); });
+    if (!coarse)
+      host.addEventListener('pointerleave', () => {
+        light.tx = rest.x;
+        light.ty = rest.y;
+        kick();
+      });
     // la lumière balaie le cuir au scroll ; sur écran tactile, c'est elle qui fait vivre le relief
-    gsap.fromTo(sweep, { v: -0.6 }, { v: 1.9, ease: 'none', scrollTrigger: { trigger: canvas, start: 'top bottom', end: 'bottom top', scrub: true,
-      onUpdate: (st) => { if (coarse) { light.tx = 0.15 + 0.7 * st.progress; light.ty = 0.85 - 0.35 * st.progress; } kick(); } } });
+    gsap.fromTo(
+      sweep,
+      { v: -0.6 },
+      {
+        v: 1.9,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: canvas,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+          onUpdate: (st) => {
+            if (coarse) {
+              light.tx = 0.15 + 0.7 * st.progress;
+              light.ty = 0.85 - 0.35 * st.progress;
+            }
+            kick();
+          },
+        },
+      },
+    );
   }
   return {
     el: canvas,
-    setColor: (hex, d = 0.9) => { const to = hexToRgb(hex); if (reduce) { col.v = to; kick(); return; }
+    setColor: (hex, d = 0.9) => {
+      const to = hexToRgb(hex);
+      if (reduce) {
+        col.v = to;
+        kick();
+        return;
+      }
       const from = { r: col.v[0], g: col.v[1], b: col.v[2] };
-      gsap.to(from, { r: to[0], g: to[1], b: to[2], duration: d, ease: 'expo.out', onUpdate: () => { col.v = [from.r, from.g, from.b]; kick(); } }); },
+      gsap.to(from, {
+        r: to[0],
+        g: to[1],
+        b: to[2],
+        duration: d,
+        ease: 'expo.out',
+        onUpdate: () => {
+          col.v = [from.r, from.g, from.b];
+          kick();
+        },
+      });
+    },
   };
 }
 
@@ -239,8 +407,17 @@ export function chars(el: HTMLElement) {
   fontsReady.then(() => {
     const s = SplitText.create(el, { type: 'chars,words', aria: 'auto', charsClass: 'fx-ch' });
     el.classList.add('is-split');
-    gsap.from(s.chars, { opacity: 0, filter: 'blur(14px)', yPercent: 30, scale: 1.08, duration: 1.4, ease: 'expo.out', stagger: { each: 0.035, from: 'start' },
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true }, clearProps: 'filter' });
+    gsap.from(s.chars, {
+      opacity: 0,
+      filter: 'blur(14px)',
+      yPercent: 30,
+      scale: 1.08,
+      duration: 1.4,
+      ease: 'expo.out',
+      stagger: { each: 0.035, from: 'start' },
+      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      clearProps: 'filter',
+    });
   });
 }
 
@@ -253,14 +430,33 @@ export function blurIn(el: HTMLElement) {
   const delay = Number(el.dataset.blurDelay ?? 0);
   const st = { trigger: el, start: 'top 88%', once: true };
   if (el.dataset.blur === 'el') {
-    gsap.from(el, { opacity: 0, filter: 'blur(16px)', y: 40, duration: 1.4, delay, ease: 'expo.out', scrollTrigger: st, clearProps: 'filter' });
+    gsap.from(el, {
+      opacity: 0,
+      filter: 'blur(16px)',
+      y: 40,
+      duration: 1.4,
+      delay,
+      ease: 'expo.out',
+      scrollTrigger: st,
+      clearProps: 'filter',
+    });
     return;
   }
   el.style.visibility = 'hidden';
   fontsReady.then(() => {
     const s = SplitText.create(el, { type: 'lines', aria: 'auto', linesClass: 'fx-bl' });
     el.style.visibility = '';
-    gsap.from(s.lines, { opacity: 0, filter: 'blur(12px)', yPercent: 60, duration: 1.3, delay, ease: 'expo.out', stagger: 0.09, scrollTrigger: st, clearProps: 'filter' });
+    gsap.from(s.lines, {
+      opacity: 0,
+      filter: 'blur(12px)',
+      yPercent: 60,
+      duration: 1.3,
+      delay,
+      ease: 'expo.out',
+      stagger: 0.09,
+      scrollTrigger: st,
+      clearProps: 'filter',
+    });
   });
 }
 
@@ -269,8 +465,16 @@ export function wordsScrub(el: HTMLElement) {
   if (reduce) return;
   fontsReady.then(() => {
     const s = SplitText.create(el, { type: 'words', aria: 'auto', wordsClass: 'fx-w' });
-    gsap.fromTo(s.words, { opacity: 0.14 }, { opacity: 1, ease: 'none', stagger: 0.1,
-      scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
+    gsap.fromTo(
+      s.words,
+      { opacity: 0.14 },
+      {
+        opacity: 1,
+        ease: 'none',
+        stagger: 0.1,
+        scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true },
+      },
+    );
   });
 }
 
@@ -279,9 +483,23 @@ export function wordsScrub(el: HTMLElement) {
 function curtain(el: HTMLElement) {
   if (reduce) return;
   const prev = el.previousElementSibling as HTMLElement | null;
-  gsap.fromTo(el, { clipPath: 'inset(8% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 30%', scrub: true } });
-  if (prev && !prev.classList.contains('pin-spacer')) gsap.to(prev, { opacity: 0.35, scale: 0.97, ease: 'none', transformOrigin: '50% 100%',
-    scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 10%', scrub: true } });
+  gsap.fromTo(
+    el,
+    { clipPath: 'inset(8% 0 0 0)' },
+    {
+      clipPath: 'inset(0% 0 0 0)',
+      ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 30%', scrub: true },
+    },
+  );
+  if (prev && !prev.classList.contains('pin-spacer'))
+    gsap.to(prev, {
+      opacity: 0.35,
+      scale: 0.97,
+      ease: 'none',
+      transformOrigin: '50% 100%',
+      scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 10%', scrub: true },
+    });
 }
 /**
  * Parallaxe d'image : le cadre `[data-parallax]` reste fixe, l'image glisse dedans au scroll.
@@ -290,7 +508,15 @@ function curtain(el: HTMLElement) {
 function parallax(frame: HTMLElement) {
   if (reduce) return;
   const a = Number(frame.dataset.parallax) || 5; // amplitude en % de la hauteur de l'image ; la marge du CSS doit la couvrir
-  gsap.fromTo(frame, { '--py': `-${a}%` }, { '--py': `${a}%`, ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo(
+    frame,
+    { '--py': `-${a}%` },
+    {
+      '--py': `${a}%`,
+      ease: 'none',
+      scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
+    },
+  );
 }
 
 /** Branche tout ce qui est déclaré dans le markup. */
@@ -302,11 +528,15 @@ export function initFx(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>('[data-curtain]').forEach(curtain);
   root.querySelectorAll<HTMLElement>('[data-parallax]').forEach(parallax);
   const handles = new Map<HTMLCanvasElement, LeatherHandle>();
-  root.querySelectorAll<HTMLCanvasElement>('canvas[data-leather]').forEach((c) => { const h = leather(c); if (h) handles.set(c, h); });
+  root.querySelectorAll<HTMLCanvasElement>('canvas[data-leather]').forEach((c) => {
+    const h = leather(c);
+    if (h) handles.set(c, h);
+  });
   leathers = handles;
   (window as any).__leather = handles; // inspection (captures)
 }
 
 let leathers = new Map<HTMLCanvasElement, LeatherHandle>();
 /** Poignée du cuir procédural d'un canvas[data-leather] (pour changer sa teinte depuis une page). */
-export const leatherOf = (canvas: HTMLCanvasElement | null) => (canvas ? leathers.get(canvas) : undefined);
+export const leatherOf = (canvas: HTMLCanvasElement | null) =>
+  canvas ? leathers.get(canvas) : undefined;

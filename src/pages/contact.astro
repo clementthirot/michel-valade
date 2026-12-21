@@ -3,6 +3,7 @@ import { riche } from '../lib/texte';
 import t from '../textes/contact.json';
 import Base from '../layouts/Base.astro';
 ---
+
 <Base title={t.onglet} description={t.description}>
   <section class="wrap section contact">
     <div class="head">
@@ -14,16 +15,37 @@ import Base from '../layouts/Base.astro';
     <form id="contact-form" class="form" action="#" method="post" novalidate>
       <fieldset class="motifs">
         <legend class="eyebrow">Ce qui vous amène</legend>
-        <label><input type="radio" name="motif" value="question" checked /><span>Une question</span></label>
-        <label><input type="radio" name="motif" value="devis" /><span>Un devis</span></label>
-        <label><input type="radio" name="motif" value="rendez-vous" /><span>Un rendez-vous à l’atelier</span></label>
+        <label>
+          <input type="radio" name="motif" value="question" checked />
+          <span>Une question</span>
+        </label>
+        <label>
+          <input type="radio" name="motif" value="devis" />
+          <span>Un devis</span>
+        </label>
+        <label>
+          <input type="radio" name="motif" value="rendez-vous" />
+          <span>Un rendez-vous à l’atelier</span>
+        </label>
       </fieldset>
 
       <div class="fields">
-        <label class="field"><span>Nom</span><input name="nom" type="text" autocomplete="name" required /></label>
-        <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="email" required /></label>
-        <label class="field"><span>Société <em>(facultatif)</em></span><input name="societe" type="text" autocomplete="organization" /></label>
-        <label class="field"><span>Pièce concernée</span>
+        <label class="field">
+          <span>Nom</span>
+          <input name="nom" type="text" autocomplete="name" required />
+        </label>
+        <label class="field">
+          <span>E-mail</span>
+          <input name="email" type="email" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span>
+            Société <em>(facultatif)</em>
+          </span>
+          <input name="societe" type="text" autocomplete="organization" />
+        </label>
+        <label class="field">
+          <span>Pièce concernée</span>
           <select name="piece">
             <option value="">—</option>
             <option value="aplomb">Chaise à lanières</option>
@@ -31,11 +53,19 @@ import Base from '../layouts/Base.astro';
             <option value="autre">Autre</option>
           </select>
         </label>
-        <label class="field date-field" hidden><span>Date souhaitée</span><input name="date" type="date" /></label>
-        <label class="field full"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
+        <label class="field date-field" hidden>
+          <span>Date souhaitée</span>
+          <input name="date" type="date" />
+        </label>
+        <label class="field full">
+          <span>Message</span>
+          <textarea name="message" rows="4" required></textarea>
+        </label>
       </div>
 
-      <button class="btn" type="submit">{t.bouton}</button>
+      <button class="btn" type="submit">
+        {t.bouton}
+      </button>
       <p class="hint muted" set:html={riche(t.note)} />
     </form>
 
@@ -66,41 +96,171 @@ import Base from '../layouts/Base.astro';
     sync();
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
       form.classList.add('leaving');
-      setTimeout(function () { form.hidden = true; thanks.hidden = false; requestAnimationFrame(function () { thanks.classList.add('in'); }); }, 600);
+      setTimeout(function () {
+        form.hidden = true;
+        thanks.hidden = false;
+        requestAnimationFrame(function () {
+          thanks.classList.add('in');
+        });
+      }, 600);
     });
   })();
 </script>
 
 <style>
-  .contact { padding-top: clamp(160px, 26vh, 280px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 8vw, 160px); align-items: start; }
-  .head .lead { max-width: 26ch; margin-top: 40px; }
-  .form { transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
-  .form.leaving { opacity: 0; transform: translateY(-12px); }
-  .motifs { border: 0; padding: 0; margin: 0 0 56px; display: flex; flex-wrap: wrap; gap: 12px; }
-  .motifs legend { margin-bottom: 20px; padding: 0; }
-  .motifs label { cursor: pointer; }
-  .motifs input { position: absolute; opacity: 0; pointer-events: none; }
-  .motifs span { display: inline-block; padding: 12px 20px; border: 1px solid var(--line); font-size: 12px; letter-spacing: 0.12em; transition: all 0.4s var(--ease); }
-  .motifs input:checked + span { border-color: var(--bone); background: var(--bone); color: var(--ivoire); }
-  .motifs input:focus-visible + span { outline: 1px solid var(--cognac); outline-offset: 3px; }
-  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 32px; margin-bottom: 56px; }
-  .field { display: flex; flex-direction: column; gap: 8px; }
-  .field[hidden] { display: none; }
-  .field.full { grid-column: 1 / -1; }
-  .field span { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--bone-dim); }
-  .field em { text-transform: none; letter-spacing: 0.02em; font-style: normal; }
-  .field select { appearance: none; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--bone); font-family: var(--serif); font-size: 22px; font-weight: 300; padding: 8px 0 10px; border-radius: 0; outline: none; color-scheme: light; cursor: pointer; }
-  .field select:focus { border-bottom-color: var(--bone); }
-  .field input, .field textarea { background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--bone); font-family: var(--serif); font-size: 22px; font-weight: 300; padding: 8px 0 10px; border-radius: 0; outline: none; transition: border-color 0.4s var(--ease); resize: vertical; color-scheme: light; }
-  .field input:focus, .field textarea:focus { border-bottom-color: var(--bone); }
-  .hint { font-size: 12px; margin-top: 20px; }
-  .thanks { opacity: 0; transform: translateY(16px); transition: opacity 1s var(--ease), transform 1s var(--ease); align-self: center; }
-  .thanks.in { opacity: 1; transform: none; }
-  .thanks .lead { max-width: 24ch; }
+  .contact {
+    padding-top: clamp(160px, 26vh, 280px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(48px, 8vw, 160px);
+    align-items: start;
+  }
+  .head .lead {
+    max-width: 26ch;
+    margin-top: 40px;
+  }
+  .form {
+    transition:
+      opacity 0.6s var(--ease),
+      transform 0.6s var(--ease);
+  }
+  .form.leaving {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  .motifs {
+    border: 0;
+    padding: 0;
+    margin: 0 0 56px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .motifs legend {
+    margin-bottom: 20px;
+    padding: 0;
+  }
+  .motifs label {
+    cursor: pointer;
+  }
+  .motifs input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .motifs span {
+    display: inline-block;
+    padding: 12px 20px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    transition: all 0.4s var(--ease);
+  }
+  .motifs input:checked + span {
+    border-color: var(--bone);
+    background: var(--bone);
+    color: var(--ivoire);
+  }
+  .motifs input:focus-visible + span {
+    outline: 1px solid var(--cognac);
+    outline-offset: 3px;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 32px;
+    margin-bottom: 56px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field[hidden] {
+    display: none;
+  }
+  .field.full {
+    grid-column: 1 / -1;
+  }
+  .field span {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+  }
+  .field em {
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-style: normal;
+  }
+  .field select {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--bone);
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 300;
+    padding: 8px 0 10px;
+    border-radius: 0;
+    outline: none;
+    color-scheme: light;
+    cursor: pointer;
+  }
+  .field select:focus {
+    border-bottom-color: var(--bone);
+  }
+  .field input,
+  .field textarea {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--bone);
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 300;
+    padding: 8px 0 10px;
+    border-radius: 0;
+    outline: none;
+    transition: border-color 0.4s var(--ease);
+    resize: vertical;
+    color-scheme: light;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    border-bottom-color: var(--bone);
+  }
+  .hint {
+    font-size: 12px;
+    margin-top: 20px;
+  }
+  .thanks {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 1s var(--ease),
+      transform 1s var(--ease);
+    align-self: center;
+  }
+  .thanks.in {
+    opacity: 1;
+    transform: none;
+  }
+  .thanks .lead {
+    max-width: 24ch;
+  }
   @media (max-width: 860px) {
-    .contact { grid-template-columns: 1fr; }
-    .fields { grid-template-columns: 1fr; }
+    .contact {
+      grid-template-columns: 1fr;
+    }
+    .fields {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

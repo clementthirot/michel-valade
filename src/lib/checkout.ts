@@ -19,13 +19,22 @@
 //    Une autorisation carte expire en général au bout de 7 jours (moins pour certains réseaux),
 //    bien avant l'expédition d'une pièce faite à la commande ; le paiement passe alors en 'canceled'.
 
-import { catalog, computeTotals, findVariant, isCatalogSlug, type CatalogSlug, type Delivery, type OrderLine, type OrderTotals } from '../data/catalog';
+import {
+  catalog,
+  computeTotals,
+  findVariant,
+  isCatalogSlug,
+  type CatalogSlug,
+  type Delivery,
+  type OrderLine,
+  type OrderTotals,
+} from '../data/catalog';
 import { u } from './url';
 
 export type Order = {
   line: OrderLine;
   delivery: Delivery;
-  country: string;               // ISO alpha-2 (ignoré si remise à l'atelier, mais conservé)
+  country: string; // ISO alpha-2 (ignoré si remise à l'atelier, mais conservé)
   email: string;
   name: string;
 };
@@ -38,7 +47,12 @@ export interface CheckoutProvider {
 }
 
 export class CheckoutError extends Error {
-  constructor(message: string, public field?: 'variant' | 'quantity' | 'country' | 'email' | 'name' | 'slug') { super(message); }
+  constructor(
+    message: string,
+    public field?: 'variant' | 'quantity' | 'country' | 'email' | 'name' | 'slug',
+  ) {
+    super(message);
+  }
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -50,7 +64,12 @@ export function validateOrder(order: Order): Order {
   const item = catalog[line.slug];
   const q = Number(line.quantity);
   if (!Number.isInteger(q) || q < 1 || q > item.maxQuantity)
-    throw new CheckoutError(item.maxQuantity === 1 ? 'Une pièce par commande.' : `De 1 à ${item.maxQuantity} pièces par commande.`, 'quantity');
+    throw new CheckoutError(
+      item.maxQuantity === 1
+        ? 'Une pièce par commande.'
+        : `De 1 à ${item.maxQuantity} pièces par commande.`,
+      'quantity',
+    );
   let variant: string | null = null;
   if (item.variants.length) {
     const v = findVariant(item, line.variant);
@@ -58,11 +77,15 @@ export function validateOrder(order: Order): Order {
     variant = v.id;
   }
   if (order.delivery === 'shipping' && !item.shippingCountries.includes(order.country))
-    throw new CheckoutError('Nous livrons en France et dans l’Union européenne. Pour un autre pays, écrivez-nous.', 'country');
+    throw new CheckoutError(
+      'Nous livrons en France et dans l’Union européenne. Pour un autre pays, écrivez-nous.',
+      'country',
+    );
   const email = order.email.trim();
   const name = order.name.trim();
   const contactRequired = item.mode === 'preorder';
-  if ((contactRequired || email) && !EMAIL_RE.test(email)) throw new CheckoutError('Indiquez une adresse e-mail valide.', 'email');
+  if ((contactRequired || email) && !EMAIL_RE.test(email))
+    throw new CheckoutError('Indiquez une adresse e-mail valide.', 'email');
   if (contactRequired && name.length < 2) throw new CheckoutError('Indiquez votre nom.', 'name');
   return { ...order, line: { slug: line.slug, quantity: q, variant }, email, name };
 }
@@ -73,7 +96,7 @@ export type DemoOrderRecord = {
   slug: CatalogSlug;
   mode: 'payment' | 'preorder';
   piece: string;
-  variant: string | null;        // libellé
+  variant: string | null; // libellé
   quantity: number;
   totals: OrderTotals;
   delivery: Delivery;
@@ -109,7 +132,11 @@ export const demoProvider: CheckoutProvider = {
       name: order.name,
       createdAt: new Date().toISOString(),
     };
-    try { sessionStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(record)); } catch { /* navigation privée : la page merci affiche un texte générique */ }
+    try {
+      sessionStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(record));
+    } catch {
+      /* navigation privée : la page merci affiche un texte générique */
+    }
     return { url: u(`/commande/merci?demo=1&ref=${encodeURIComponent(ref)}`) };
   },
 };
@@ -119,7 +146,10 @@ export const stripeProvider: CheckoutProvider = {
   async createSession(raw) {
     const order = validateOrder(raw);
     const endpoint = import.meta.env.PUBLIC_CHECKOUT_ENDPOINT;
-    if (!endpoint) throw new CheckoutError('Le paiement en ligne n’est pas encore ouvert. Écrivez-nous, nous vous répondons sous 48 h.');
+    if (!endpoint)
+      throw new CheckoutError(
+        'Le paiement en ligne n’est pas encore ouvert. Écrivez-nous, nous vous répondons sous 48 h.',
+      );
     // On n'envoie que des identifiants : le serveur relit prix, Price IDs et stock.
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -136,12 +166,16 @@ export const stripeProvider: CheckoutProvider = {
       }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || typeof data.url !== 'string') throw new CheckoutError(data.error || 'Le paiement n’a pas pu être ouvert. Réessayez dans un instant.');
+    if (!res.ok || typeof data.url !== 'string')
+      throw new CheckoutError(
+        data.error || 'Le paiement n’a pas pu être ouvert. Réessayez dans un instant.',
+      );
     return { url: data.url };
   },
 };
 
-export const providerId: 'demo' | 'stripe' = import.meta.env.PUBLIC_CHECKOUT_PROVIDER === 'stripe' ? 'stripe' : 'demo';
+export const providerId: 'demo' | 'stripe' =
+  import.meta.env.PUBLIC_CHECKOUT_PROVIDER === 'stripe' ? 'stripe' : 'demo';
 export const provider: CheckoutProvider = providerId === 'stripe' ? stripeProvider : demoProvider;
 
 /** Crée la session puis quitte la page (Stripe hébergé, ou page merci en démo). */
@@ -152,8 +186,12 @@ export async function startCheckout(order: Order, p: CheckoutProvider = provider
 
 export function readDemoOrder(ref?: string | null): DemoOrderRecord | null {
   try {
-    const rec = JSON.parse(sessionStorage.getItem(DEMO_STORAGE_KEY) || 'null') as DemoOrderRecord | null;
+    const rec = JSON.parse(
+      sessionStorage.getItem(DEMO_STORAGE_KEY) || 'null',
+    ) as DemoOrderRecord | null;
     if (!rec || (ref && rec.ref !== ref)) return null;
     return rec;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

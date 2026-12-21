@@ -14,12 +14,16 @@ export function initReveals() {
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   document.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('.menu-btn')) document.body.classList.contains('menu-open') ? lenis!.stop() : lenis!.start();
+    if ((e.target as HTMLElement).closest('.menu-btn'))
+      document.body.classList.contains('menu-open') ? lenis!.stop() : lenis!.start();
   });
 
   document.querySelectorAll<HTMLElement>('.reveal').forEach((el) => {
     gsap.to(el, {
-      opacity: 1, y: 0, duration: 1.3, ease: 'expo.out',
+      opacity: 1,
+      y: 0,
+      duration: 1.3,
+      ease: 'expo.out',
       scrollTrigger: { trigger: el, start: 'top 88%' },
     });
   });

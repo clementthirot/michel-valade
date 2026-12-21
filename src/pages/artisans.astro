@@ -9,9 +9,16 @@ import { services, servicesTitre } from '../textes/commun.json';
 import { SITE_NAME } from '../data/site';
 import { bySlug, priceLabel, statusLabel, type Piece } from '../data/pieces';
 
-const aplomb = bySlug('aplomb'), fermoir = bySlug('fermoir');
+const aplomb = bySlug('aplomb'),
+  fermoir = bySlug('fermoir');
 // « 250 € · fabriquée à la commande · 6 à 8 semaines » ; une pièce à venir se précommande
-const resume = (p: Piece) => (p.status === 'avenir' ? [priceLabel(p), 'à venir', 'précommande ouverte'] : [priceLabel(p), statusLabel[p.status].toLowerCase(), p.delay]).filter(Boolean).join(' · ');
+const resume = (p: Piece) =>
+  (p.status === 'avenir'
+    ? [priceLabel(p), 'à venir', 'précommande ouverte']
+    : [priceLabel(p), statusLabel[p.status].toLowerCase(), p.delay]
+  )
+    .filter(Boolean)
+    .join(' · ');
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -24,35 +31,64 @@ const jsonld = {
   address: { '@type': 'PostalAddress', addressCountry: 'FR' },
 };
 ---
+
 <Base title={t.onglet} description={t.description} jsonld={jsonld}>
   <section class="wrap g12 duo">
     <p class="eyebrow">{t.surtitre}</p>
-    <div class="titre"><h1 class="display" data-chars>{t.titre.split(' ').map((m, i, l) => <span>{m + (i < l.length - 1 ? ' ' : '')}</span>)}</h1></div>
+    <div class="titre">
+      <h1 class="display" data-chars>
+        {t.titre.split(' ').map((m, i, l) => (
+          <span>{m + (i < l.length - 1 ? ' ' : '')}</span>
+        ))}
+      </h1>
+    </div>
     <p class="lead chapo" set:html={riche(t.chapo)} />
     <article class="person">
-      <div class="portrait reveal" data-parallax><Photo name="artisan-michel" sizes="(max-width: 900px) 100vw, 31vw" eager /></div>
+      <div class="portrait reveal" data-parallax>
+        <Photo name="artisan-michel" sizes="(max-width: 900px) 100vw, 31vw" eager />
+      </div>
       <div class="bio">
         <p class="eyebrow">{t.michel.surtitre}</p>
         <h2 class="h2">{t.michel.nom}</h2>
         <p class="muted" set:html={riche(t.michel.texte)} />
       </div>
       <dl class="facts mono">
-        <div><dt>Matière</dt><dd>{t.michel.matiere}</dd></div>
-        <div><dt>Gestes</dt><dd>{t.michel.gestes}</dd></div>
-        <div><dt>Signe</dt><dd>{t.michel.signe}</dd></div>
+        <div>
+          <dt>Matière</dt>
+          <dd>{t.michel.matiere}</dd>
+        </div>
+        <div>
+          <dt>Gestes</dt>
+          <dd>{t.michel.gestes}</dd>
+        </div>
+        <div>
+          <dt>Signe</dt>
+          <dd>{t.michel.signe}</dd>
+        </div>
       </dl>
     </article>
     <article class="person">
-      <div class="portrait reveal" data-parallax><Photo name="artisan-harmonie" sizes="(max-width: 900px) 100vw, 31vw" eager /></div>
+      <div class="portrait reveal" data-parallax>
+        <Photo name="artisan-harmonie" sizes="(max-width: 900px) 100vw, 31vw" eager />
+      </div>
       <div class="bio">
         <p class="eyebrow">{t.harmonie.surtitre}</p>
         <h2 class="h2">{t.harmonie.nom}</h2>
         <p class="muted" set:html={riche(t.harmonie.texte)} />
       </div>
       <dl class="facts mono">
-        <div><dt>Matière</dt><dd>{t.harmonie.matiere}</dd></div>
-        <div><dt>Gestes</dt><dd>{t.harmonie.gestes}</dd></div>
-        <div><dt>Signe</dt><dd>{t.harmonie.signe}</dd></div>
+        <div>
+          <dt>Matière</dt>
+          <dd>{t.harmonie.matiere}</dd>
+        </div>
+        <div>
+          <dt>Gestes</dt>
+          <dd>{t.harmonie.gestes}</dd>
+        </div>
+        <div>
+          <dt>Signe</dt>
+          <dd>{t.harmonie.signe}</dd>
+        </div>
       </dl>
     </article>
   </section>
@@ -60,24 +96,35 @@ const jsonld = {
   <section class="wrap section gestes">
     <p class="eyebrow">{t.gestes.surtitre}</p>
     <ol>
-      {t.gestes.liste.map((g, i) => <li class="g12 reveal"><span class="n mono">{String(i + 1).padStart(2, '0')}</span><p set:html={riche(g)} /></li>)}
+      {t.gestes.liste.map((g, i) => (
+        <li class="g12 reveal">
+          <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+          <p set:html={riche(g)} />
+        </li>
+      ))}
     </ol>
   </section>
 
   <section class="wrap section pieces" aria-labelledby="pieces-titre">
     <header class="g12 tete">
       <p class="eyebrow reveal">{t.pieces.surtitre}</p>
-      <h2 class="h2 reveal" id="pieces-titre">{t.pieces.titre}</h2>
+      <h2 class="h2 reveal" id="pieces-titre">
+        {t.pieces.titre}
+      </h2>
     </header>
     <div class="g12">
-      <a class="pc-item" data-blur="el" href={u("/pieces/aplomb")}>
-        <div class="pc-img" data-parallax><Photo name={aplomb.photo} sizes="(max-width: 900px) 100vw, 47vw" /></div>
+      <a class="pc-item" data-blur="el" href={u('/pieces/aplomb')}>
+        <div class="pc-img" data-parallax>
+          <Photo name={aplomb.photo} sizes="(max-width: 900px) 100vw, 47vw" />
+        </div>
         <p class="mono">{t.pieces.aplomb}</p>
         <p class="serif pc-t">{aplomb.name}</p>
         <p class="muted">{resume(aplomb)}</p>
       </a>
-      <a class="pc-item" data-blur="el" data-blur-delay="0.12" href={u("/pieces/fermoir")}>
-        <div class="pc-img" data-parallax><Photo name={fermoir.photo} sizes="(max-width: 900px) 100vw, 47vw" /></div>
+      <a class="pc-item" data-blur="el" data-blur-delay="0.12" href={u('/pieces/fermoir')}>
+        <div class="pc-img" data-parallax>
+          <Photo name={fermoir.photo} sizes="(max-width: 900px) 100vw, 47vw" />
+        </div>
         <p class="mono">{t.pieces.fermoir}</p>
         <p class="serif pc-t">{fermoir.name}</p>
         <p class="muted">{resume(fermoir)}</p>
@@ -88,14 +135,25 @@ const jsonld = {
   <section class="wrap section service">
     <p class="eyebrow reveal">{servicesTitre}</p>
     <ul class="g12 sv">
-      {services.map((s) => <li class="reveal"><span class="serif">{s.titre}</span><span class="muted">{s.texte}</span></li>)}
+      {services.map((s) => (
+        <li class="reveal">
+          <span class="serif">{s.titre}</span>
+          <span class="muted">{s.texte}</span>
+        </li>
+      ))}
     </ul>
   </section>
 
-  <section class="wrap section nuancier warm" aria-labelledby="nuancier-titre" style={`--grain:url(${u('/textures/grain-ombre-512.webp')})`}>
+  <section
+    class="wrap section nuancier warm"
+    aria-labelledby="nuancier-titre"
+    style={`--grain:url(${u('/textures/grain-ombre-512.webp')})`}
+  >
     <header class="tete-c">
       <p class="eyebrow reveal">{t.nuancier.surtitre}</p>
-      <h2 class="h2 reveal" id="nuancier-titre">{t.nuancier.titre}</h2>
+      <h2 class="h2 reveal" id="nuancier-titre">
+        {t.nuancier.titre}
+      </h2>
     </header>
     <div class="g12">
       <div class="nu-col">
@@ -108,25 +166,55 @@ const jsonld = {
             ['Fauve', 'Taurillon grainé · végétal', '#a67a4e', 'fort'],
             ['Ébène', 'Veau box · minéral', '#231c1a', 'lisse'],
             ['Naturel', 'Veau pleine fleur · non teint', '#dcc29c', 'grenu'],
-          ].map(([n, d, c, k]) => <li class="reveal"><span class={`sw cuir ${k}`} style={`--c:${c}`}></span><span class="serif">{n}</span><span class="mono muted">{d}</span></li>)}
+          ].map(([n, d, c, k]) => (
+            <li class="reveal">
+              <span class={`sw cuir ${k}`} style={`--c:${c}`}></span>
+              <span class="serif">{n}</span>
+              <span class="mono muted">{d}</span>
+            </li>
+          ))}
         </ul>
       </div>
       <div class="nu-col">
         <p class="mono nu-h">{t.nuancier.metaux}</p>
         <ul class="nu">
           {[
-            ['Brut ciré', 'Acier · calamine, cire', 'linear-gradient(120deg, #3b3936, #6d6a65 45%, #34322f)'],
-            ['Brossé', 'Acier · brossé main', 'repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 3px), linear-gradient(110deg, #7d8287, #d4d7da 45%, #8a8f94)'],
-            ['Bruni', 'Acier · brunissage', 'linear-gradient(120deg, #15171c, #3a4150 50%, #121318)'],
+            [
+              'Brut ciré',
+              'Acier · calamine, cire',
+              'linear-gradient(120deg, #3b3936, #6d6a65 45%, #34322f)',
+            ],
+            [
+              'Brossé',
+              'Acier · brossé main',
+              'repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 3px), linear-gradient(110deg, #7d8287, #d4d7da 45%, #8a8f94)',
+            ],
+            [
+              'Bruni',
+              'Acier · brunissage',
+              'linear-gradient(120deg, #15171c, #3a4150 50%, #121318)',
+            ],
             ['Sablé', 'Acier · microbillage', 'linear-gradient(120deg, #8e9195, #a9acaf)'],
-            ['Laiton patiné', 'Laiton · patine main', 'linear-gradient(120deg, #7a6236, #c9a86a 50%, #8a6e3c)'],
-          ].map(([n, d, bg]) => <li class="reveal"><span class="sw metal" style={`background:${bg}`}></span><span class="serif">{n}</span><span class="mono muted">{d}</span></li>)}
+            [
+              'Laiton patiné',
+              'Laiton · patine main',
+              'linear-gradient(120deg, #7a6236, #c9a86a 50%, #8a6e3c)',
+            ],
+          ].map(([n, d, bg]) => (
+            <li class="reveal">
+              <span class="sw metal" style={`background:${bg}`}></span>
+              <span class="serif">{n}</span>
+              <span class="mono muted">{d}</span>
+            </li>
+          ))}
         </ul>
       </div>
     </div>
     <div class="g12 nu-foot">
       <p class="signed reveal" set:html={riche(t.nuancier.note)} />
-      <a class="btn solid reveal" href={contactHref('rendez-vous')}>{t.nuancier.bouton}</a>
+      <a class="btn solid reveal" href={contactHref('rendez-vous')}>
+        {t.nuancier.bouton}
+      </a>
     </div>
   </section>
 
@@ -139,116 +227,420 @@ const jsonld = {
   const nu = document.querySelector<HTMLElement>('.nuancier');
   if (nu && !reduce && !coarse) {
     const sws = [...nu.querySelectorAll<HTMLElement>('.sw')];
-    let raf = 0, ex = 0, ey = 0;
-    const paint = () => { raf = 0; for (const s of sws) { const r = s.getBoundingClientRect();
-      s.style.setProperty('--lx', `${((ex - r.left) / r.width) * 100}%`); s.style.setProperty('--ly', `${((ey - r.top) / r.height) * 100}%`); } };
-    nu.addEventListener('pointermove', (e) => { ex = e.clientX; ey = e.clientY; nu.classList.add('is-lit'); if (!raf) raf = requestAnimationFrame(paint); });
+    let raf = 0,
+      ex = 0,
+      ey = 0;
+    const paint = () => {
+      raf = 0;
+      for (const s of sws) {
+        const r = s.getBoundingClientRect();
+        s.style.setProperty('--lx', `${((ex - r.left) / r.width) * 100}%`);
+        s.style.setProperty('--ly', `${((ey - r.top) / r.height) * 100}%`);
+      }
+    };
+    nu.addEventListener('pointermove', (e) => {
+      ex = e.clientX;
+      ey = e.clientY;
+      nu.classList.add('is-lit');
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
     nu.addEventListener('pointerleave', () => nu.classList.remove('is-lit'));
   }
 </script>
 
 <style>
   /* Une seule grille pour toute la page : 12 colonnes, même gouttière, bords = --gutter */
-  .g12 { --g: clamp(16px, 2vw, 36px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--g); }
+  .g12 {
+    --g: clamp(16px, 2vw, 36px);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--g);
+  }
 
   /* Ouverture : titre, Michel, Armonie (4 colonnes chacun) ; dessous, chapô et textes, puis les faits ligne à ligne */
-  .duo { position: relative; padding-top: clamp(88px, 11vh, 120px); padding-bottom: clamp(72px, 12vh, 150px); }
-  .duo > .eyebrow { grid-column: 1 / -1; margin: 0 0 16px; }
-  .titre { grid-column: 1 / span 4; grid-row: 2; container-type: inline-size; }
+  .duo {
+    position: relative;
+    padding-top: clamp(88px, 11vh, 120px);
+    padding-bottom: clamp(72px, 12vh, 150px);
+  }
+  .duo > .eyebrow {
+    grid-column: 1 / -1;
+    margin: 0 0 16px;
+  }
+  .titre {
+    grid-column: 1 / span 4;
+    grid-row: 2;
+    container-type: inline-size;
+  }
   /* corps réglé sur la colonne : capitale en haut des portraits, dernière ligne de base en bas */
-  .titre .display { font-size: 33.5cqi; line-height: 0.996; margin-top: -0.1em; }
-  .titre span { display: block; }
-  .chapo { grid-column: 1 / span 4; grid-row: 3; margin: 32px 0 0; }
-  .person, .facts, .facts div { display: contents; }
-  .person { --c: 5; }
-  .person + .person { --c: 9; }
-  .portrait { grid-column: var(--c) / span 4; grid-row: 2; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
+  .titre .display {
+    font-size: 33.5cqi;
+    line-height: 0.996;
+    margin-top: -0.1em;
+  }
+  .titre span {
+    display: block;
+  }
+  .chapo {
+    grid-column: 1 / span 4;
+    grid-row: 3;
+    margin: 32px 0 0;
+  }
+  .person,
+  .facts,
+  .facts div {
+    display: contents;
+  }
+  .person {
+    --c: 5;
+  }
+  .person + .person {
+    --c: 9;
+  }
+  .portrait {
+    grid-column: var(--c) / span 4;
+    grid-row: 2;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--ink-2);
+  }
   /* léger zoom : la photo d’Armonie a un liseré noir en bas */
-  .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.012); transform-origin: 50% 0; }
-  .bio { grid-column: var(--c) / span 4; grid-row: 3; padding: 32px 0 48px; }
-  .bio .eyebrow { margin: 0 0 12px; }
-  .bio .h2 { margin-bottom: 20px; }
-  .bio .muted { margin: 0; }
-  .facts dt, .facts dd { margin: 0; padding: 14px 0; }
-  .facts dt { position: relative; grid-column: 1 / span 4; color: var(--bone-dim); }
-  .facts dd { grid-column: var(--c) / span 4; }
-  .facts div:nth-child(1) > * { grid-row: 4; }
-  .facts div:nth-child(2) > * { grid-row: 5; }
-  .facts div:nth-child(3) > * { grid-row: 6; }
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.012);
+    transform-origin: 50% 0;
+  }
+  .bio {
+    grid-column: var(--c) / span 4;
+    grid-row: 3;
+    padding: 32px 0 48px;
+  }
+  .bio .eyebrow {
+    margin: 0 0 12px;
+  }
+  .bio .h2 {
+    margin-bottom: 20px;
+  }
+  .bio .muted {
+    margin: 0;
+  }
+  .facts dt,
+  .facts dd {
+    margin: 0;
+    padding: 14px 0;
+  }
+  .facts dt {
+    position: relative;
+    grid-column: 1 / span 4;
+    color: var(--bone-dim);
+  }
+  .facts dd {
+    grid-column: var(--c) / span 4;
+  }
+  .facts div:nth-child(1) > * {
+    grid-row: 4;
+  }
+  .facts div:nth-child(2) > * {
+    grid-row: 5;
+  }
+  .facts div:nth-child(3) > * {
+    grid-row: 6;
+  }
 
-
-  .gestes ol { list-style: none; padding: 0; margin: 40px 0 0; border-top: 1px solid var(--line); }
-  .gestes li { align-items: baseline; padding: clamp(24px, 3.6vh, 40px) 0; border-bottom: 1px solid var(--line); }
-  .gestes .n { color: var(--bone-dim); font-size: 12px; }
-  .gestes li p { grid-column: 2 / -1; font-family: var(--serif); font-size: clamp(24px, 4.4vw, 92px); line-height: 1.1; letter-spacing: -0.01em; margin: 0; }
+  .gestes ol {
+    list-style: none;
+    padding: 0;
+    margin: 40px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .gestes li {
+    align-items: baseline;
+    padding: clamp(24px, 3.6vh, 40px) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .gestes .n {
+    color: var(--bone-dim);
+    font-size: 12px;
+  }
+  .gestes li p {
+    grid-column: 2 / -1;
+    font-family: var(--serif);
+    font-size: clamp(24px, 4.4vw, 92px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
 
   /* Têtes de section : le titre part de la même colonne que le second bloc */
-  .tete { align-items: baseline; margin-bottom: clamp(40px, 6vh, 64px); }
-  .tete .eyebrow { grid-column: span 6; margin: 0; }
-  .tete .h2 { grid-column: span 6; }
-  .pc-item { grid-column: span 6; display: grid; grid-template-columns: 1fr auto; column-gap: var(--g); row-gap: 8px; align-items: baseline; }
-  .pc-item p { margin: 0; }
-  .pc-item .mono { grid-column: 1 / -1; }
-  .pc-img { grid-column: 1 / -1; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); margin-bottom: 16px; }
-  .pc-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
-  .pc-item:hover .pc-img :global(img) { transform: scale(1.03); }
-  .pc-t { font-size: clamp(36px, 4vw, 56px); line-height: 1; }
+  .tete {
+    align-items: baseline;
+    margin-bottom: clamp(40px, 6vh, 64px);
+  }
+  .tete .eyebrow {
+    grid-column: span 6;
+    margin: 0;
+  }
+  .tete .h2 {
+    grid-column: span 6;
+  }
+  .pc-item {
+    grid-column: span 6;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--g);
+    row-gap: 8px;
+    align-items: baseline;
+  }
+  .pc-item p {
+    margin: 0;
+  }
+  .pc-item .mono {
+    grid-column: 1 / -1;
+  }
+  .pc-img {
+    grid-column: 1 / -1;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--ink-2);
+    margin-bottom: 16px;
+  }
+  .pc-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease);
+  }
+  .pc-item:hover .pc-img :global(img) {
+    transform: scale(1.03);
+  }
+  .pc-t {
+    font-size: clamp(36px, 4vw, 56px);
+    line-height: 1;
+  }
 
-  .sv { list-style: none; padding: 0; margin: 40px 0 0; border-top: 1px solid var(--line); }
-  .sv li { grid-column: span 3; display: grid; gap: 8px; align-content: start; padding-top: 24px; }
-  .sv .serif { font-size: 28px; }
+  .sv {
+    list-style: none;
+    padding: 0;
+    margin: 40px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .sv li {
+    grid-column: span 3;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding-top: 24px;
+  }
+  .sv .serif {
+    font-size: 28px;
+  }
 
-  .nu-col { grid-column: span 6; }
-  .nu-h { margin: 0 0 16px; color: var(--pierre); }
-  .nu { list-style: none; padding: 0; margin: 0; }
-  .nu li { display: grid; grid-template-columns: 56px 1fr auto; gap: 20px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--filet); }
-  .tete-c { display: grid; justify-items: center; gap: 16px; text-align: center; margin-bottom: clamp(40px, 6vh, 72px); }
-  .tete-c .eyebrow { margin: 0; }
-  .sw { position: relative; width: 56px; height: 56px; display: block; overflow: hidden; }
+  .nu-col {
+    grid-column: span 6;
+  }
+  .nu-h {
+    margin: 0 0 16px;
+    color: var(--pierre);
+  }
+  .nu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .nu li {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 20px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--filet);
+  }
+  .tete-c {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    text-align: center;
+    margin-bottom: clamp(40px, 6vh, 72px);
+  }
+  .tete-c .eyebrow {
+    margin: 0;
+  }
+  .sw {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    display: block;
+    overflow: hidden;
+  }
   /* cuir : couleur + grain photographié (ombre tirée de la carte de relief), lisse = sans grain, juste un satiné */
-  .sw.cuir { background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / .14), transparent 60%), var(--c); }
-  .sw.cuir.grenu, .sw.cuir.fort { background-image: radial-gradient(circle at 30% 25%, rgb(255 255 255 / .12), transparent 60%), var(--grain); background-color: var(--c); background-blend-mode: normal, overlay; background-size: auto, 84px; }
-  .sw.cuir.fort { background-size: auto, 150px; }
-  .sw.cuir.lisse { background-image: linear-gradient(135deg, transparent 30%, rgb(255 255 255 / .1) 48%, transparent 66%), radial-gradient(circle at 30% 25%, rgb(255 255 255 / .08), transparent 60%); }
+  .sw.cuir {
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.14), transparent 60%), var(--c);
+  }
+  .sw.cuir.grenu,
+  .sw.cuir.fort {
+    background-image:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.12), transparent 60%), var(--grain);
+    background-color: var(--c);
+    background-blend-mode: normal, overlay;
+    background-size: auto, 84px;
+  }
+  .sw.cuir.fort {
+    background-size: auto, 150px;
+  }
+  .sw.cuir.lisse {
+    background-image:
+      linear-gradient(135deg, transparent 30%, rgb(255 255 255 / 0.1) 48%, transparent 66%),
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.08), transparent 60%);
+  }
   /* reflet qui suit la souris (script en bas de page) */
-  .sw::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .6s var(--ease); pointer-events: none;
-    background: radial-gradient(circle at var(--lx, 30%) var(--ly, 30%), rgb(255 250 240 / .38), transparent 55%); mix-blend-mode: soft-light; }
-  .sw.lisse::after, .sw.metal::after { background: radial-gradient(circle at var(--lx, 30%) var(--ly, 30%), rgb(255 255 255 / .55), transparent 45%); mix-blend-mode: overlay; }
-  .nuancier.is-lit .sw::after { opacity: 1; }
-  .nu .serif { font-size: 24px; }
-  .nu-foot { align-items: center; margin-top: 48px; }
-  .nu-foot > * { grid-column: span 6; }
-  .nu-foot .signed { font-size: 22px; margin: 0; }
-  .nu-foot .btn { justify-self: start; }
+  .sw::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    pointer-events: none;
+    background: radial-gradient(
+      circle at var(--lx, 30%) var(--ly, 30%),
+      rgb(255 250 240 / 0.38),
+      transparent 55%
+    );
+    mix-blend-mode: soft-light;
+  }
+  .sw.lisse::after,
+  .sw.metal::after {
+    background: radial-gradient(
+      circle at var(--lx, 30%) var(--ly, 30%),
+      rgb(255 255 255 / 0.55),
+      transparent 45%
+    );
+    mix-blend-mode: overlay;
+  }
+  .nuancier.is-lit .sw::after {
+    opacity: 1;
+  }
+  .nu .serif {
+    font-size: 24px;
+  }
+  .nu-foot {
+    align-items: center;
+    margin-top: 48px;
+  }
+  .nu-foot > * {
+    grid-column: span 6;
+  }
+  .nu-foot .signed {
+    font-size: 22px;
+    margin: 0;
+  }
+  .nu-foot .btn {
+    justify-self: start;
+  }
 
   @media (min-width: 901px) {
     /* filet d'un bord à l'autre ; les intitulés, communs aux deux, ne s'affichent qu'une fois */
-    .facts dt::before { content: ''; position: absolute; top: 0; left: 0; width: calc(300% + 2 * var(--g)); height: 1px; background: var(--line); }
-    .person + .person dt { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+    .facts dt::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(300% + 2 * var(--g));
+      height: 1px;
+      background: var(--line);
+    }
+    .person + .person dt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
   @media (max-width: 900px) {
-    .duo { display: block; }
+    .duo {
+      display: block;
+    }
     /* deux lignes : « Deux mains, » / « deux matières » */
-    .titre .display { font-size: 21cqi; line-height: 0.98; margin-top: 0; }
-    .titre span { display: inline; }
-    .chapo { margin-top: 24px; }
-    .person { display: block; margin-top: 56px; }
-    .bio { padding: 24px 0 28px; }
-    .facts { display: block; margin: 0; border-bottom: 1px solid var(--line); }
-    .facts div { display: grid; grid-template-columns: 110px 1fr; border-top: 1px solid var(--line); }
-    .facts dt, .facts dd { grid-column: auto; padding: 12px 0; }
-    .gestes .n { grid-column: span 2; }
-    .gestes li p { grid-column: 3 / -1; }
-    .tete { row-gap: 16px; }
-    .tete .eyebrow, .tete .h2, .pc-item, .nu-col, .nu-foot > * { grid-column: 1 / -1; }
-    .pc-item { grid-template-columns: 1fr; }
-    .pc-item + .pc-item, .nu-col + .nu-col { margin-top: 48px; }
-    .sv li { grid-column: span 6; padding-bottom: 8px; }
-    .nu-foot { row-gap: 28px; }
+    .titre .display {
+      font-size: 21cqi;
+      line-height: 0.98;
+      margin-top: 0;
+    }
+    .titre span {
+      display: inline;
+    }
+    .chapo {
+      margin-top: 24px;
+    }
+    .person {
+      display: block;
+      margin-top: 56px;
+    }
+    .bio {
+      padding: 24px 0 28px;
+    }
+    .facts {
+      display: block;
+      margin: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .facts div {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      border-top: 1px solid var(--line);
+    }
+    .facts dt,
+    .facts dd {
+      grid-column: auto;
+      padding: 12px 0;
+    }
+    .gestes .n {
+      grid-column: span 2;
+    }
+    .gestes li p {
+      grid-column: 3 / -1;
+    }
+    .tete {
+      row-gap: 16px;
+    }
+    .tete .eyebrow,
+    .tete .h2,
+    .pc-item,
+    .nu-col,
+    .nu-foot > * {
+      grid-column: 1 / -1;
+    }
+    .pc-item {
+      grid-template-columns: 1fr;
+    }
+    .pc-item + .pc-item,
+    .nu-col + .nu-col {
+      margin-top: 48px;
+    }
+    .sv li {
+      grid-column: span 6;
+      padding-bottom: 8px;
+    }
+    .nu-foot {
+      row-gap: 28px;
+    }
   }
   @media (max-width: 640px) {
-    .nu li { grid-template-columns: 48px 1fr; gap: 4px 20px; }
-    .nu li .mono { grid-column: 2; }
-    .sw { width: 48px; height: 48px; grid-row: span 2; }
+    .nu li {
+      grid-template-columns: 48px 1fr;
+      gap: 4px 20px;
+    }
+    .nu li .mono {
+      grid-column: 2;
+    }
+    .sw {
+      width: 48px;
+      height: 48px;
+      grid-row: span 2;
+    }
   }
 </style>

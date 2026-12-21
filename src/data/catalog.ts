@@ -9,24 +9,24 @@ export type CatalogSlug = 'aplomb' | 'fermoir';
 export type CheckoutMode = 'payment' | 'preorder';
 
 export type CatalogVariant = {
-  id: string;                    // identifiant stable (metadata Stripe, URL)
-  name: string;                  // libellé affiché : « Rose poudré »
-  swatch: string;                // pastille (hex)
-  stripePriceId: string | null;  // un Price Stripe par coloris (à remplir)
+  id: string; // identifiant stable (metadata Stripe, URL)
+  name: string; // libellé affiché : « Rose poudré »
+  swatch: string; // pastille (hex)
+  stripePriceId: string | null; // un Price Stripe par coloris (à remplir)
 };
 
 export type CatalogItem = {
   slug: CatalogSlug;
   name: string;
   kindLabel: string;
-  unitAmount: number;            // en centimes
+  unitAmount: number; // en centimes
   currency: 'eur';
-  mode: CheckoutMode;            // 'payment' : commande ferme ; 'preorder' : liste de précommande
+  mode: CheckoutMode; // 'payment' : commande ferme ; 'preorder' : liste de précommande
   maxQuantity: number;
-  edition: number;               // taille de l'édition numérotée
-  variants: CatalogVariant[];    // vide = pièce sans coloris
-  stripePriceId: string | null;  // Price unique quand il n'y a pas de variantes (à remplir)
-  shippingCountries: string[];   // ISO 3166-1 alpha-2
+  edition: number; // taille de l'édition numérotée
+  variants: CatalogVariant[]; // vide = pièce sans coloris
+  stripePriceId: string | null; // Price unique quand il n'y a pas de variantes (à remplir)
+  shippingCountries: string[]; // ISO 3166-1 alpha-2
   leadTime: string;
   legalNote: string;
 };
@@ -34,8 +34,33 @@ export type CatalogItem = {
 // France + 26 autres États membres de l'UE (Stripe : shipping_address_collection.allowed_countries).
 // Monaco, Suisse, Royaume-Uni, Norvège : à confirmer (douane, TVA).
 export const EU_COUNTRIES = [
-  'FR', 'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'GR', 'HR', 'HU',
-  'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+  'FR',
+  'AT',
+  'BE',
+  'BG',
+  'CY',
+  'CZ',
+  'DE',
+  'DK',
+  'EE',
+  'ES',
+  'FI',
+  'GR',
+  'HR',
+  'HU',
+  'IE',
+  'IT',
+  'LT',
+  'LU',
+  'LV',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SE',
+  'SI',
+  'SK',
 ] as const;
 
 // Livraison offerte en France métropolitaine ; ailleurs, calculée par Stripe (shipping_options).
@@ -55,7 +80,8 @@ export const catalog: Record<CatalogSlug, CatalogItem> = {
     stripePriceId: null,
     shippingCountries: [...EU_COUNTRIES],
     leadTime: 'Réalisée à la commande en 6 à 8 semaines',
-    legalNote: 'Pièce réalisée à la commande. Droit de rétractation de 14 jours à réception, conditions détaillées dans les CGV.',
+    legalNote:
+      'Pièce réalisée à la commande. Droit de rétractation de 14 jours à réception, conditions détaillées dans les CGV.',
   },
   fermoir: {
     slug: 'fermoir',
@@ -76,7 +102,8 @@ export const catalog: Record<CatalogSlug, CatalogItem> = {
     stripePriceId: null,
     shippingCountries: [...EU_COUNTRIES],
     leadTime: 'En préparation : date d’expédition annoncée à l’ouverture de la précommande',
-    legalNote: 'Inscription sans engagement ni débit. Le prix et la date d’expédition vous seront confirmés avant tout paiement.',
+    legalNote:
+      'Inscription sans engagement ni débit. Le prix et la date d’expédition vous seront confirmés avant tout paiement.',
   },
 };
 
@@ -89,28 +116,44 @@ export type Delivery = 'shipping' | 'pickup';
 export type OrderLine = {
   slug: CatalogSlug;
   quantity: number;
-  variant: string | null;        // CatalogVariant.id
+  variant: string | null; // CatalogVariant.id
 };
 
 /** Normalise une saisie libre (« Rose poudré », « rose-poudre », « poudre ») vers un id de coloris. */
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export function findVariant(item: CatalogItem, input: string | null | undefined): CatalogVariant | undefined {
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+export function findVariant(
+  item: CatalogItem,
+  input: string | null | undefined,
+): CatalogVariant | undefined {
   if (!input) return undefined;
   const k = fold(input);
-  return item.variants.find((v) => v.id === k || fold(v.name) === k) ?? item.variants.find((v) => v.id.split('-').includes(k));
+  return (
+    item.variants.find((v) => v.id === k || fold(v.name) === k) ??
+    item.variants.find((v) => v.id.split('-').includes(k))
+  );
 }
 
 export type OrderTotals = {
-  subtotal: number;              // centimes
-  shipping: number | null;       // 0 = offerte ; null = calculée à l'étape suivante (Stripe)
-  total: number;                 // hors livraison quand shipping est null
+  subtotal: number; // centimes
+  shipping: number | null; // 0 = offerte ; null = calculée à l'étape suivante (Stripe)
+  total: number; // hors livraison quand shipping est null
   currency: 'eur';
 };
 
-export function computeTotals(line: OrderLine, opts: { delivery: Delivery; country: string }): OrderTotals {
+export function computeTotals(
+  line: OrderLine,
+  opts: { delivery: Delivery; country: string },
+): OrderTotals {
   const item = catalog[line.slug];
   const subtotal = item.unitAmount * line.quantity;
-  const shipping = opts.delivery === 'pickup' || FREE_SHIPPING_COUNTRIES.includes(opts.country) ? 0 : null;
+  const shipping =
+    opts.delivery === 'pickup' || FREE_SHIPPING_COUNTRIES.includes(opts.country) ? 0 : null;
   return { subtotal, shipping, total: subtotal + (shipping ?? 0), currency: item.currency };
 }
 

@@ -19,70 +19,140 @@ const poly = (...p: number[][]) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${
 // Un trait = un path d'un seul tenant, tracé de son début à sa fin, dans l'ordre du tableau.
 // Une barre d'acier = deux traits : un long bord et son bout, puis l'autre bord en sens inverse (a, b, c, d : les coins).
 const bar = (a: number[], b: number[], c: number[], d: number[]) => [poly(a, b, c), poly(c, d, a)];
-const post = (x: number, y: number, w: number, h: number) => bar([x, y], [x, y + h], [x + w, y + h], [x + w, y]);
-const rail = (x: number, y: number, w: number, h: number) => bar([x, y + h], [x + w, y + h], [x + w, y], [x, y]);
+const post = (x: number, y: number, w: number, h: number) =>
+  bar([x, y], [x, y + h], [x + w, y + h], [x + w, y]);
+const rail = (x: number, y: number, w: number, h: number) =>
+  bar([x, y + h], [x + w, y + h], [x + w, y], [x, y]);
 // Une cote = le trait de cote, ses deux repères, puis sa valeur, centrée (le long du trait si la cote est verticale)
 type Dim = { d: string[]; x: number; y: number; t: string; v?: boolean };
-const dimV = (x: number, y1: number, y2: number, k: number, t: string): Dim => ({ d: [ln(x, y1, x, y2), ln(x - k, y1, x + k, y1), ln(x - k, y2, x + k, y2)], x: x - k * 1.2, y: (y1 + y2) / 2, t, v: true });
-const dimH = (y: number, x1: number, x2: number, k: number, t: string): Dim => ({ d: [ln(x1, y, x2, y), ln(x1, y - k, x1, y + k), ln(x2, y - k, x2, y + k)], x: (x1 + x2) / 2, y: y - k * 2.6, t });
-type View = { id: string; main: string[]; fine: string[]; link?: string[]; dims: Dim[]; label: { x: number; y: number; t: string } };
+const dimV = (x: number, y1: number, y2: number, k: number, t: string): Dim => ({
+  d: [ln(x, y1, x, y2), ln(x - k, y1, x + k, y1), ln(x - k, y2, x + k, y2)],
+  x: x - k * 1.2,
+  y: (y1 + y2) / 2,
+  t,
+  v: true,
+});
+const dimH = (y: number, x1: number, x2: number, k: number, t: string): Dim => ({
+  d: [ln(x1, y, x2, y), ln(x1, y - k, x1, y + k), ln(x2, y - k, x2, y + k)],
+  x: (x1 + x2) / 2,
+  y: y - k * 2.6,
+  t,
+});
+type View = {
+  id: string;
+  main: string[];
+  fine: string[];
+  link?: string[];
+  dims: Dim[];
+  label: { x: number; y: number; t: string };
+};
 
 // Sac vu de dessus : volume en haricot (o : retrait de la ligne intérieure)
-const bean = (o: number) => `M${o} ${Y(7.75)} Q${o} ${Y(13.5 - o)} 6.5 ${Y(13.5 - o)} Q14 ${Y(11.4 - o)} 21.5 ${Y(13.5 - o)} Q${28 - o} ${Y(13.5 - o)} ${28 - o} ${Y(7.75)} Q${28 - o} ${Y(2 + o)} 21 ${Y(2 + o)} L7 ${Y(2 + o)} Q${o} ${Y(2 + o)} ${o} ${Y(7.75)} Z`;
+const bean = (o: number) =>
+  `M${o} ${Y(7.75)} Q${o} ${Y(13.5 - o)} 6.5 ${Y(13.5 - o)} Q14 ${Y(11.4 - o)} 21.5 ${Y(13.5 - o)} Q${28 - o} ${Y(13.5 - o)} ${28 - o} ${Y(7.75)} Q${28 - o} ${Y(2 + o)} 21 ${Y(2 + o)} L7 ${Y(2 + o)} Q${o} ${Y(2 + o)} ${o} ${Y(7.75)} Z`;
 const pieces: { id: string; name: string; notes: string[]; views: View[] }[] = [
   // Chaise Aplomb, cotes provisoires 45 × 85 × 45 cm, barre carrée 1,5 cm
-  { id: 'chair', name: 'Chaise à lanières', notes: ['Chaise', '45 × 45 × 85 cm'], views: [
-    { id: 'chair-face',
-      main: [
-        ...post(0, 0, 1.5, 85), ...post(43.5, 0, 1.5, 85), // montants (pieds et dossier alignés)
-        ...rail(0, 43, 45, 3.5), ...rail(0, 10, 45, 1.5), // assise, entretoise
-        `M0 ${Y(83)} Q22.5 ${Y(85.5)} 45 ${Y(83)}`, ln(45, 64, 0, 64), // dossier tressé
-      ],
-      fine: [...Array.from({ length: 6 }, (_, i) => ln(5 + i * 7, 83.6, 5 + i * 7, 64)), ...Array.from({ length: 7 }, (_, i) => ln(3.5 + i * 6.3, 46.5, 3.5 + i * 6.3, 43))],
-      link: [ln(47, 46.5, 58, 46.5), ln(47, 0, 58, 0)], // rappels vers le profil
-      dims: [dimV(-7, 0, 85, 2, 'H 85'), dimH(-7, 0, 45, 2, 'L 45')],
-      label: { x: 0, y: 90, t: 'A — Chaise, face' } },
-    { id: 'chair-profil',
-      main: [
-        ...post(0, 0, 1.5, 46.5), // pied avant
-        ...bar([43.5, 0], [47, 85], [48.5, 85], [45, 0]), // pied arrière incliné
-        ...rail(0, 43, 45, 3.5), ...rail(1.5, 10, 42.3, 1.5),
-        `M45.3 ${Y(64)} Q49.5 ${Y(74)} 48.4 ${Y(84)}`, // dossier vu de côté
-      ],
-      fine: Array.from({ length: 6 }, (_, i) => ln(4 + i * 7.4, 46.5, 4 + i * 7.4, 43)),
-      dims: [dimH(-7, 0, 45, 2, 'P 45')],
-      label: { x: 0, y: 90, t: 'B — Chaise, profil' } },
-  ] },
+  {
+    id: 'chair',
+    name: 'Chaise à lanières',
+    notes: ['Chaise', '45 × 45 × 85 cm'],
+    views: [
+      {
+        id: 'chair-face',
+        main: [
+          ...post(0, 0, 1.5, 85),
+          ...post(43.5, 0, 1.5, 85), // montants (pieds et dossier alignés)
+          ...rail(0, 43, 45, 3.5),
+          ...rail(0, 10, 45, 1.5), // assise, entretoise
+          `M0 ${Y(83)} Q22.5 ${Y(85.5)} 45 ${Y(83)}`,
+          ln(45, 64, 0, 64), // dossier tressé
+        ],
+        fine: [
+          ...Array.from({ length: 6 }, (_, i) => ln(5 + i * 7, 83.6, 5 + i * 7, 64)),
+          ...Array.from({ length: 7 }, (_, i) => ln(3.5 + i * 6.3, 46.5, 3.5 + i * 6.3, 43)),
+        ],
+        link: [ln(47, 46.5, 58, 46.5), ln(47, 0, 58, 0)], // rappels vers le profil
+        dims: [dimV(-7, 0, 85, 2, 'H 85'), dimH(-7, 0, 45, 2, 'L 45')],
+        label: { x: 0, y: 90, t: 'A — Chaise, face' },
+      },
+      {
+        id: 'chair-profil',
+        main: [
+          ...post(0, 0, 1.5, 46.5), // pied avant
+          ...bar([43.5, 0], [47, 85], [48.5, 85], [45, 0]), // pied arrière incliné
+          ...rail(0, 43, 45, 3.5),
+          ...rail(1.5, 10, 42.3, 1.5),
+          `M45.3 ${Y(64)} Q49.5 ${Y(74)} 48.4 ${Y(84)}`, // dossier vu de côté
+        ],
+        fine: Array.from({ length: 6 }, (_, i) => ln(4 + i * 7.4, 46.5, 4 + i * 7.4, 43)),
+        dims: [dimH(-7, 0, 45, 2, 'P 45')],
+        label: { x: 0, y: 90, t: 'B — Chaise, profil' },
+      },
+    ],
+  },
   // Sac Fermoir, 28 × 11,5 × 17 cm (Clément, 2026-12-18), dessiné 1,5 fois plus grand que la chaise (ZOOM_BAG dans plan.ts)
-  { id: 'bag', name: 'Sac à arc', notes: ['Sac, agrandi 1,5 fois', '28 × 11,5 × 17 cm'], views: [
-    { id: 'bag-face',
-      main: [
-        `M0 ${Y(15.5)} L0 ${Y(5)} Q0 ${Y(0)} 5 ${Y(0)} L23 ${Y(0)} Q28 ${Y(0)} 28 ${Y(5)} L28 ${Y(15.5)} Z`, // corps
-        ...rail(-0.5, 15.5, 29, 1.5), // couvercle
-        `M1.2 ${Y(11)} L1.2 ${Y(44)} Q1.2 ${Y(55)} 14 ${Y(55)} Q26.8 ${Y(55)} 26.8 ${Y(44)} L26.8 ${Y(11)}`, // bandoulière (schématique)
-      ],
-      fine: [`M3.2 ${Y(11)} L3.2 ${Y(44)} Q3.2 ${Y(53)} 14 ${Y(53)} Q24.8 ${Y(53)} 24.8 ${Y(44)} L24.8 ${Y(11)}`, ln(0.7, 14.2, 27.3, 14.2)], // couture sous le couvercle
-      link: [ln(0, -1.5, 0, -12.2), ln(28, -1.5, 28, -12.2)], // rappels vers la vue de dessus
-      dims: [dimV(-4, 0, 17, 1.2, 'H 17'), dimH(-4.6, 0, 28, 1.2, 'L 28')],
-      label: { x: 0, y: 60, t: 'C — Sac, face' } },
-    { id: 'bag-dessus', main: [bean(0)], fine: [bean(1.2)], dims: [dimV(-4, 2, 13.5, 1.2, 'P 11,5')], label: { x: 0, y: -1.4, t: 'D — Sac, dessus' } },
-  ] },
+  {
+    id: 'bag',
+    name: 'Sac à arc',
+    notes: ['Sac, agrandi 1,5 fois', '28 × 11,5 × 17 cm'],
+    views: [
+      {
+        id: 'bag-face',
+        main: [
+          `M0 ${Y(15.5)} L0 ${Y(5)} Q0 ${Y(0)} 5 ${Y(0)} L23 ${Y(0)} Q28 ${Y(0)} 28 ${Y(5)} L28 ${Y(15.5)} Z`, // corps
+          ...rail(-0.5, 15.5, 29, 1.5), // couvercle
+          `M1.2 ${Y(11)} L1.2 ${Y(44)} Q1.2 ${Y(55)} 14 ${Y(55)} Q26.8 ${Y(55)} 26.8 ${Y(44)} L26.8 ${Y(11)}`, // bandoulière (schématique)
+        ],
+        fine: [
+          `M3.2 ${Y(11)} L3.2 ${Y(44)} Q3.2 ${Y(53)} 14 ${Y(53)} Q24.8 ${Y(53)} 24.8 ${Y(44)} L24.8 ${Y(11)}`,
+          ln(0.7, 14.2, 27.3, 14.2),
+        ], // couture sous le couvercle
+        link: [ln(0, -1.5, 0, -12.2), ln(28, -1.5, 28, -12.2)], // rappels vers la vue de dessus
+        dims: [dimV(-4, 0, 17, 1.2, 'H 17'), dimH(-4.6, 0, 28, 1.2, 'L 28')],
+        label: { x: 0, y: 60, t: 'C — Sac, face' },
+      },
+      {
+        id: 'bag-dessus',
+        main: [bean(0)],
+        fine: [bean(1.2)],
+        dims: [dimV(-4, 2, 13.5, 1.2, 'P 11,5')],
+        label: { x: 0, y: -1.4, t: 'D — Sac, dessus' },
+      },
+    ],
+  },
 ];
 const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
 ---
+
 <section class="plan" id="plan" aria-labelledby="plan-titre">
   <div class="plan-stage">
     <div class="plan-zoom">
       <svg class="plan-grid" aria-hidden="true"></svg>
-      <figure class="pz"><Photo name="artisan-michel" sizes="(max-width: 900px) 45vw, 24vw" alt="Michel, Metal Nature, dans son atelier" /></figure>
-      <figure class="pz"><Photo name="artisan-harmonie" sizes="(max-width: 900px) 45vw, 24vw" alt="Armonie, Brunette Paris, à l’établi" /></figure>
+      <figure class="pz">
+        <Photo
+          name="artisan-michel"
+          sizes="(max-width: 900px) 45vw, 24vw"
+          alt="Michel, Metal Nature, dans son atelier"
+        />
+      </figure>
+      <figure class="pz">
+        <Photo
+          name="artisan-harmonie"
+          sizes="(max-width: 900px) 45vw, 24vw"
+          alt="Armonie, Brunette Paris, à l’établi"
+        />
+      </figure>
     </div>
     <div class="plan-txt wrap">
-      <p class="eyebrow" id="plan-titre">{t.surtitre}</p>
+      <p class="eyebrow" id="plan-titre">
+        {t.surtitre}
+      </p>
       <div class="plan-chs">
         {chapters.map((c) => (
           <article class="plan-ch">
-            <p class="mono muted">{c.n} — {c.qui}</p>
+            <p class="mono muted">
+              {c.n} — {c.qui}
+            </p>
             <h2 class="h2">{c.titre}</h2>
             <p class="plan-p" set:html={riche(c.texte)} />
           </article>
@@ -90,28 +160,50 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
       </div>
     </div>
     <figure class="plan-bp">
-      <svg role="img" aria-label="Planche des deux pièces. Chaise à lanières, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm. Sac à arc, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm.">
+      <svg
+        role="img"
+        aria-label="Planche des deux pièces. Chaise à lanières, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm. Sac à arc, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm."
+      >
         {pieces.map((p) => (
           <g data-p={p.id}>
             <path class="bp-l bp-f bp-sol" pathLength="1" />
             {p.views.map((v) => (
               <g class="bp-view" data-v={v.id}>
-                {v.main.map((d) => <path class="bp-l bp-m" d={d} pathLength="1" />)}
-                {v.fine.map((d) => <path class="bp-l bp-f bp-d" d={d} pathLength="1" />)}
-                {v.link?.map((d) => <path class="bp-l bp-f bp-r" d={d} pathLength="1" />)}
+                {v.main.map((d) => (
+                  <path class="bp-l bp-m" d={d} pathLength="1" />
+                ))}
+                {v.fine.map((d) => (
+                  <path class="bp-l bp-f bp-d" d={d} pathLength="1" />
+                ))}
+                {v.link?.map((d) => (
+                  <path class="bp-l bp-f bp-r" d={d} pathLength="1" />
+                ))}
                 {v.dims.map((c) => (
                   <g class="bp-dim">
-                    {c.d.map((d) => <path class="bp-l bp-f" d={d} pathLength="1" />)}
-                    <text class="bp-t bp-mid" x={c.x} y={Y(c.y)} transform={c.v ? `rotate(-90 ${c.x} ${Y(c.y)})` : undefined}>{c.t}</text>
+                    {c.d.map((d) => (
+                      <path class="bp-l bp-f" d={d} pathLength="1" />
+                    ))}
+                    <text
+                      class="bp-t bp-mid"
+                      x={c.x}
+                      y={Y(c.y)}
+                      transform={c.v ? `rotate(-90 ${c.x} ${Y(c.y)})` : undefined}
+                    >
+                      {c.t}
+                    </text>
                   </g>
                 ))}
-                <text class="bp-t bp-v" x={v.label.x} y={Y(v.label.y)}>{v.label.t}</text>
+                <text class="bp-t bp-v" x={v.label.x} y={Y(v.label.y)}>
+                  {v.label.t}
+                </text>
               </g>
             ))}
             <g class="bp-cart">
               <path class="bp-l bp-f" pathLength="1" />
               <text class="bp-t bp-n">{p.name}</text>
-              {p.notes.map((t) => <text class="bp-t">{t}</text>)}
+              {p.notes.map((t) => (
+                <text class="bp-t">{t}</text>
+              ))}
             </g>
           </g>
         ))}
@@ -122,46 +214,186 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
 </section>
 
 <style>
-  .plan { position: relative; background: var(--ink); }
-  .plan-stage { position: absolute; left: 0; top: 0; width: 100%; height: 100svh; min-height: 560px; overflow: hidden; z-index: 2; pointer-events: none; }
-  .plan-stage .plan-zoom { pointer-events: none; }
-  .plan-zoom { position: absolute; inset: 0; transform-origin: 0 0; }
-  .plan-grid { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .plan-grid :global(line) { stroke: rgba(20, 20, 20, 0.09); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .plan-grid :global(line.mj) { stroke: rgba(20, 20, 20, 0.16); }
-  .pz { position: absolute; left: 0; top: 0; margin: 0; overflow: hidden; background: var(--ink-2); opacity: 0; }
-  .pz :global(picture), .pz :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .plan-txt { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 40%; } /* largeur réglée par plan.ts, jusqu'à la planche */
-  .plan-txt > .eyebrow { margin: 0 0 clamp(20px, 4vh, 40px); }
-  .plan-chs { display: grid; gap: clamp(28px, 6vh, 64px); }
-  .plan-ch { display: grid; gap: clamp(10px, 1.6vh, 18px); align-content: start; }
-  .plan-ch p, .plan-ch h2 { margin: 0; }
-  .plan-ch h2 { text-wrap: balance; }
-  .plan-p { max-width: 40ch; font-size: 17px; line-height: 1.6; color: var(--bone-dim); }
-  .plan-bp { position: absolute; inset: 0; margin: 0; }
-  .plan-bp svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .bp-l { fill: none; stroke: var(--bone); stroke-width: var(--sw, 1.2px); stroke-linejoin: round; stroke-dasharray: 1.05 1.2; } /* 1,05 : une courbe se ferme jusqu’au bout */
-  .bp-f { stroke-width: calc(var(--sw, 1.2px) * .6); opacity: .7; }
-  .bp-t { font-family: var(--mono); font-size: var(--fs, 11px); letter-spacing: .06em; fill: var(--bone-dim); text-transform: uppercase; }
-  .bp-r { opacity: .4; }
-  .bp-mid { text-anchor: middle; }
-  .bp-n { font-family: var(--serif); font-size: 22px; letter-spacing: 0; text-transform: none; fill: var(--bone); }
-  /* avant le script (et sans JS) : rien du plan ne s'affiche ; mouvement réduit : la section se résume aux artisans */
-  :global(html.js) .plan:not(.is-static) .plan-ch > *, :global(html.js) .plan:not(.is-static) .plan-txt > .eyebrow { opacity: 0; }
-  :global(html.js) .plan:not(.is-static) .bp-l { stroke-dashoffset: 1.05; }
-  :global(html.js) .plan:not(.is-static) .bp-t { opacity: 0; }
-  :global(html.js) .plan:not(.is-static) .plan-grid :global(line) { opacity: 0; }
-  .is-static .plan-txt, .is-static .plan-bp, .is-static .plan-grid { display: none; }
-  :global(html:not(.js)) .plan-stage { display: none; }
-  @media (max-width: 900px) {
-    .plan-txt { top: calc(84px + 2vh); transform: none; width: 100%; }
-    .plan-txt > .eyebrow { margin-bottom: 18px; }
-    .plan-ch { grid-area: 1 / 1; gap: 10px; } /* Armonie remplace Michel : la place manque pour les deux */
-    .plan-p { font-size: 14px; line-height: 1.5; }
-    .bp-r, .bp-cart .bp-l { display: none; }
-    .bp-n { font-size: 19px; }
+  .plan {
+    position: relative;
+    background: var(--ink);
   }
-  @media (max-width: 900px) and (max-height: 720px) { /* petits téléphones : la place va à la planche */
-    .plan-p, [data-p='chair'] .bp-cart text:last-child { display: none; }
+  .plan-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .plan-stage .plan-zoom {
+    pointer-events: none;
+  }
+  .plan-zoom {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+  .plan-grid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .plan-grid :global(line) {
+    stroke: rgba(20, 20, 20, 0.09);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .plan-grid :global(line.mj) {
+    stroke: rgba(20, 20, 20, 0.16);
+  }
+  .pz {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    overflow: hidden;
+    background: var(--ink-2);
+    opacity: 0;
+  }
+  .pz :global(picture),
+  .pz :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .plan-txt {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40%;
+  } /* largeur réglée par plan.ts, jusqu'à la planche */
+  .plan-txt > .eyebrow {
+    margin: 0 0 clamp(20px, 4vh, 40px);
+  }
+  .plan-chs {
+    display: grid;
+    gap: clamp(28px, 6vh, 64px);
+  }
+  .plan-ch {
+    display: grid;
+    gap: clamp(10px, 1.6vh, 18px);
+    align-content: start;
+  }
+  .plan-ch p,
+  .plan-ch h2 {
+    margin: 0;
+  }
+  .plan-ch h2 {
+    text-wrap: balance;
+  }
+  .plan-p {
+    max-width: 40ch;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--bone-dim);
+  }
+  .plan-bp {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+  .plan-bp svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .bp-l {
+    fill: none;
+    stroke: var(--bone);
+    stroke-width: var(--sw, 1.2px);
+    stroke-linejoin: round;
+    stroke-dasharray: 1.05 1.2;
+  } /* 1,05 : une courbe se ferme jusqu’au bout */
+  .bp-f {
+    stroke-width: calc(var(--sw, 1.2px) * 0.6);
+    opacity: 0.7;
+  }
+  .bp-t {
+    font-family: var(--mono);
+    font-size: var(--fs, 11px);
+    letter-spacing: 0.06em;
+    fill: var(--bone-dim);
+    text-transform: uppercase;
+  }
+  .bp-r {
+    opacity: 0.4;
+  }
+  .bp-mid {
+    text-anchor: middle;
+  }
+  .bp-n {
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: 0;
+    text-transform: none;
+    fill: var(--bone);
+  }
+  /* avant le script (et sans JS) : rien du plan ne s'affiche ; mouvement réduit : la section se résume aux artisans */
+  :global(html.js) .plan:not(.is-static) .plan-ch > *,
+  :global(html.js) .plan:not(.is-static) .plan-txt > .eyebrow {
+    opacity: 0;
+  }
+  :global(html.js) .plan:not(.is-static) .bp-l {
+    stroke-dashoffset: 1.05;
+  }
+  :global(html.js) .plan:not(.is-static) .bp-t {
+    opacity: 0;
+  }
+  :global(html.js) .plan:not(.is-static) .plan-grid :global(line) {
+    opacity: 0;
+  }
+  .is-static .plan-txt,
+  .is-static .plan-bp,
+  .is-static .plan-grid {
+    display: none;
+  }
+  :global(html:not(.js)) .plan-stage {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    .plan-txt {
+      top: calc(84px + 2vh);
+      transform: none;
+      width: 100%;
+    }
+    .plan-txt > .eyebrow {
+      margin-bottom: 18px;
+    }
+    .plan-ch {
+      grid-area: 1 / 1;
+      gap: 10px;
+    } /* Armonie remplace Michel : la place manque pour les deux */
+    .plan-p {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .bp-r,
+    .bp-cart .bp-l {
+      display: none;
+    }
+    .bp-n {
+      font-size: 19px;
+    }
+  }
+  @media (max-width: 900px) and (max-height: 720px) {
+    /* petits téléphones : la place va à la planche */
+    .plan-p,
+    [data-p='chair'] .bp-cart text:last-child {
+      display: none;
+    }
   }
 </style>

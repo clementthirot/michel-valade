@@ -1,98 +1,326 @@
 :root {
   /* Tokens issus de la direction artistique v1 (« Le froid tient le chaud ») */
   /* v6 : thème clair uniquement. --ink = fond, --bone = encre du texte */
-  --ink: #EDEAE4;          /* blanc chaud, nuance sable des photos (fond) */
-  --ink-2: #E3DFD7;         /* fond des images en attente de chargement */
-  --bone: #141414;         /* texte */
+  --ink: #edeae4; /* blanc chaud, nuance sable des photos (fond) */
+  --ink-2: #e3dfd7; /* fond des images en attente de chargement */
+  --bone: #141414; /* texte */
   --bone-dim: rgba(20, 20, 20, 0.56);
-  --line: #D1CBC1;
-  --ivoire: #F4F1EB;        /* blanc cassé chaud */
-  --encre: #16140F;
-  --pierre: #6E6A63;
-  --filet: #D8CEBF;
-  --cognac: #8B5A36;
-  --laiton: #B59A6A;
-  --sable: #D9D0C2;        /* sable des murs du shoot, adouci */
+  --line: #d1cbc1;
+  --ivoire: #f4f1eb; /* blanc cassé chaud */
+  --encre: #16140f;
+  --pierre: #6e6a63;
+  --filet: #d8cebf;
+  --cognac: #8b5a36;
+  --laiton: #b59a6a;
+  --sable: #d9d0c2; /* sable des murs du shoot, adouci */
   --serif: 'Mona Sans SemiCondensed', 'Arial Narrow', system-ui, sans-serif;
   --sans: 'Geist', system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, monospace;
-  --btn-on: var(--cognac);  /* survol de tous les boutons : fond, puis texte */
-  --btn-on-txt: #F4F1EB;
+  --btn-on: var(--cognac); /* survol de tous les boutons : fond, puis texte */
+  --btn-on-txt: #f4f1eb;
   --gutter: clamp(20px, 4vw, 72px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
-*, *::before, *::after { box-sizing: border-box; }
-html { background: var(--ink); color: var(--bone); -webkit-font-smoothing: antialiased; }
-body { font-variant-ligatures: no-common-ligatures; margin: 0; font-family: var(--sans); font-weight: 300; font-size: 15px; line-height: 1.6; letter-spacing: 0.01em; background: var(--ink); overflow-x: hidden; }
-a { color: inherit; text-decoration: none; }
-img { max-width: 100%; display: block; }
-::selection { background: #141414; color: var(--ivoire); }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--ink);
+  color: var(--bone);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  font-variant-ligatures: no-common-ligatures;
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  background: var(--ink);
+  overflow-x: hidden;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+::selection {
+  background: #141414;
+  color: var(--ivoire);
+}
 
-.serif { font-family: var(--serif); font-weight: 300; }
-.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone-dim); }
-.display { font-family: var(--serif); font-weight: 400; font-size: clamp(3.5rem, 9vw, 9.5rem); line-height: 0.98; letter-spacing: -0.02em; margin: 0; }
-.h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(32px, 4.6vw, 64px); line-height: 1.05; margin: 0; }
-.lead { font-family: var(--serif); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.35; font-weight: 300; }
-.muted { color: var(--bone-dim); }
-.wrap { padding-inline: var(--gutter); }
-.section { padding-block: clamp(96px, 16vh, 200px); }
+.serif {
+  font-family: var(--serif);
+  font-weight: 300;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+.display {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 9vw, 9.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.h2 {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(32px, 4.6vw, 64px);
+  line-height: 1.05;
+  margin: 0;
+}
+.lead {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.4vw, 32px);
+  line-height: 1.35;
+  font-weight: 300;
+}
+.muted {
+  color: var(--bone-dim);
+}
+.wrap {
+  padding-inline: var(--gutter);
+}
+.section {
+  padding-block: clamp(96px, 16vh, 200px);
+}
 
-.link-line { position: relative; display: inline-block; padding-bottom: 4px; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; }
-.link-line::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: currentColor; transform-origin: right; transition: transform 0.6s var(--ease); }
-.link-line:hover::after { transform: scaleX(0); }
+.link-line {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4px;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.link-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right;
+  transition: transform 0.6s var(--ease);
+}
+.link-line:hover::after {
+  transform: scaleX(0);
+}
 
-.btn { display: inline-flex; align-items: center; gap: 14px; border: 1px solid var(--line); padding: 18px 28px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; transition: background 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s var(--ease); background: transparent; color: var(--bone); cursor: pointer; font-family: var(--sans); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--line);
+  padding: 18px 28px;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  transition:
+    background 0.5s var(--ease),
+    color 0.5s var(--ease),
+    border-color 0.5s var(--ease);
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+  font-family: var(--sans);
+}
 /* bouton plein (action principale) */
-.btn.solid { background: var(--encre); color: var(--ivoire); border-color: var(--encre); }
+.btn.solid {
+  background: var(--encre);
+  color: var(--ivoire);
+  border-color: var(--encre);
+}
 /* un seul effet au survol, le même pour tous : la couleur change */
-.btn:hover, .btn.solid:hover { background: var(--btn-on); color: var(--btn-on-txt); border-color: var(--btn-on); }
-.btn:focus-visible { outline: 2px solid var(--cognac); outline-offset: 4px; }
+.btn:hover,
+.btn.solid:hover {
+  background: var(--btn-on);
+  color: var(--btn-on-txt);
+  border-color: var(--btn-on);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--cognac);
+  outline-offset: 4px;
+}
 
-.js .reveal { opacity: 0; transform: translateY(28px); }
-.grain { pointer-events: none; position: fixed; inset: 0; z-index: 100; opacity: 0.07; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.js .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
-@media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
 
-.mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
-.signed { font-family: var(--serif); font-style: normal; }
+.mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.signed {
+  font-family: var(--serif);
+  font-style: normal;
+}
 /* sections ivoire (comparatif, panneau de fiche, invitation) : encre et filets plus chauds */
-.warm { background: var(--ivoire); color: var(--encre); --bone: var(--encre); --bone-dim: var(--pierre); --line: var(--filet); }
-.skip { position: absolute; left: -9999px; top: 8px; z-index: 200; background: var(--bone); color: var(--ivoire); padding: 8px 12px; }
-.skip:focus { left: 8px; }
+.warm {
+  background: var(--ivoire);
+  color: var(--encre);
+  --bone: var(--encre);
+  --bone-dim: var(--pierre);
+  --line: var(--filet);
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  background: var(--bone);
+  color: var(--ivoire);
+  padding: 8px 12px;
+}
+.skip:focus {
+  left: 8px;
+}
 
 /* ---------- Recettes de texte ---------- */
 /* R2 compteur : chaque chiffre dans un masque d'une ligne */
-.ctr { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ctr-d { display: inline-block; height: 1.2em; overflow: hidden; vertical-align: -0.24em; }
-.ctr-col { display: block; line-height: 1.2; }
+.ctr {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ctr-d {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  vertical-align: -0.24em;
+}
+.ctr-col {
+  display: block;
+  line-height: 1.2;
+}
 /* R4 mot qui change */
-.swap { display: inline-grid; overflow: hidden; vertical-align: bottom; }
-.swap-w { grid-area: 1 / 1; }
-.swap-w + .swap-w { transform: translateY(100%); }
-.swap-w.alt { font-style: normal; color: var(--cognac); }
+.swap {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.swap-w {
+  grid-area: 1 / 1;
+}
+.swap-w + .swap-w {
+  transform: translateY(100%);
+}
+.swap-w.alt {
+  font-style: normal;
+  color: var(--cognac);
+}
 
 /* ---------- Transition de page : trois colonnes (components/PageTransition.astro) ---------- */
-.pt { position: fixed; inset: 0; z-index: 150; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; }
-.pt-col { background: var(--sable); transform: scaleY(0); transform-origin: 50% 100%; will-change: transform; }
-.pt-col + .pt-col { margin-left: -1px; box-shadow: -1px 0 0 rgba(20, 20, 20, 0.06); } /* 1 px de recouvrement : pas de jour entre les colonnes */
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  pointer-events: none;
+}
+.pt-col {
+  background: var(--sable);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.pt-col + .pt-col {
+  margin-left: -1px;
+  box-shadow: -1px 0 0 rgba(20, 20, 20, 0.06);
+} /* 1 px de recouvrement : pas de jour entre les colonnes */
 /* couvert : posé par le script en tête de page quand on arrive d'une autre page du site */
-.pt-cover .pt, .pt-lock .pt { pointer-events: auto; }
-.pt-cover .pt-col { transform: none; }
+.pt-cover .pt,
+.pt-lock .pt {
+  pointer-events: auto;
+}
+.pt-cover .pt-col {
+  transform: none;
+}
 /* même teinte derrière les colonnes si la page se peint avant elles */
-html.pt-cover, .pt-cover body { background: var(--sable); }
+html.pt-cover,
+.pt-cover body {
+  background: var(--sable);
+}
 
 /* ---------- v4 · effets ---------- */
-#fx-veil { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99; pointer-events: none; mix-blend-mode: soft-light; }
-.has-veil .grain { opacity: 0.035; }
-@media (prefers-reduced-motion: no-preference) { .js [data-chars]:not(.is-split) { visibility: hidden; } } /* montré par fx.ts (chars) */
-.fx-ch { display: inline-block; will-change: transform, filter, opacity; }
-canvas[data-leather] { display: block; width: 100%; height: 100%; }
+#fx-veil {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+.has-veil .grain {
+  opacity: 0.035;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-chars]:not(.is-split) {
+    visibility: hidden;
+  }
+} /* montré par fx.ts (chars) */
+.fx-ch {
+  display: inline-block;
+  will-change: transform, filter, opacity;
+}
+canvas[data-leather] {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 /* parallaxe : cadre fixe, image agrandie de 12 % qui glisse de ±5 % (fx.ts, data-parallax) */
-[data-parallax] { overflow: hidden; }
-@media (prefers-reduced-motion: no-preference) { .js [data-parallax] img { scale: 1.12; translate: 0 var(--py, 0); } }
+[data-parallax] {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-parallax] img {
+    scale: 1.12;
+    translate: 0 var(--py, 0);
+  }
+}
 
 /* ---------- v5 · blanc et gris : sections claires où les objets 3D et les matières dominent ---------- */
 /* .light remet les tokens de base (utile si une section .light est imbriquée dans une .warm) */
-.light { background: #EAE6DF; color: #141414; --bone: #141414; --bone-dim: rgba(20, 20, 20, 0.56); --line: #D1CBC1; }
-picture { display: contents; }
+.light {
+  background: #eae6df;
+  color: #141414;
+  --bone: #141414;
+  --bone-dim: rgba(20, 20, 20, 0.56);
+  --line: #d1cbc1;
+}
+picture {
+  display: contents;
+}

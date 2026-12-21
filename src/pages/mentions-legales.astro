@@ -3,20 +3,44 @@ import { riche } from '../lib/texte';
 import t from '../textes/mentions.json';
 import Base from '../layouts/Base.astro';
 ---
+
 <Base title="Mentions légales" description="Mentions légales du site Istel.">
   <section class="wrap section legal">
     <p class="eyebrow">Informations</p>
     <h1 class="h2">{t.titre}</h1>
     <p class="muted note" set:html={riche(t.note)} />
-    {t.sections.map((x) => (<><h2>{x.titre}</h2><p set:html={riche(x.texte)} /></>))}
+    {t.sections.map((x) => (
+      <>
+        <h2>{x.titre}</h2>
+        <p set:html={riche(x.texte)} />
+      </>
+    ))}
   </section>
 </Base>
 
 <style>
-  .legal { padding-top: clamp(160px, 26vh, 280px); max-width: 760px; }
-  .legal .h2 { margin: 16px 0 24px; }
-  .note { font-size: 13px; margin-bottom: 64px; }
-  h2 { font-family: var(--serif); font-weight: 300; font-size: 26px; margin: 48px 0 12px; }
-  p { color: var(--bone-dim); }
-  .legal :global(.link) { border-bottom: 1px solid var(--line); color: var(--bone); }
+  .legal {
+    padding-top: clamp(160px, 26vh, 280px);
+    max-width: 760px;
+  }
+  .legal .h2 {
+    margin: 16px 0 24px;
+  }
+  .note {
+    font-size: 13px;
+    margin-bottom: 64px;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 26px;
+    margin: 48px 0 12px;
+  }
+  p {
+    color: var(--bone-dim);
+  }
+  .legal :global(.link) {
+    border-bottom: 1px solid var(--line);
+    color: var(--bone);
+  }
 </style>

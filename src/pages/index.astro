@@ -23,7 +23,11 @@ const duo = [aplomb, fermoir];
 const jsonld = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', name: SITE_NAME, description: `Première collection ${SITE_NAME} : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur.` },
+    {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      description: `Première collection ${SITE_NAME} : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur.`,
+    },
     { '@type': 'WebSite', name: SITE_NAME, inLanguage: 'fr-FR' },
   ],
 };
@@ -31,24 +35,44 @@ const home = { aplomb: spec(aplomb), fermoir: spec(fermoir) };
 const cardPhoto = { aplomb: 'scene-chaise-trois-quarts', fermoir: 'scene-sac' } as const;
 const buyPhoto = { aplomb: 'scene-chaise-profil', fermoir: 'sac-trois-quarts' } as const;
 // même lien de commande que la fiche produit (coloris par défaut pour le sac)
-const orderHref = (p: typeof aplomb) => u(`/commande/${p.slug}`) + (p.variants ? `?coloris=${encodeURIComponent(p.variants[0].name)}` : '');
+const orderHref = (p: typeof aplomb) =>
+  u(`/commande/${p.slug}`) +
+  (p.variants ? `?coloris=${encodeURIComponent(p.variants[0].name)}` : '');
 // Les rôles, dans le hook (remplace l'ancien manifeste)
 const roles = [t.roles.michel, t.roles.harmonie];
 // Un seul ruban : la chaise (le cadre 3D) en tête, ces sept photos à la suite (sac / chaise, vue large / détail), la collection en dernier.
-const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'scene-chaise-dos', 'sac-ouvert', 'scene-chaise-montant', 'sac-anse-nouee'] as const;
+const helix = [
+  'sac-porte-face',
+  'scene-chaise-assise',
+  'sac-detail-grain',
+  'scene-chaise-dos',
+  'sac-ouvert',
+  'scene-chaise-montant',
+  'sac-anse-nouee',
+] as const;
 ---
+
 <Base description={t.description} jsonld={jsonld} preloadChair>
   <!-- 1 · Hook : le cadre, la chaise, le titre -->
   <section class="hook is-static" id="hook">
     {/* sans JS et en mouvement réduit, le hook reste une page normale (is-static) ; retiré ici, avant le premier affichage */}
-    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.remove('is-static');</script>
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.currentScript.parentElement.classList.remove('is-static');
+    </script>
     <div class="hook-in">
       <div class="frame" id="frame">
         <div class="stage" id="stage" aria-hidden="true"></div>
       </div>
-      <p class="eyebrow hook-kicker" id="hook-kicker">{SITE_NAME} · {COLLECTION}</p>
-      <h1 class="hook-title" id="hook-title"><span class="hl">{t.ouverture.ligne1}</span> <span class="hl">{t.ouverture.ligne2}</span></h1>
-      <p class="mono hook-cue" id="hook-cue" aria-hidden="true">Faire défiler<span></span></p>
+      <p class="eyebrow hook-kicker" id="hook-kicker">
+        {SITE_NAME} · {COLLECTION}
+      </p>
+      <h1 class="hook-title" id="hook-title">
+        <span class="hl">{t.ouverture.ligne1}</span> <span class="hl">{t.ouverture.ligne2}</span>
+      </h1>
+      <p class="mono hook-cue" id="hook-cue" aria-hidden="true">
+        Faire défiler<span></span>
+      </p>
       <!-- les rôles : la chaise glisse à droite, le texte arrive à gauche -->
       <div class="roles wrap" id="roles">
         <p class="eyebrow">{t.roles.surtitre}</p>
@@ -66,11 +90,18 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
       </div>
       <!-- le tube : un seul ruban de photos qui tournoie ; le texte au centre, les photos passent devant et derrière -->
       <div class="tube-txt" id="tube-txt">
-        {t.ruban.map((r) => <p class="tube-t"><span class="mono">{r.surtitre}</span><span class="tube-big serif" set:html={riche(r.titre)} /></p>)}
+        {t.ruban.map((r) => (
+          <p class="tube-t">
+            <span class="mono">{r.surtitre}</span>
+            <span class="tube-big serif" set:html={riche(r.titre)} />
+          </p>
+        ))}
       </div>
       <div class="helix" id="helix" aria-hidden="true">
         {helix.map((n) => (
-          <figure class="hx"><Photo name={n} sizes="300px" eager alt="" /></figure>
+          <figure class="hx">
+            <Photo name={n} sizes="300px" eager alt="" />
+          </figure>
         ))}
       </div>
       <!-- 2 · La collection : la dernière photo du ruban, qui reprend le plein écran -->
@@ -82,12 +113,27 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
         <div class="cards">
           {duo.map((p) => (
             <a class="card" href={u(`/pieces/${p.slug}`)}>
-              <div class="card-img"><Photo name={cardPhoto[p.slug]} sizes="(max-width: 900px) 60vw, 32vw" eager /></div>
+              <div class="card-img">
+                <Photo name={cardPhoto[p.slug]} sizes="(max-width: 900px) 60vw, 32vw" eager />
+              </div>
               <div class="card-txt">
-                <p class="mono muted card-meta"><span>{p.kindLabel}</span><span>{statusLabel[p.status]}</span>{p.delay && <span>{p.delay}</span>}</p>
+                <p class="mono muted card-meta">
+                  <span>{p.kindLabel}</span>
+                  <span>{statusLabel[p.status]}</span>
+                  {p.delay && <span>{p.delay}</span>}
+                </p>
                 <h3 class="card-name">{p.name}</h3>
                 <p class="card-line">{p.line}</p>
-                <p class="card-foot"><span class="serif card-price">{priceLabel(p)}</span><span class="link-line">{p.linkLabel}<span class="card-arrow" aria-hidden="true"> →</span></span></p>
+                <p class="card-foot">
+                  <span class="serif card-price">{priceLabel(p)}</span>
+                  <span class="link-line">
+                    {p.linkLabel}
+                    <span class="card-arrow" aria-hidden="true">
+                      {' '}
+                      →
+                    </span>
+                  </span>
+                </p>
               </div>
             </a>
           ))}
@@ -105,14 +151,25 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
         <p class="eyebrow">{t.artisans.surtitre}</p>
         <h2 class="h2">{t.artisans.titre}</h2>
         <ul class="art-who">
-          <li><span class="serif">{t.roles.michel.nom}</span><span class="mono muted">{t.artisans.michel}</span></li>
-          <li><span class="serif">{t.roles.harmonie.nom}</span><span class="mono muted">{t.artisans.harmonie}</span></li>
+          <li>
+            <span class="serif">{t.roles.michel.nom}</span>
+            <span class="mono muted">{t.artisans.michel}</span>
+          </li>
+          <li>
+            <span class="serif">{t.roles.harmonie.nom}</span>
+            <span class="mono muted">{t.artisans.harmonie}</span>
+          </li>
         </ul>
         <p class="muted" set:html={riche(t.artisans.texte)} />
-        <a class="link-line" href={u('/artisans')}>{t.artisans.lien}</a>
+        <a class="link-line" href={u('/artisans')}>
+          {t.artisans.lien}
+        </a>
         <ul class="sv" aria-label={servicesTitre}>
           {services.map((s) => (
-            <li><span class="serif">{s.titre}</span><span class="muted">{s.texte}</span></li>
+            <li>
+              <span class="serif">{s.titre}</span>
+              <span class="muted">{s.texte}</span>
+            </li>
           ))}
         </ul>
       </div>
@@ -122,14 +179,20 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   <!-- 2 ter · Les étapes : ce que fait chaque atelier, geste par geste -->
   <section class="etapes section wrap" id="etapes" aria-labelledby="etapes-titre">
     <header class="et-head">
-      <p class="eyebrow" data-blur>{t.etapes.surtitre}</p>
-      <h2 class="et-t" id="etapes-titre" data-chars>{t.etapes.titre}</h2>
+      <p class="eyebrow" data-blur>
+        {t.etapes.surtitre}
+      </p>
+      <h2 class="et-t" id="etapes-titre" data-chars>
+        {t.etapes.titre}
+      </h2>
       <p class="muted et-intro" data-blur set:html={riche(t.etapes.texte)} />
     </header>
     <div class="et-cols">
       {[t.etapes.metal, t.etapes.cuir].map((col, c) => (
         <div class="et-col">
-          <p class="mono et-col-t" data-blur>{col.titre}</p>
+          <p class="mono et-col-t" data-blur>
+            {col.titre}
+          </p>
           <ol class="et-list">
             {col.liste.map((e, i) => (
               <li class="et-item" data-blur="el" data-blur-delay={String(i * 0.06 + c * 0.1)}>
@@ -147,21 +210,32 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   <!-- 3 · Acquérir : les deux pièces, leur prix, le geste d'achat -->
   <section class="acq section wrap" id="acquerir">
     <div class="acq-head">
-      <p class="eyebrow" data-blur>{t.acquerir.surtitre}</p>
+      <p class="eyebrow" data-blur>
+        {t.acquerir.surtitre}
+      </p>
       <h2 class="acq-t" data-chars set:html={riche(t.acquerir.titre)} />
       <p class="muted" data-blur set:html={riche(t.acquerir.texte)} />
     </div>
     <ul class="acq-list">
       {duo.map((p, i) => (
         <li class="acq-row" data-blur="el" data-blur-delay={String(i * 0.1)}>
-          <a class="acq-img" href={u(`/pieces/${p.slug}`)} tabindex="-1" aria-hidden="true"><Photo name={buyPhoto[p.slug]} sizes="(max-width: 900px) 30vw, 180px" /></a>
+          <a class="acq-img" href={u(`/pieces/${p.slug}`)} tabindex="-1" aria-hidden="true">
+            <Photo name={buyPhoto[p.slug]} sizes="(max-width: 900px) 30vw, 180px" />
+          </a>
           <div class="acq-info">
-            <p class="mono muted">{p.kindLabel} · {statusLabel[p.status]}{p.delay && ` · ${p.delay}`}</p>
-            <h3 class="acq-name"><a href={u(`/pieces/${p.slug}`)}>{p.name}</a></h3>
+            <p class="mono muted">
+              {p.kindLabel} · {statusLabel[p.status]}
+              {p.delay && ` · ${p.delay}`}
+            </p>
+            <h3 class="acq-name">
+              <a href={u(`/pieces/${p.slug}`)}>{p.name}</a>
+            </h3>
             <p class="muted acq-line">{p.line}</p>
           </div>
           <p class="acq-price serif">{priceLabel(p)}</p>
-          <a class="btn acq-btn" href={orderHref(p)}>{p.status === 'avenir' ? t.acquerir.precommander : t.acquerir.commander}</a>
+          <a class="btn acq-btn" href={orderHref(p)}>
+            {p.status === 'avenir' ? t.acquerir.precommander : t.acquerir.commander}
+          </a>
         </li>
       ))}
     </ul>
@@ -169,45 +243,77 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
 
   <!-- 4 · Contact : la carte en cuir foncé -->
   <ContactCard />
-
 </Base>
 
-<script define:vars={{ home }}>window.__HOME__ = home;</script>
+<script define:vars={{ home }}>
+  window.__HOME__ = home;
+</script>
 <script>
   import { gsap, ScrollTrigger, SplitText } from '../scripts/gsap';
   import { reduce, mobile, debug, fontsReady } from '../scripts/env';
   import { initPlan, follow } from '../scripts/plan';
 
   const data = (window as any).__HOME__;
-  const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
-  const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
+  const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) =>
+    r.querySelector(s) as T;
+  const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) =>
+    [...r.querySelectorAll(s)] as T[];
 
-  const hook = $('#hook'), frame = $('#frame'), stage = $('#stage');
-  const title = $('#hook-title'), kicker = $('#hook-kicker'), cue = $('#hook-cue');
-  const roles = $('#roles'), lead = $('#roles-lead'), tubeTxt = $('#tube-txt'), next = $('#pieces');
+  const hook = $('#hook'),
+    frame = $('#frame'),
+    stage = $('#stage');
+  const title = $('#hook-title'),
+    kicker = $('#hook-kicker'),
+    cue = $('#hook-cue');
+  const roles = $('#roles'),
+    lead = $('#roles-lead'),
+    tubeTxt = $('#tube-txt'),
+    next = $('#pieces');
   const photos = $$('.hx', $('#helix'));
 
   /* ---------- géométrie (px) ---------- */
   // S : cadre de départ ; C : la chaise réduite en photo du ruban ; N : la collection, dernière photo du ruban
   type Box = { t: number; r: number; b: number; l: number };
-  const centered = (w: number, h: number): Box => ({ t: (H - h) / 2, r: (W - w) / 2, b: (H - h) / 2, l: (W - w) / 2 });
-  let W = 0, H = 0, G = { S: {} as Box, C: {} as Box, nS: 0.3, cw: 200, R: 400, P: 300, shiftX: 0, shiftY: 0 };
+  const centered = (w: number, h: number): Box => ({
+    t: (H - h) / 2,
+    r: (W - w) / 2,
+    b: (H - h) / 2,
+    l: (W - w) / 2,
+  });
+  let W = 0,
+    H = 0,
+    G = { S: {} as Box, C: {} as Box, nS: 0.3, cw: 200, R: 400, P: 300, shiftX: 0, shiftY: 0 };
   const measure = () => {
-    W = innerWidth; H = frame.clientHeight;
+    W = innerWidth;
+    H = frame.clientHeight;
     const w = mobile ? W * 0.68 : Math.min(Math.max(W * 0.27, 300), 470);
     const h = Math.min(w * 1.32, H * (mobile ? 0.56 : 0.66));
     const top = (H - h) / 2 + H * 0.03;
     const cw = mobile ? W * 0.36 : Math.min(Math.max(W * 0.14, 170), 260);
-    G = { S: { t: top, r: (W - w) / 2, b: H - h - top, l: (W - w) / 2 }, C: centered(cw, cw * 1.25), nS: mobile ? 0.48 : Math.min(0.3, (cw * 1.9) / W), cw,
-      R: mobile ? W * 0.5 : Math.min(W * 0.3, 520), P: H * (mobile ? 0.42 : 0.5),
-      shiftX: mobile ? 0 : W * 0.2, shiftY: mobile ? H * 0.2 : 0 };
-    photos.forEach((c) => { c.style.width = `${cw}px`; });
+    G = {
+      S: { t: top, r: (W - w) / 2, b: H - h - top, l: (W - w) / 2 },
+      C: centered(cw, cw * 1.25),
+      nS: mobile ? 0.48 : Math.min(0.3, (cw * 1.9) / W),
+      cw,
+      R: mobile ? W * 0.5 : Math.min(W * 0.3, 520),
+      P: H * (mobile ? 0.42 : 0.5),
+      shiftX: mobile ? 0 : W * 0.2,
+      shiftY: mobile ? H * 0.2 : 0,
+    };
+    photos.forEach((c) => {
+      c.style.width = `${cw}px`;
+    });
   };
   measure();
   const ins: Box = { ...G.S };
-  const clip = (el: HTMLElement, B: Box) => { el.style.clipPath = `inset(${B.t}px ${B.r}px ${B.b}px ${B.l}px)`; };
+  const clip = (el: HTMLElement, B: Box) => {
+    el.style.clipPath = `inset(${B.t}px ${B.r}px ${B.b}px ${B.l}px)`;
+  };
   const setFrame = () => clip(frame, ins);
-  const line = (B: Box): Box => { const m = (B.t + H - B.b) / 2; return { t: m, r: B.r, b: H - m, l: B.l }; };
+  const line = (B: Box): Box => {
+    const m = (B.t + H - B.b) / 2;
+    return { t: m, r: B.r, b: H - m, l: B.l };
+  };
   if (!reduce) Object.assign(ins, line(G.S));
   setFrame();
 
@@ -216,41 +322,70 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   // ns : échelle de la collection (miniature dans le ruban → 1 en plein écran)
   const items = [frame, ...photos, next];
   // GAP : écart entre deux photos, WIN + FADE : demi-fenêtre visible du fil (en tours) ; 4 à 5 photos à l'écran
-  const GAP = 0.22, U_END = (items.length - 1) * GAP, TILT = -14, WIN = 0.38, FADE = 0.22;
+  const GAP = 0.22,
+    U_END = (items.length - 1) * GAP,
+    TILT = -14,
+    WIN = 0.38,
+    FADE = 0.22;
   const rb = { u: 0, tilt: 0, op: 0, ns: 0.3 };
   const pos = (d: number, cosT: number, sinT: number) => {
-    const a = d * Math.PI * 2, x = G.R * Math.sin(a), z = G.R * Math.cos(a);
+    const a = d * Math.PI * 2,
+      x = G.R * Math.sin(a),
+      z = G.R * Math.cos(a);
     const y = d * G.P + (z - G.R) * 0.2; // l'anneau vu d'un peu au-dessus
     return { a, z, X: x * cosT - y * sinT, Y: x * sinT + y * cosT };
   };
   const fade = (d: number) => Math.min(1, Math.max(0, 1 - (Math.abs(d) - WIN) / FADE));
   const drawRibbon = () => {
-    const tr = rb.tilt * Math.PI / 180, cosT = Math.cos(tr), sinT = Math.sin(tr);
+    const tr = (rb.tilt * Math.PI) / 180,
+      cosT = Math.cos(tr),
+      sinT = Math.sin(tr);
     items.forEach((el, i) => {
       const d = i * GAP - rb.u; // 0 : face à nous ; > 0 : à venir (en bas) ; < 0 : passée (en haut)
       const { a, z, X, Y } = pos(d, cosT, sinT);
-      const facing = Math.cos(a), deg = (d * 360 + (facing < 0 ? 180 : 0)).toFixed(2);
-      let o = (0.3 + 0.7 * (facing + 1) / 2) * fade(d);
+      const facing = Math.cos(a),
+        deg = (d * 360 + (facing < 0 ? 180 : 0)).toFixed(2);
+      let o = (0.3 + (0.7 * (facing + 1)) / 2) * fade(d);
       if (el !== frame && el !== next) o *= rb.op;
       el.style.opacity = o.toFixed(3);
       el.style.visibility = o < 0.004 ? 'hidden' : 'visible';
       el.style.zIndex = String(Math.round(1000 + z));
       const sc = el === next ? rb.ns : 1;
-      el.style.transform = Math.abs(d) < 1e-4 && Math.abs(rb.tilt) < 1e-3 && sc === 1 ? 'none'
-        : `translate3d(${X.toFixed(1)}px, ${Y.toFixed(1)}px, ${(z - G.R).toFixed(1)}px) rotateZ(${rb.tilt}deg) rotateY(${deg}deg) scale(${sc.toFixed(4)})`;
+      el.style.transform =
+        Math.abs(d) < 1e-4 && Math.abs(rb.tilt) < 1e-3 && sc === 1
+          ? 'none'
+          : `translate3d(${X.toFixed(1)}px, ${Y.toFixed(1)}px, ${(z - G.R).toFixed(1)}px) rotateZ(${rb.tilt}deg) rotateY(${deg}deg) scale(${sc.toFixed(4)})`;
     });
   };
 
   /* ---------- pin ---------- */
-  let target = 0, cur = 0;
-  const pin = reduce ? null : ScrollTrigger.create({ trigger: hook, pin: true, start: 'top top', end: mobile ? '+=450%' : '+=530%', anticipatePin: 1, onUpdate: (s) => (target = s.progress) });
+  let target = 0,
+    cur = 0;
+  const pin = reduce
+    ? null
+    : ScrollTrigger.create({
+        trigger: hook,
+        pin: true,
+        start: 'top top',
+        end: mobile ? '+=450%' : '+=530%',
+        anticipatePin: 1,
+        onUpdate: (s) => (target = s.progress),
+      });
   // #pieces est la fin de la séquence épinglée : le navigateur ne sait pas y aller seul
   if (pin) {
     const toPieces = () => scrollTo(0, pin.end);
-    if (location.hash === '#pieces') ScrollTrigger.addEventListener('refresh', function go() { ScrollTrigger.removeEventListener('refresh', go); toPieces(); });
+    if (location.hash === '#pieces')
+      ScrollTrigger.addEventListener('refresh', function go() {
+        ScrollTrigger.removeEventListener('refresh', go);
+        toPieces();
+      });
     document.addEventListener('click', (e) => {
       const a = (e.target as Element).closest<HTMLAnchorElement>('a[href$="#pieces"]');
-      if (a && new URL(a.href).pathname === location.pathname) { e.preventDefault(); history.replaceState(null, '', '#pieces'); toPieces(); }
+      if (a && new URL(a.href).pathname === location.pathname) {
+        e.preventDefault();
+        history.replaceState(null, '', '#pieces');
+        toPieces();
+      }
     });
   }
   // le plan épinglé, créé juste après le pin du hook (ordre de haut en bas)
@@ -263,15 +398,40 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
   if (!reduce) {
     title.style.visibility = 'hidden';
     fontsReady.then(() => {
-      const chars = SplitText.create(title, { type: 'chars,words', aria: 'auto', charsClass: 'fx-ch' }).chars;
+      const chars = SplitText.create(title, {
+        type: 'chars,words',
+        aria: 'auto',
+        charsClass: 'fx-ch',
+      }).chars;
       leadWords = SplitText.create(lead, { type: 'words', aria: 'auto' }).words;
       title.style.visibility = '';
-      intro.to(ins, { ...G.S, duration: 1.4, ease: 'expo.inOut', onUpdate: setFrame }, 0)
-        .fromTo(chars, { opacity: 0, filter: 'blur(14px)', yPercent: 40 }, { opacity: 1, filter: 'blur(0px)', yPercent: 0, duration: 1.5, ease: 'expo.out', stagger: 0.035 }, 0.6)
-        .fromTo([kicker, cue], { opacity: 0, filter: 'blur(8px)', y: 16 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 1, ease: 'expo.out', stagger: 0.1 }, 1.3);
-      if (introDone) intro.progress(1); else intro.play();
+      intro
+        .to(ins, { ...G.S, duration: 1.4, ease: 'expo.inOut', onUpdate: setFrame }, 0)
+        .fromTo(
+          chars,
+          { opacity: 0, filter: 'blur(14px)', yPercent: 40 },
+          {
+            opacity: 1,
+            filter: 'blur(0px)',
+            yPercent: 0,
+            duration: 1.5,
+            ease: 'expo.out',
+            stagger: 0.035,
+          },
+          0.6,
+        )
+        .fromTo(
+          [kicker, cue],
+          { opacity: 0, filter: 'blur(8px)', y: 16 },
+          { opacity: 1, filter: 'blur(0px)', y: 0, duration: 1, ease: 'expo.out', stagger: 0.1 },
+          1.3,
+        );
+      if (introDone) intro.progress(1);
+      else intro.play();
     });
-    ['wheel', 'touchmove', 'keydown'].forEach((e) => addEventListener(e, () => intro.timeScale(3), { once: true, passive: true }));
+    ['wheel', 'touchmove', 'keydown'].forEach((e) =>
+      addEventListener(e, () => intro.timeScale(3), { once: true, passive: true }),
+    );
   }
 
   /* ---------- 3D : le sac posé sur la chaise, dans le cadre ---------- */
@@ -280,21 +440,39 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     // A : la chaise tient dans le cadre ; Z : plein écran, tournée et rapprochée ;
     // Pv : plein écran, la chaise à droite du texte ; Cv : réduite dans sa photo du ruban
     const A = { theta: 28, phi: 12, r: mobile ? 5.4 : 6.3, tx: 0, ty: 0.02, tz: 0, fov: 30 };
-    const Z = { theta: -38, phi: 6, r: mobile ? 4.1 : 3.1, tx: 0, ty: mobile ? -0.16 : 0.06, tz: 0, fov: 30 };
+    const Z = {
+      theta: -38,
+      phi: 6,
+      r: mobile ? 4.1 : 3.1,
+      tx: 0,
+      ty: mobile ? -0.16 : 0.06,
+      tz: 0,
+      fov: 30,
+    };
     const Pv = { theta: -70, phi: 8, r: mobile ? 6.4 : 4.4, tx: 0, ty: 0.04, tz: 0, fov: 30 };
     const Cv = { theta: -140, phi: 10, r: mobile ? 11 : 11.5, tx: 0, ty: 0.02, tz: 0, fov: 30 };
-    Object.assign(v.rig, A); v.renderer.toneMappingExposure = 1.05; v.keyFollow = true;
+    Object.assign(v.rig, A);
+    v.renderer.toneMappingExposure = 1.05;
+    v.keyFollow = true;
     const chair = await v.stageDuo(data.aplomb, data.fermoir).ready;
     (v.shadow.material as any).opacity = 0.35;
     // l'ombre portée au sol, claire tant que le titre passe dessus (gris moyen, elle l'effacerait), pleine ensuite
-    const cast = (v.scene.children as any[]).find((o) => o.material?.isShadowMaterial)?.material ?? { opacity: 0 };
-    const castFull = cast.opacity, castSoft = castFull * 0.3;
+    const cast = (v.scene.children as any[]).find((o) => o.material?.isShadowMaterial)
+      ?.material ?? { opacity: 0 };
+    const castFull = cast.opacity,
+      castSoft = castFull * 0.3;
     cast.opacity = castSoft;
-    if (reduce) { gsap.set(stage, { opacity: 1 }); return; }
+    if (reduce) {
+      gsap.set(stage, { opacity: 1 });
+      return;
+    }
 
     // la chaise monte par plan de coupe en tournant
     gsap.to(stage, { opacity: 1, duration: 0.6 });
-    if (scrollY < 10) { v.reveal(chair, 1.8); gsap.from(v.rig, { theta: A.theta - 70, duration: 2.6, ease: 'expo.out' }); }
+    if (scrollY < 10) {
+      v.reveal(chair, 1.8);
+      gsap.from(v.rig, { theta: A.theta - 70, duration: 2.6, ease: 'expo.out' });
+    }
 
     // Le scroll (croquis de Clément, 2026-12-18), progression 0 → 1 du pin :
     // 1. la chaise passe en plein écran, glisse à droite, les rôles de Michel et Armonie s'affichent ;
@@ -306,236 +484,965 @@ const helix = ['sac-porte-face', 'scene-chaise-assise', 'sac-detail-grain', 'sce
     // et les mots se voient même sur un coup de molette. La sortie, sur le conteneur, reste dans la timeline du scroll.
     await fontsReady;
     const [t1, t2] = $$('.tube-t', tubeTxt);
-    const tubeIn = (t: Element) => gsap.timeline({ paused: true }).fromTo(t.children, { opacity: 0, filter: 'blur(12px)', y: 24 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.012, ease: 'power2.out' });
-    const rolesIn = follow(gsap.timeline({ paused: true })
-      .fromTo(roles.querySelector('.eyebrow'), { opacity: 0, filter: 'blur(8px)', y: 18 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.03 }, 0)
-      .fromTo(leadWords, { opacity: 0, filter: 'blur(8px)', y: 10 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.03, stagger: 0.0035, ease: 'power1.out' }, 0.01)
-      .fromTo($$('.role', roles), { opacity: 0, filter: 'blur(10px)', y: 30 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.04, stagger: 0.02, ease: 'power2.out' }, 0.05), 0.155, 0.265, 1.1);
+    const tubeIn = (t: Element) =>
+      gsap
+        .timeline({ paused: true })
+        .fromTo(
+          t.children,
+          { opacity: 0, filter: 'blur(12px)', y: 24 },
+          {
+            opacity: 1,
+            filter: 'blur(0px)',
+            y: 0,
+            duration: 0.04,
+            stagger: 0.012,
+            ease: 'power2.out',
+          },
+        );
+    const rolesIn = follow(
+      gsap
+        .timeline({ paused: true })
+        .fromTo(
+          roles.querySelector('.eyebrow'),
+          { opacity: 0, filter: 'blur(8px)', y: 18 },
+          { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.03 },
+          0,
+        )
+        .fromTo(
+          leadWords,
+          { opacity: 0, filter: 'blur(8px)', y: 10 },
+          {
+            opacity: 1,
+            filter: 'blur(0px)',
+            y: 0,
+            duration: 0.03,
+            stagger: 0.0035,
+            ease: 'power1.out',
+          },
+          0.01,
+        )
+        .fromTo(
+          $$('.role', roles),
+          { opacity: 0, filter: 'blur(10px)', y: 30 },
+          {
+            opacity: 1,
+            filter: 'blur(0px)',
+            y: 0,
+            duration: 0.04,
+            stagger: 0.02,
+            ease: 'power2.out',
+          },
+          0.05,
+        ),
+      0.155,
+      0.265,
+      1.1,
+    );
     const tubeIns = [follow(tubeIn(t1), 0.46, 0.51, 0.7), follow(tubeIn(t2), 0.67, 0.72, 0.7)];
     const iv = { immediateRender: false };
     let tl: gsap.core.Timeline;
     const build = () => {
       // au resize, on rembobine avant de reconstruire : sinon l'état courant deviendrait l'état de départ
-      const p = tl ? tl.progress() : 0; tl?.progress(0).kill();
+      const p = tl ? tl.progress() : 0;
+      tl?.progress(0).kill();
       tl = gsap.timeline({ paused: true });
       rb.ns = G.nS;
       // 1
-      tl.fromTo(ins, { ...G.S }, { t: 0, r: 0, b: 0, l: 0, duration: 0.1, ease: 'power2.inOut', onUpdate: setFrame, ...iv }, 0)
+      tl.fromTo(
+        ins,
+        { ...G.S },
+        { t: 0, r: 0, b: 0, l: 0, duration: 0.1, ease: 'power2.inOut', onUpdate: setFrame, ...iv },
+        0,
+      )
         .fromTo(v.rig, { ...A }, { ...Z, duration: 0.12, ease: 'power1.inOut', ...iv }, 0)
-        .fromTo(title, { opacity: 1, filter: 'blur(0px)', yPercent: 0, scale: 1 }, { opacity: 0, filter: 'blur(18px)', yPercent: -35, scale: 1.06, duration: 0.05, ease: 'power1.in', ...iv }, 0.004)
-        .fromTo([kicker, cue], { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(8px)', y: -20, duration: 0.025, ...iv }, 0)
+        .fromTo(
+          title,
+          { opacity: 1, filter: 'blur(0px)', yPercent: 0, scale: 1 },
+          {
+            opacity: 0,
+            filter: 'blur(18px)',
+            yPercent: -35,
+            scale: 1.06,
+            duration: 0.05,
+            ease: 'power1.in',
+            ...iv,
+          },
+          0.004,
+        )
+        .fromTo(
+          [kicker, cue],
+          { opacity: 1, filter: 'blur(0px)', y: 0 },
+          { opacity: 0, filter: 'blur(8px)', y: -20, duration: 0.025, ...iv },
+          0,
+        )
         .fromTo(cast, { opacity: castSoft }, { opacity: castFull, duration: 0.06, ...iv }, 0.04)
-        .fromTo(stage, { x: 0, y: 0 }, { x: G.shiftX, y: G.shiftY, duration: 0.08, ease: 'power3.inOut', ...iv }, 0.11)
+        .fromTo(
+          stage,
+          { x: 0, y: 0 },
+          { x: G.shiftX, y: G.shiftY, duration: 0.08, ease: 'power3.inOut', ...iv },
+          0.11,
+        )
         .to(v.rig, { ...Pv, duration: 0.1, ease: 'power2.inOut' }, 0.12)
-      // 2 (texte lisible jusqu'à 0.31)
-        .fromTo(roles, { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(10px)', y: -30, duration: 0.035, ease: 'power1.in', ...iv }, 0.31)
+        // 2 (texte lisible jusqu'à 0.31)
+        .fromTo(
+          roles,
+          { opacity: 1, filter: 'blur(0px)', y: 0 },
+          { opacity: 0, filter: 'blur(10px)', y: -30, duration: 0.035, ease: 'power1.in', ...iv },
+          0.31,
+        )
         .to(ins, { ...G.C, duration: 0.09, ease: 'power3.inOut', onUpdate: setFrame }, 0.34)
         .to(stage, { x: 0, y: 0, duration: 0.09, ease: 'power3.inOut' }, 0.34)
         .to(v.rig, { ...Cv, duration: 0.1, ease: 'power2.inOut' }, 0.34)
-      // 3
+        // 3
         .fromTo(rb, { tilt: 0 }, { tilt: TILT, duration: 0.07, ease: 'power2.inOut', ...iv }, 0.39)
         .fromTo(rb, { op: 0 }, { op: 1, duration: 0.05, ...iv }, 0.42)
         .fromTo(rb, { u: 0 }, { u: U_END, duration: 0.47, ease: 'power1.inOut', ...iv }, 0.43)
         .to(v.rig, { theta: Cv.theta - 260, duration: 0.47, ease: 'none' }, 0.44)
-        .fromTo(t1, { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in', ...iv }, 0.63)
-        .fromTo(t2, { opacity: 1, filter: 'blur(0px)', y: 0 }, { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.03, ease: 'power1.in', ...iv }, 0.825)
-      // 4 → 5
+        .fromTo(
+          t1,
+          { opacity: 1, filter: 'blur(0px)', y: 0 },
+          { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.035, ease: 'power1.in', ...iv },
+          0.63,
+        )
+        .fromTo(
+          t2,
+          { opacity: 1, filter: 'blur(0px)', y: 0 },
+          { opacity: 0, filter: 'blur(12px)', y: -24, duration: 0.03, ease: 'power1.in', ...iv },
+          0.825,
+        )
+        // 4 → 5
         .to(rb, { tilt: 0, duration: 0.05, ease: 'power2.inOut' }, 0.86)
         .to(rb, { op: 0, duration: 0.045 }, 0.865) // la dernière photo s'efface, la collection reste seule
         .fromTo(rb, { ns: G.nS }, { ns: 1, duration: 0.08, ease: 'power3.inOut', ...iv }, 0.91)
         .set({}, {}, 1);
       tl.eventCallback('onUpdate', drawRibbon);
-      tl.progress(p); drawRibbon();
+      tl.progress(p);
+      drawRibbon();
     };
     build();
-    addEventListener('resize', () => { measure(); build(); });
+    addEventListener('resize', () => {
+      measure();
+      build();
+    });
     v.drift = 4;
-    let lastP = -1, rolesD = 0, tubeD = 0;
+    let lastP = -1,
+      rolesD = 0,
+      tubeD = 0;
     gsap.ticker.add((_t, ms) => {
       const dt = Math.min(ms, 100) / 1000;
       // scroll rapide : le bloc des rôles finit d'apparaître avant de s'effacer (une seconde au plus), sauf si on est déjà loin
       const hold = cur > 0.14 && cur <= 0.31 && target < 0.6 && rolesD < 1;
       const goal = hold ? Math.min(target, 0.31) : target;
-      cur += (goal - cur) * 0.1; if (Math.abs(goal - cur) < 1e-4) cur = goal;
+      cur += (goal - cur) * 0.1;
+      if (Math.abs(goal - cur) < 1e-4) cur = goal;
       // pendant l'ouverture, on ne touche au scroll que s'il a bougé
       if (!introDone && cur < 0.002) return;
-      if (!introDone) { intro.progress(1); introDone = true; }
+      if (!introDone) {
+        intro.progress(1);
+        introDone = true;
+      }
       // passé sa sortie, un bloc se cale d'un coup sur le scroll ; avant, il y va à vitesse limitée, et reste affiché en
       // remontant tant qu'il n'a pas fini de disparaître
       rolesD = rolesIn(cur, dt, cur >= 0.36);
       tubeD = Math.max(...tubeIns.map((f) => f(cur, dt, cur >= 0.9)));
       roles.style.visibility = (cur > 0.14 || rolesD > 0) && cur < 0.36 ? 'visible' : 'hidden';
       tubeTxt.style.visibility = (cur > 0.44 || tubeD > 0) && cur < 0.9 ? 'visible' : 'hidden';
-      if (cur === lastP) return; lastP = cur;
+      if (cur === lastP) return;
+      lastP = cur;
       tl.progress(cur);
       next.style.pointerEvents = cur > 0.98 ? 'auto' : 'none';
     });
-    if (debug) (window as any).__home = { v, get tl() { return tl; }, intro, rb, setP: (p: number) => { target = cur = p; } };
+    if (debug)
+      (window as any).__home = {
+        v,
+        get tl() {
+          return tl;
+        },
+        intro,
+        rb,
+        setP: (p: number) => {
+          target = cur = p;
+        },
+      };
   });
-
 </script>
 
 <style>
   /* 1 · hook */
-  .hook { position: relative; background: var(--ink); }
-  .hook-in { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--ink); } /* fond opaque ici : le titre se mélange à lui (mix-blend-mode) */
-  .frame { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 64%, #F7F4EF 0%, #DED8CF 58%, #CCC5BA 100%); will-change: clip-path; }
-  .stage { position: absolute; inset: 0; opacity: 0; }
-  .is-static .stage { opacity: 1; }
-  .stage :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
-  .hook-title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-46%); margin: 0; z-index: 3000; pointer-events: none; text-align: center;
-    font-family: var(--serif); font-weight: 400; font-size: clamp(3.4rem, 9.6vw, 12rem); line-height: 0.92; letter-spacing: -0.025em;
+  .hook {
+    position: relative;
+    background: var(--ink);
+  }
+  .hook-in {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--ink);
+  } /* fond opaque ici : le titre se mélange à lui (mix-blend-mode) */
+  .frame {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 64%, #f7f4ef 0%, #ded8cf 58%, #ccc5ba 100%);
+    will-change: clip-path;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .is-static .stage {
+    opacity: 1;
+  }
+  .stage :global(canvas) {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+  .hook-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-46%);
+    margin: 0;
+    z-index: 3000;
+    pointer-events: none;
+    text-align: center;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(3.4rem, 9.6vw, 12rem);
+    line-height: 0.92;
+    letter-spacing: -0.025em;
     /* différence avec ce qui est derrière : encre sur le fond ivoire (fond − encre ≈ cette teinte), ivoire sur le cuir noir */
-    color: rgb(218 215 210); mix-blend-mode: difference; }
-  .hook-title .hl { display: block; }
-  .hook-kicker { position: absolute; left: 0; right: 0; top: calc(84px + 2vh); margin: 0; text-align: center; z-index: 3000; }
-  .hook-cue { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; color: var(--bone-dim); z-index: 3000; }
-  .hook-cue span { position: relative; width: 1px; height: 36px; overflow: hidden; background: var(--line); }
-  .hook-cue span::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--bone); animation: cue 2.4s var(--ease) infinite; }
-  @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+    color: rgb(218 215 210);
+    mix-blend-mode: difference;
+  }
+  .hook-title .hl {
+    display: block;
+  }
+  .hook-kicker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(84px + 2vh);
+    margin: 0;
+    text-align: center;
+    z-index: 3000;
+  }
+  .hook-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: var(--bone-dim);
+    z-index: 3000;
+  }
+  .hook-cue span {
+    position: relative;
+    width: 1px;
+    height: 36px;
+    overflow: hidden;
+    background: var(--line);
+  }
+  .hook-cue span::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: var(--bone);
+    animation: cue 2.4s var(--ease) infinite;
+  }
+  @keyframes cue {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
   /* les rôles, à gauche de la chaise */
-  .roles { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 50%; z-index: 3000; display: grid; gap: clamp(18px, 3vh, 32px); visibility: hidden; }
-  .roles p { margin: 0; }
-  .roles-lead { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.1vw, 52px); line-height: 1.1; letter-spacing: -0.01em; max-width: 17ch; }
-  .roles-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 48px); max-width: 640px; margin-top: 1vh; }
-  .role { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); align-content: start; }
-  .role-name { font-size: clamp(30px, 2.6vw, 44px); line-height: 1; }
-  .role-mat { font-family: var(--serif); font-style: normal; font-size: 20px; }
-  .role-txt { font-size: 15px; line-height: 1.5; max-width: 30ch; }
-  .is-static .roles { position: relative; top: auto; transform: none; width: auto; visibility: visible; padding-block: clamp(64px, 12vh, 140px); }
-  .is-static .hook-in { height: auto; }
-  .is-static .frame { position: relative; height: 100svh; min-height: 560px; }
-  .is-static .hook-title { top: calc(max(50svh, 280px) - var(--up, 0px)); }
-  .is-static .hook-cue { display: none; }
+  .roles {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50%;
+    z-index: 3000;
+    display: grid;
+    gap: clamp(18px, 3vh, 32px);
+    visibility: hidden;
+  }
+  .roles p {
+    margin: 0;
+  }
+  .roles-lead {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(28px, 3.1vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    max-width: 17ch;
+  }
+  .roles-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(20px, 3vw, 48px);
+    max-width: 640px;
+    margin-top: 1vh;
+  }
+  .role {
+    display: grid;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    align-content: start;
+  }
+  .role-name {
+    font-size: clamp(30px, 2.6vw, 44px);
+    line-height: 1;
+  }
+  .role-mat {
+    font-family: var(--serif);
+    font-style: normal;
+    font-size: 20px;
+  }
+  .role-txt {
+    font-size: 15px;
+    line-height: 1.5;
+    max-width: 30ch;
+  }
+  .is-static .roles {
+    position: relative;
+    top: auto;
+    transform: none;
+    width: auto;
+    visibility: visible;
+    padding-block: clamp(64px, 12vh, 140px);
+  }
+  .is-static .hook-in {
+    height: auto;
+  }
+  .is-static .frame {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+  }
+  .is-static .hook-title {
+    top: calc(max(50svh, 280px) - var(--up, 0px));
+  }
+  .is-static .hook-cue {
+    display: none;
+  }
   /* le cylindre de photos */
-  .hook-in { perspective: 1500px; }
-  .frame { z-index: 1000; }
-  .helix { display: contents; visibility: hidden; }
-  .hx { position: absolute; left: 50%; top: 50%; margin: 0; aspect-ratio: 4 / 5; translate: -50% -50%; overflow: hidden; background: var(--ink-2); opacity: 0; will-change: transform, opacity; backface-visibility: visible; box-shadow: 0 18px 40px -24px rgba(30, 24, 16, .35); }
-  .hx :global(picture), .hx :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .is-static .helix { display: none; }
+  .hook-in {
+    perspective: 1500px;
+  }
+  .frame {
+    z-index: 1000;
+  }
+  .helix {
+    display: contents;
+    visibility: hidden;
+  }
+  .hx {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    translate: -50% -50%;
+    overflow: hidden;
+    background: var(--ink-2);
+    opacity: 0;
+    will-change: transform, opacity;
+    backface-visibility: visible;
+    box-shadow: 0 18px 40px -24px rgba(30, 24, 16, 0.35);
+  }
+  .hx :global(picture),
+  .hx :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .is-static .helix {
+    display: none;
+  }
   /* le texte au centre du tube (z-index 1000 = l'axe : les photos de devant passent dessus, celles de derrière dessous) */
-  .tube-txt { position: absolute; inset: 0; z-index: 1000; pointer-events: none; visibility: hidden; }
-  .tube-t { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; }
-  .tube-t > * { opacity: 0; }
-  .tube-txt .mono { color: var(--bone-dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
-  .tube-big { font-size: clamp(44px, 7.4vw, 128px); line-height: 0.95; letter-spacing: -0.02em; }
-  .is-static .tube-txt { display: none; }
+  .tube-txt {
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .tube-t {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 18px;
+    text-align: center;
+  }
+  .tube-t > * {
+    opacity: 0;
+  }
+  .tube-txt .mono {
+    color: var(--bone-dim);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tube-big {
+    font-size: clamp(44px, 7.4vw, 128px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .is-static .tube-txt {
+    display: none;
+  }
   /* la collection : dernière photo du ruban, puis plein écran */
   /* grille de 12 colonnes : chaque carte en prend 6, la photo entière (4:5) 4, le texte 2 ; --head : tout ce qui n'est pas la photo */
-  .next { --g: clamp(16px, 1.7vw, 32px); --head: clamp(228px, 31vh, 320px);
-    position: absolute; inset: 0; z-index: 900; background: var(--ink); padding-top: clamp(88px, 12vh, 132px); padding-bottom: clamp(24px, 4vh, 56px);
-    display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; will-change: transform, opacity; box-shadow: 0 40px 90px -40px rgba(30, 24, 16, .45); }
-  :global(html.js) .hook:not(.is-static) .next { visibility: hidden; }
-  .next .sec-head { margin-bottom: clamp(20px, 3.4vh, 40px); gap: 10px; }
-  .is-static .next { position: relative; inset: auto; min-height: 100svh; }
-  :global(html.js) .hook:not(.is-static) .hook-kicker, :global(html.js) .hook:not(.is-static) .hook-cue { opacity: 0; }
+  .next {
+    --g: clamp(16px, 1.7vw, 32px);
+    --head: clamp(228px, 31vh, 320px);
+    position: absolute;
+    inset: 0;
+    z-index: 900;
+    background: var(--ink);
+    padding-top: clamp(88px, 12vh, 132px);
+    padding-bottom: clamp(24px, 4vh, 56px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+    will-change: transform, opacity;
+    box-shadow: 0 40px 90px -40px rgba(30, 24, 16, 0.45);
+  }
+  :global(html.js) .hook:not(.is-static) .next {
+    visibility: hidden;
+  }
+  .next .sec-head {
+    margin-bottom: clamp(20px, 3.4vh, 40px);
+    gap: 10px;
+  }
+  .is-static .next {
+    position: relative;
+    inset: auto;
+    min-height: 100svh;
+  }
+  :global(html.js) .hook:not(.is-static) .hook-kicker,
+  :global(html.js) .hook:not(.is-static) .hook-cue {
+    opacity: 0;
+  }
 
   /* 2 · cartes */
-  .sec-head { display: grid; gap: 18px; margin-bottom: clamp(40px, 7vh, 80px); }
-  .sec-head p { margin: 0; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); align-items: start; align-self: center; min-height: 0; }
-  .card { display: flex; gap: var(--g); }
-  .card-img { flex: none; width: min((100% + var(--g)) * 2 / 3 - var(--g), (100svh - var(--head)) * .8); aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
-  .card-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
-  .card:hover .card-img :global(img) { transform: scale(1.03); }
+  .sec-head {
+    display: grid;
+    gap: 18px;
+    margin-bottom: clamp(40px, 7vh, 80px);
+  }
+  .sec-head p {
+    margin: 0;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--g);
+    align-items: start;
+    align-self: center;
+    min-height: 0;
+  }
+  .card {
+    display: flex;
+    gap: var(--g);
+  }
+  .card-img {
+    flex: none;
+    width: min((100% + var(--g)) * 2 / 3 - var(--g), (100svh - var(--head)) * 0.8);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--ink-2);
+  }
+  .card-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.4s var(--ease);
+  }
+  .card:hover .card-img :global(img) {
+    transform: scale(1.03);
+  }
   /* le texte occupe la hauteur de la photo : le nom en haut, le prix et le lien en bas */
-  .card-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .card-txt p { margin: 0; }
-  .card-meta span { display: block; }
+  .card-txt {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .card-txt p {
+    margin: 0;
+  }
+  .card-meta span {
+    display: block;
+  }
   /* 2 ter · étapes : tête centrée, deux colonnes (métal, cuir), une ligne par geste */
-  .etapes { padding-block: clamp(96px, 16vh, 200px); }
-  .et-head { text-align: center; max-width: 60ch; margin: 0 auto clamp(56px, 9vh, 104px); display: grid; justify-items: center; gap: 20px; }
-  .et-head .eyebrow { margin: 0; }
-  .et-t { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6.4vw, 112px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; max-width: 14ch; }
-  .et-intro { margin: 0; max-width: 46ch; }
-  .et-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); }
-  .et-col-t { margin: 0 0 8px; color: var(--bone-dim); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
-  .et-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .et-item { display: grid; grid-template-columns: 3.2em 1fr; column-gap: 16px; row-gap: 6px; padding: clamp(20px, 3vh, 32px) 0; border-bottom: 1px solid var(--line); transition: background-color .5s var(--ease); }
-  .et-n { grid-row: span 2; color: var(--bone-dim); font-size: 12px; padding-top: .7em; }
-  .et-name { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 40px); line-height: 1; letter-spacing: -0.01em; margin: 0; transition: transform .6s var(--ease); }
-  .et-txt { margin: 0; max-width: 44ch; }
-  @media (hover: hover) { .et-item:hover .et-name { transform: translateX(10px); } }
-  @media (max-width: 900px) { .et-cols { grid-template-columns: 1fr; } }
-  .card-name { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 4.2vw, 84px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; }
-  .card-line { max-width: 26ch; color: var(--bone-dim); }
-  .card-foot { margin-top: auto !important; display: grid; gap: 14px; justify-items: start; }
-  .card-price { font-size: clamp(24px, 2vw, 34px); line-height: 1; }
-  .card-foot .link-line { font-size: 11px; letter-spacing: .1em; }
+  .etapes {
+    padding-block: clamp(96px, 16vh, 200px);
+  }
+  .et-head {
+    text-align: center;
+    max-width: 60ch;
+    margin: 0 auto clamp(56px, 9vh, 104px);
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+  }
+  .et-head .eyebrow {
+    margin: 0;
+  }
+  .et-t {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(44px, 6.4vw, 112px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0;
+    max-width: 14ch;
+  }
+  .et-intro {
+    margin: 0;
+    max-width: 46ch;
+  }
+  .et-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 5vw, 96px);
+  }
+  .et-col-t {
+    margin: 0 0 8px;
+    color: var(--bone-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+  }
+  .et-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .et-item {
+    display: grid;
+    grid-template-columns: 3.2em 1fr;
+    column-gap: 16px;
+    row-gap: 6px;
+    padding: clamp(20px, 3vh, 32px) 0;
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.5s var(--ease);
+  }
+  .et-n {
+    grid-row: span 2;
+    color: var(--bone-dim);
+    font-size: 12px;
+    padding-top: 0.7em;
+  }
+  .et-name {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(26px, 2.4vw, 40px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    transition: transform 0.6s var(--ease);
+  }
+  .et-txt {
+    margin: 0;
+    max-width: 44ch;
+  }
+  @media (hover: hover) {
+    .et-item:hover .et-name {
+      transform: translateX(10px);
+    }
+  }
+  @media (max-width: 900px) {
+    .et-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+  .card-name {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(40px, 4.2vw, 84px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .card-line {
+    max-width: 26ch;
+    color: var(--bone-dim);
+  }
+  .card-foot {
+    margin-top: auto !important;
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .card-price {
+    font-size: clamp(24px, 2vw, 34px);
+    line-height: 1;
+  }
+  .card-foot .link-line {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
 
   /* artisans (fin du plan) : la place des portraits à gauche, le texte à droite */
-  .artisans { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(32px, 6vw, 112px); align-items: center; min-height: 100svh; padding-block: clamp(96px, 13vh, 132px) clamp(32px, 6vh, 64px); }
-  :global(html:not(.js)) .art-ph { display: none; }
-  .art-ph { width: min(42vw, calc(100svh - 240px)); aspect-ratio: 1; }
-  .art-txt { display: grid; gap: 22px; justify-items: start; max-width: 560px; }
-  .art-txt p { margin: 0; max-width: 42ch; }
-  .art-who { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
-  .art-who li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
-  .art-who .serif { font-size: 26px; }
+  .artisans {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 112px);
+    align-items: center;
+    min-height: 100svh;
+    padding-block: clamp(96px, 13vh, 132px) clamp(32px, 6vh, 64px);
+  }
+  :global(html:not(.js)) .art-ph {
+    display: none;
+  }
+  .art-ph {
+    width: min(42vw, calc(100svh - 240px));
+    aspect-ratio: 1;
+  }
+  .art-txt {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+    max-width: 560px;
+  }
+  .art-txt p {
+    margin: 0;
+    max-width: 42ch;
+  }
+  .art-who {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    width: 100%;
+  }
+  .art-who li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .art-who .serif {
+    font-size: 26px;
+  }
   /* acquérir */
-  .acq { display: grid; grid-template-columns: minmax(260px, 4fr) 8fr; gap: clamp(32px, 6vw, 112px); align-items: start; }
-  .acq-head { display: grid; gap: 22px; position: sticky; top: 120px; }
-  .acq-head p { margin: 0; max-width: 36ch; }
-  .acq-t { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 6vw, 96px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; }
-  .acq-list { list-style: none; margin: 0; padding: 0; }
-  .acq-row { display: grid; grid-template-columns: clamp(96px, 12vw, 180px) minmax(0, 1fr) auto auto; gap: clamp(16px, 2.4vw, 40px); align-items: center; padding: clamp(20px, 3vh, 32px) 0; border-top: 1px solid var(--line); }
-  .acq-row:last-child { border-bottom: 1px solid var(--line); }
-  .acq-img { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink-2); }
-  .acq-img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
-  .acq-row:hover .acq-img :global(img) { transform: scale(1.06); }
-  .acq-info { display: grid; gap: 8px; }
-  .acq-info p { margin: 0; }
-  .acq-name { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 3.6vw, 60px); line-height: 1; margin: 0; }
-  .acq-price { font-size: clamp(22px, 2vw, 30px); margin: 0; white-space: nowrap; }
-  .sv { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; width: 100%; }
-  .sv li { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
-  .sv .serif { font-size: 22px; }
-  .sv .muted { font-size: 14px; }
+  .acq {
+    display: grid;
+    grid-template-columns: minmax(260px, 4fr) 8fr;
+    gap: clamp(32px, 6vw, 112px);
+    align-items: start;
+  }
+  .acq-head {
+    display: grid;
+    gap: 22px;
+    position: sticky;
+    top: 120px;
+  }
+  .acq-head p {
+    margin: 0;
+    max-width: 36ch;
+  }
+  .acq-t {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(48px, 6vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .acq-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .acq-row {
+    display: grid;
+    grid-template-columns: clamp(96px, 12vw, 180px) minmax(0, 1fr) auto auto;
+    gap: clamp(16px, 2.4vw, 40px);
+    align-items: center;
+    padding: clamp(20px, 3vh, 32px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .acq-row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .acq-img {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--ink-2);
+  }
+  .acq-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease);
+  }
+  .acq-row:hover .acq-img :global(img) {
+    transform: scale(1.06);
+  }
+  .acq-info {
+    display: grid;
+    gap: 8px;
+  }
+  .acq-info p {
+    margin: 0;
+  }
+  .acq-name {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(36px, 3.6vw, 60px);
+    line-height: 1;
+    margin: 0;
+  }
+  .acq-price {
+    font-size: clamp(22px, 2vw, 30px);
+    margin: 0;
+    white-space: nowrap;
+  }
+  .sv {
+    list-style: none;
+    padding: 0;
+    margin: 18px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 28px;
+    width: 100%;
+  }
+  .sv li {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .sv .serif {
+    font-size: 22px;
+  }
+  .sv .muted {
+    font-size: 14px;
+  }
 
   @media (max-width: 900px) {
-    .hook-title { font-size: clamp(3rem, 15vw, 5.4rem); --up: 16vw; top: calc(50% - var(--up)); } /* la 2e ligne passe entre le dossier et l'assise */
-    .hook-kicker { top: calc(72px + 1vh); padding-inline: var(--gutter); }
-    .roles { top: calc(76px + 1vh); transform: none; width: 100%; gap: 14px; }
-    .roles-lead { font-size: clamp(22px, 6.4vw, 30px); max-width: 22ch; }
-    .roles-cols { gap: 16px; margin-top: 0; }
-    .role { gap: 4px; padding-top: 10px; }
-    .role-name { font-size: 24px; } .role-mat { font-size: 16px; } .role-txt { font-size: 13px; }
-    .artisans { grid-template-columns: 1fr; gap: 32px; }
-    .art-ph { width: 80vw; }
-    .acq { grid-template-columns: 1fr; }
-    .acq-head { position: static; }
-    .acq-row { grid-template-columns: 96px minmax(0, 1fr); row-gap: 14px; }
-    .acq-price { grid-column: 2; }
-    .acq-btn { grid-column: 1 / -1; justify-content: center; }
+    .hook-title {
+      font-size: clamp(3rem, 15vw, 5.4rem);
+      --up: 16vw;
+      top: calc(50% - var(--up));
+    } /* la 2e ligne passe entre le dossier et l'assise */
+    .hook-kicker {
+      top: calc(72px + 1vh);
+      padding-inline: var(--gutter);
+    }
+    .roles {
+      top: calc(76px + 1vh);
+      transform: none;
+      width: 100%;
+      gap: 14px;
+    }
+    .roles-lead {
+      font-size: clamp(22px, 6.4vw, 30px);
+      max-width: 22ch;
+    }
+    .roles-cols {
+      gap: 16px;
+      margin-top: 0;
+    }
+    .role {
+      gap: 4px;
+      padding-top: 10px;
+    }
+    .role-name {
+      font-size: 24px;
+    }
+    .role-mat {
+      font-size: 16px;
+    }
+    .role-txt {
+      font-size: 13px;
+    }
+    .artisans {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .art-ph {
+      width: 80vw;
+    }
+    .acq {
+      grid-template-columns: 1fr;
+    }
+    .acq-head {
+      position: static;
+    }
+    .acq-row {
+      grid-template-columns: 96px minmax(0, 1fr);
+      row-gap: 14px;
+    }
+    .acq-price {
+      grid-column: 2;
+    }
+    .acq-btn {
+      grid-column: 1 / -1;
+      justify-content: center;
+    }
     /* mobile : les deux cartes l'une sous l'autre, chacune sur la moitié de la hauteur restante */
-    .next { --head: 212px; --g: 16px; padding-top: 84px; padding-bottom: 20px; }
-    .next .sec-head { gap: 4px; margin-bottom: 16px; }
-    .next .h2 { font-size: clamp(26px, 7.6vw, 40px); }
-    .cards { grid-template-columns: 1fr; gap: 28px; }
-    .card-arrow { display: none; }
-    .card-img { width: min(62%, (100svh - var(--head)) * .4); }
-    .card-txt { gap: 8px; padding-top: 8px; }
+    .next {
+      --head: 212px;
+      --g: 16px;
+      padding-top: 84px;
+      padding-bottom: 20px;
+    }
+    .next .sec-head {
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .next .h2 {
+      font-size: clamp(26px, 7.6vw, 40px);
+    }
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .card-arrow {
+      display: none;
+    }
+    .card-img {
+      width: min(62%, (100svh - var(--head)) * 0.4);
+    }
+    .card-txt {
+      gap: 8px;
+      padding-top: 8px;
+    }
     /* 2 ter · étapes : tête centrée, deux colonnes (métal, cuir), une ligne par geste */
-  .etapes { padding-block: clamp(96px, 16vh, 200px); }
-  .et-head { text-align: center; max-width: 60ch; margin: 0 auto clamp(56px, 9vh, 104px); display: grid; justify-items: center; gap: 20px; }
-  .et-head .eyebrow { margin: 0; }
-  .et-t { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6.4vw, 112px); line-height: 0.95; letter-spacing: -0.02em; margin: 0; max-width: 14ch; }
-  .et-intro { margin: 0; max-width: 46ch; }
-  .et-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); }
-  .et-col-t { margin: 0 0 8px; color: var(--bone-dim); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
-  .et-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .et-item { display: grid; grid-template-columns: 3.2em 1fr; column-gap: 16px; row-gap: 6px; padding: clamp(20px, 3vh, 32px) 0; border-bottom: 1px solid var(--line); transition: background-color .5s var(--ease); }
-  .et-n { grid-row: span 2; color: var(--bone-dim); font-size: 12px; padding-top: .7em; }
-  .et-name { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 40px); line-height: 1; letter-spacing: -0.01em; margin: 0; transition: transform .6s var(--ease); }
-  .et-txt { margin: 0; max-width: 44ch; }
-  @media (hover: hover) { .et-item:hover .et-name { transform: translateX(10px); } }
-  @media (max-width: 900px) { .et-cols { grid-template-columns: 1fr; } }
-  .card-name { font-size: 32px; }
-    .card-line { font-size: 13px; line-height: 1.4; }
-    .card-foot { gap: 8px; }
-    .card-price { font-size: 22px; }
-    .card-meta { font-size: 10px; }
-    .card-foot .link-line { font-size: 10px; letter-spacing: .04em; }
+    .etapes {
+      padding-block: clamp(96px, 16vh, 200px);
+    }
+    .et-head {
+      text-align: center;
+      max-width: 60ch;
+      margin: 0 auto clamp(56px, 9vh, 104px);
+      display: grid;
+      justify-items: center;
+      gap: 20px;
+    }
+    .et-head .eyebrow {
+      margin: 0;
+    }
+    .et-t {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(44px, 6.4vw, 112px);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin: 0;
+      max-width: 14ch;
+    }
+    .et-intro {
+      margin: 0;
+      max-width: 46ch;
+    }
+    .et-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(32px, 5vw, 96px);
+    }
+    .et-col-t {
+      margin: 0 0 8px;
+      color: var(--bone-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+    }
+    .et-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+    }
+    .et-item {
+      display: grid;
+      grid-template-columns: 3.2em 1fr;
+      column-gap: 16px;
+      row-gap: 6px;
+      padding: clamp(20px, 3vh, 32px) 0;
+      border-bottom: 1px solid var(--line);
+      transition: background-color 0.5s var(--ease);
+    }
+    .et-n {
+      grid-row: span 2;
+      color: var(--bone-dim);
+      font-size: 12px;
+      padding-top: 0.7em;
+    }
+    .et-name {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(26px, 2.4vw, 40px);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      margin: 0;
+      transition: transform 0.6s var(--ease);
+    }
+    .et-txt {
+      margin: 0;
+      max-width: 44ch;
+    }
+    @media (hover: hover) {
+      .et-item:hover .et-name {
+        transform: translateX(10px);
+      }
+    }
+    @media (max-width: 900px) {
+      .et-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card-name {
+      font-size: 32px;
+    }
+    .card-line {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .card-foot {
+      gap: 8px;
+    }
+    .card-price {
+      font-size: 22px;
+    }
+    .card-meta {
+      font-size: 10px;
+    }
+    .card-foot .link-line {
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
   }
 </style>

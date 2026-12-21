@@ -17,7 +17,13 @@
  *   PREORDER_SHIP_DATE       ex. « 15 mars 2027 », obligatoire si PREORDER_STRATEGY=payment
  */
 import Stripe from 'stripe';
-import { catalog, findVariant, isCatalogSlug, FREE_SHIPPING_COUNTRIES, type CatalogItem } from '../src/data/catalog';
+import {
+  catalog,
+  findVariant,
+  isCatalogSlug,
+  FREE_SHIPPING_COUNTRIES,
+  type CatalogItem,
+} from '../src/data/catalog';
 
 type Env = Record<string, string | undefined>;
 
@@ -53,7 +59,15 @@ const stripeFor = (env: Env) =>
     // apiVersion : laisser celle épinglée par le SDK, ou fixer explicitement la version du compte.
   });
 
-type Body = { slug?: string; quantity?: number; variant?: string | null; delivery?: 'shipping' | 'pickup'; country?: string; email?: string; name?: string };
+type Body = {
+  slug?: string;
+  quantity?: number;
+  variant?: string | null;
+  delivery?: 'shipping' | 'pickup';
+  country?: string;
+  email?: string;
+  name?: string;
+};
 
 // ---------------------------------------------------------------------------------------------
 // POST /create-checkout-session
@@ -68,17 +82,25 @@ export async function createCheckoutSession(req: Request, env: Env): Promise<Res
   if (!body.slug || !isCatalogSlug(body.slug)) return json({ error: 'Pièce inconnue.' }, 400, env);
   const item: CatalogItem = catalog[body.slug];
   const quantity = Number(body.quantity ?? 1);
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > item.maxQuantity) return json({ error: 'Quantité invalide.' }, 400, env);
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > item.maxQuantity)
+    return json({ error: 'Quantité invalide.' }, 400, env);
   const variant = item.variants.length ? findVariant(item, body.variant ?? null) : undefined;
   if (item.variants.length && !variant) return json({ error: 'Coloris invalide.' }, 400, env);
   const delivery = body.delivery === 'pickup' ? 'pickup' : 'shipping';
   const country = (body.country ?? 'FR').toUpperCase();
-  if (delivery === 'shipping' && !item.shippingCountries.includes(country)) return json({ error: 'Pays non desservi.' }, 400, env);
-  const email = body.email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email) ? body.email : undefined;
+  if (delivery === 'shipping' && !item.shippingCountries.includes(country))
+    return json({ error: 'Pays non desservi.' }, 400, env);
+  const email =
+    body.email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email) ? body.email : undefined;
 
   // 2. Stock de l'édition (vendus + sessions ouvertes).
   const committed = await editionStore.committed(item.slug);
-  if (committed + quantity > item.edition) return json({ error: 'L’édition est complète. Écrivez-nous pour être prévenu d’une prochaine série.' }, 409, env);
+  if (committed + quantity > item.edition)
+    return json(
+      { error: 'L’édition est complète. Écrivez-nous pour être prévenu d’une prochaine série.' },
+      409,
+      env,
+    );
 
   const stripe = stripeFor(env);
   const site = env.SITE_URL!.replace(/\/$/, '');
@@ -98,7 +120,15 @@ export async function createCheckoutSession(req: Request, env: Env): Promise<Res
   // 3. Précommande : stratégie choisie par la marque.
   if (item.mode === 'preorder') {
     const strategy = env.PREORDER_STRATEGY ?? 'closed';
-    if (strategy === 'closed') return json({ error: 'La précommande n’est pas encore ouverte. Laissez-nous votre e-mail, nous vous prévenons.' }, 409, env);
+    if (strategy === 'closed')
+      return json(
+        {
+          error:
+            'La précommande n’est pas encore ouverte. Laissez-nous votre e-mail, nous vous prévenons.',
+        },
+        409,
+        env,
+      );
     if (strategy === 'setup') {
       // Enregistre la carte sans débit ; PaymentIntent off_session à l'expédition (voir la doc).
       const session = await stripe.checkout.sessions.create(
@@ -110,8 +140,16 @@ export async function createCheckoutSession(req: Request, env: Env): Promise<Res
           locale: 'fr',
           client_reference_id: `${item.slug}-${variant?.id ?? 'standard'}`,
           metadata,
-          setup_intent_data: { metadata, description: `Précommande ${item.name} ${variant?.name ?? ''}`.trim() },
-          custom_text: { submit: { message: 'Aucun débit aujourd’hui. Votre carte sera débitée à l’expédition ; nous vous préviendrons avant.' } },
+          setup_intent_data: {
+            metadata,
+            description: `Précommande ${item.name} ${variant?.name ?? ''}`.trim(),
+          },
+          custom_text: {
+            submit: {
+              message:
+                'Aucun débit aujourd’hui. Votre carte sera débitée à l’expédition ; nous vous préviendrons avant.',
+            },
+          },
           success_url: `${site}/commande/merci?session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${site}/commande/${item.slug}${variant ? `?coloris=${variant.id}` : ''}`,
           expires_at: expiresAt,
@@ -121,7 +159,8 @@ export async function createCheckoutSession(req: Request, env: Env): Promise<Res
       await editionStore.hold(item.slug, session.id, quantity, expiresAt);
       return json({ url: session.url }, 200, env);
     }
-    if (strategy === 'payment' && !env.PREORDER_SHIP_DATE) return json({ error: 'Date d’expédition non définie.' }, 500, env);
+    if (strategy === 'payment' && !env.PREORDER_SHIP_DATE)
+      return json({ error: 'Date d’expédition non définie.' }, 500, env);
     // strategy === 'payment' : on continue avec le flux normal, date d'expédition affichée.
   }
 
@@ -134,7 +173,10 @@ export async function createCheckoutSession(req: Request, env: Env): Promise<Res
         price_data: {
           currency: item.currency,
           unit_amount: item.unitAmount,
-          product_data: { name: `${item.kindLabel} ${item.name}${variant ? ` · ${variant.name}` : ''}`, metadata },
+          product_data: {
+            name: `${item.kindLabel} ${item.name}${variant ? ` · ${variant.name}` : ''}`,
+            metadata,
+          },
         },
       };
 
@@ -144,12 +186,21 @@ export async function createCheckoutSession(req: Request, env: Env): Promise<Res
       ? {} // remise à l'atelier : pas d'adresse, pas de frais
       : {
           // On restreint au pays choisi : la règle « offerte en France » reste vraie.
-          shipping_address_collection: { allowed_countries: [country] as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] },
-          shipping_options: [{ shipping_rate: free ? env.SHIPPING_RATE_FR! : env.SHIPPING_RATE_EU! }],
+          shipping_address_collection: {
+            allowed_countries: [
+              country,
+            ] as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[],
+          },
+          shipping_options: [
+            { shipping_rate: free ? env.SHIPPING_RATE_FR! : env.SHIPPING_RATE_EU! },
+          ],
           phone_number_collection: { enabled: true }, // utile au transporteur
         };
 
-  const shipLine = item.mode === 'preorder' ? `Précommande : expédition au plus tard le ${env.PREORDER_SHIP_DATE}.` : `${item.leadTime}.`;
+  const shipLine =
+    item.mode === 'preorder'
+      ? `Précommande : expédition au plus tard le ${env.PREORDER_SHIP_DATE}.`
+      : `${item.leadTime}.`;
 
   const session = await stripe.checkout.sessions.create(
     {
@@ -162,10 +213,22 @@ export async function createCheckoutSession(req: Request, env: Env): Promise<Res
       submit_type: 'pay',
       client_reference_id: `${item.slug}-${variant?.id ?? 'standard'}`,
       metadata,
-      payment_intent_data: { metadata, description: `${item.kindLabel} ${item.name}${variant ? ` ${variant.name}` : ''} ×${quantity}` },
+      payment_intent_data: {
+        metadata,
+        description: `${item.kindLabel} ${item.name}${variant ? ` ${variant.name}` : ''} ×${quantity}`,
+      },
       custom_text: {
-        submit: { message: `${shipLine} Édition numérotée de ${item.edition} : numéro attribué à l’expédition, certificat joint.` },
-        ...(delivery === 'shipping' ? { shipping_address: { message: 'Livraison en France et en Europe. Pour une remise à l’atelier, revenez à l’étape précédente.' } } : {}),
+        submit: {
+          message: `${shipLine} Édition numérotée de ${item.edition} : numéro attribué à l’expédition, certificat joint.`,
+        },
+        ...(delivery === 'shipping'
+          ? {
+              shipping_address: {
+                message:
+                  'Livraison en France et en Europe. Pour une remise à l’atelier, revenez à l’étape précédente.',
+              },
+            }
+          : {}),
       },
       success_url: `${site}/commande/merci?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}/commande/${item.slug}${variant ? `?coloris=${variant.id}` : ''}`,
@@ -193,7 +256,13 @@ export async function stripeWebhook(req: Request, env: Env): Promise<Response> {
   if (!signature) return new Response('Signature manquante', { status: 400 });
   let event: Stripe.Event;
   try {
-    event = await stripe.webhooks.constructEventAsync(await req.text(), signature, env.STRIPE_WEBHOOK_SECRET!, undefined, Stripe.createSubtleCryptoProvider());
+    event = await stripe.webhooks.constructEventAsync(
+      await req.text(),
+      signature,
+      env.STRIPE_WEBHOOK_SECRET!,
+      undefined,
+      Stripe.createSubtleCryptoProvider(),
+    );
   } catch {
     return new Response('Signature invalide', { status: 400 });
   }
@@ -208,9 +277,13 @@ export async function stripeWebhook(req: Request, env: Env): Promise<Response> {
       const numbers = await editionStore.confirm(session.id); // idempotent : Stripe peut renvoyer l'événement
       const label = numbers.map((n) => String(n).padStart(2, '0')).join(', ');
       if (typeof session.payment_intent === 'string')
-        await stripe.paymentIntents.update(session.payment_intent, { metadata: { exemplaires: label } });
+        await stripe.paymentIntents.update(session.payment_intent, {
+          metadata: { exemplaires: label },
+        });
       if (typeof session.setup_intent === 'string')
-        await stripe.setupIntents.update(session.setup_intent, { metadata: { exemplaires: label } });
+        await stripe.setupIntents.update(session.setup_intent, {
+          metadata: { exemplaires: label },
+        });
       // + e-mail à l'atelier (Michel / Armonie), réponse au client sous 48 h.
       break;
     }

@@ -9,7 +9,9 @@ export function GET() {
   // `reload` : sans lui, le nouveau cache se remplirait avec les pages d'avant, gardées 10 min par le navigateur.
   const version = Date.now().toString(36);
   // Préchargement : accueil, contact et les deux fiches (le GLB reste hors cache).
-  const precache = ['/', '/contact/', '/artisans/', ...pieces.map((p) => `/pieces/${p.slug}/`)].map(u);
+  const precache = ['/', '/contact/', '/artisans/', ...pieces.map((p) => `/pieces/${p.slug}/`)].map(
+    u,
+  );
   const body = `const CACHE = 'mnbp-${version}';
 const PRECACHE = ${JSON.stringify(precache)};
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((x) => new Request(x, { cache: 'reload' })))).then(() => self.skipWaiting())); });

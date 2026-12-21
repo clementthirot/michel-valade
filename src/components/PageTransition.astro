@@ -5,12 +5,18 @@
 // Le script en tête (Base.astro) pose .pt-cover avant le premier rendu quand on
 // arrive d'une autre page du site, pour que l'écran reste couvert pendant le chargement.
 ---
-<div class="pt" aria-hidden="true"><i class="pt-col"></i><i class="pt-col"></i><i class="pt-col"></i></div>
+
+<div class="pt" aria-hidden="true">
+  <i class="pt-col"></i>
+  <i class="pt-col"></i>
+  <i class="pt-col"></i>
+</div>
 <script>
   const root = document.documentElement;
   const cols = [...document.querySelectorAll<HTMLElement>('.pt-col')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const DUR = 650, STAGGER = 90;
+  const DUR = 650,
+    STAGGER = 90;
   const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)';
   let busy = false;
 
@@ -19,7 +25,12 @@
   function sweep(from: string, to: string, origin: string) {
     const anims = cols.map((c, i) => {
       c.style.transformOrigin = origin;
-      return c.animate([{ transform: from }, { transform: to }], { duration: DUR, delay: i * STAGGER, easing: EASE, fill: 'both' });
+      return c.animate([{ transform: from }, { transform: to }], {
+        duration: DUR,
+        delay: i * STAGGER,
+        easing: EASE,
+        fill: 'both',
+      });
     });
     return anims[anims.length - 1].finished;
   }
@@ -27,14 +38,18 @@
   // sortie : les colonnes repartent vers le haut
   function reveal() {
     if (!root.classList.contains('pt-cover')) return;
-    if (reduce.matches) { root.classList.remove('pt-cover'); return; }
+    if (reduce.matches) {
+      root.classList.remove('pt-cover');
+      return;
+    }
     const done = sweep('scaleY(1)', 'scaleY(0)', '50% 0%');
     root.classList.remove('pt-cover');
     done.then(() => cols.forEach((c) => c.getAnimations().forEach((a) => a.cancel())));
   }
 
   function eligible(a: HTMLAnchorElement, e: MouseEvent) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return false;
     if (a.target && a.target !== '_self') return false;
     if (a.hasAttribute('download') || a.dataset.noTransition !== undefined) return false;
     const url = new URL(a.href, location.href);
@@ -49,7 +64,12 @@
     e.preventDefault();
     if (busy) return;
     busy = true;
-    const go = () => { try { sessionStorage.setItem('pt', '1'); } catch {} location.href = a.href; };
+    const go = () => {
+      try {
+        sessionStorage.setItem('pt', '1');
+      } catch {}
+      location.href = a.href;
+    };
     if (reduce.matches) return go();
     root.classList.add('pt-lock');
     sweep('scaleY(0)', 'scaleY(1)', '50% 100%').then(go);
@@ -60,12 +80,19 @@
     if (!e.persisted) return;
     busy = false;
     root.classList.remove('pt-lock');
-    if (cols[0].getAnimations().length) { root.classList.add('pt-cover'); cols.forEach((c) => c.getAnimations().forEach((a) => a.cancel())); reveal(); }
+    if (cols[0].getAnimations().length) {
+      root.classList.add('pt-cover');
+      cols.forEach((c) => c.getAnimations().forEach((a) => a.cancel()));
+      reveal();
+    }
   });
 
   // arrivée : on attend un rendu (polices et images du haut) puis on découvre
   if (root.classList.contains('pt-cover')) {
     const start = () => requestAnimationFrame(() => requestAnimationFrame(reveal));
-    Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 600))]).then(start);
+    Promise.race([
+      document.fonts?.ready ?? Promise.resolve(),
+      new Promise((r) => setTimeout(r, 600)),
+    ]).then(start);
   }
 </script>

@@ -13,52 +13,211 @@ const links = [
 ];
 const here = Astro.url.pathname.replace(/\/$/, '');
 ---
+
 <header class="hdr wrap">
-  <a href={u('/')} class="mark" aria-label={`${SITE_NAME}, accueil`}><span class="serif">{SITE_NAME}</span></a>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <a href={u('/')} class="mark" aria-label={`${SITE_NAME}, accueil`}>
+    <span class="serif">{SITE_NAME}</span>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+    Menu
+  </button>
   <nav id="menu" class="menu" aria-label="Menu principal">
     <ul>
       {links.map((l, i) => (
-        <li style={`--i:${i}`}><a class={l.bouton ? 'rdv' : undefined} href={u(l.path)} aria-current={here === u(l.path) ? 'page' : undefined}>{l.label}</a></li>
+        <li style={`--i:${i}`}>
+          <a
+            class={l.bouton ? 'rdv' : undefined}
+            href={u(l.path)}
+            aria-current={here === u(l.path) ? 'page' : undefined}
+          >
+            {l.label}
+          </a>
+        </li>
       ))}
     </ul>
-    <p class="eyebrow">{COLLECTION} · {t.signature}</p>
+    <p class="eyebrow">
+      {COLLECTION} · {t.signature}
+    </p>
   </nav>
 </header>
 <style>
   /* Transparent en haut de page et sur l'ouverture de l'accueil, puis fond clair uni : lisible sur photo et sur cuir. */
-  .hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 24px; height: 84px; color: var(--bone); border-bottom: 1px solid transparent; transition: height .5s var(--ease), background-color .4s, border-color .4s; }
-  .hdr.is-solid { height: 68px; background-color: var(--ink); border-color: var(--line); }
-  .mark { position: relative; z-index: 1; margin-right: auto; padding-block: 8px; font-size: 28px; line-height: 1.2; letter-spacing: 0.02em; white-space: nowrap; }
-  .hdr a:focus-visible, .menu-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .menu-btn { display: none; }
+  .hdr {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 84px;
+    color: var(--bone);
+    border-bottom: 1px solid transparent;
+    transition:
+      height 0.5s var(--ease),
+      background-color 0.4s,
+      border-color 0.4s;
+  }
+  .hdr.is-solid {
+    height: 68px;
+    background-color: var(--ink);
+    border-color: var(--line);
+  }
+  .mark {
+    position: relative;
+    z-index: 1;
+    margin-right: auto;
+    padding-block: 8px;
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .hdr a:focus-visible,
+  .menu-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  .menu-btn {
+    display: none;
+  }
 
   @media (min-width: 901px) {
-    .menu ul { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 40px); list-style: none; margin: 0; padding: 0; font-size: 15px; font-weight: 400; white-space: nowrap; }
-    .menu a { display: flex; align-items: center; min-height: 44px; text-decoration: underline transparent 1px; text-underline-offset: 7px; transition: text-decoration-color .3s, background-color .4s, color .4s; }
-    .menu a:hover, .menu a[aria-current] { text-decoration-color: currentColor; }
-    .menu .rdv { min-height: 42px; padding-inline: 18px; border: 1px solid currentColor; text-decoration: none; }
-    .menu .rdv:hover { background: var(--btn-on); border-color: var(--btn-on); color: var(--btn-on-txt); }
-    .menu .eyebrow { display: none; }
+    .menu ul {
+      display: flex;
+      align-items: center;
+      gap: clamp(20px, 2.6vw, 40px);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 15px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .menu a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      text-decoration: underline transparent 1px;
+      text-underline-offset: 7px;
+      transition:
+        text-decoration-color 0.3s,
+        background-color 0.4s,
+        color 0.4s;
+    }
+    .menu a:hover,
+    .menu a[aria-current] {
+      text-decoration-color: currentColor;
+    }
+    .menu .rdv {
+      min-height: 42px;
+      padding-inline: 18px;
+      border: 1px solid currentColor;
+      text-decoration: none;
+    }
+    .menu .rdv:hover {
+      background: var(--btn-on);
+      border-color: var(--btn-on);
+      color: var(--btn-on-txt);
+    }
+    .menu .eyebrow {
+      display: none;
+    }
   }
 
   @media (max-width: 900px) {
-    .menu-btn { position: relative; z-index: 1; display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 400; }
-    .menu-btn { background: none; border: 0; padding: 0; color: inherit; font-family: inherit; line-height: inherit; letter-spacing: inherit; cursor: pointer; }
+    .menu-btn {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: 400;
+    }
+    .menu-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-family: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+    }
     /* visibility : les liens du panneau fermé ne reçoivent pas le focus */
-    .menu { position: fixed; inset: 0; overflow-y: auto; background: linear-gradient(160deg, var(--ivoire), var(--ink-2)); display: flex; flex-direction: column; padding: 100px var(--gutter) 40px; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path 1s var(--ease), visibility 0s 1s; }
-    :global(body.menu-open) { overflow: hidden; }
-    :global(body.menu-open) .menu { clip-path: inset(0); visibility: visible; transition-delay: 0s; }
-    .menu ul { list-style: none; margin: auto 0 48px; padding: 0; }
-    .menu li { overflow: hidden; }
-    .menu a { display: inline-block; padding-block: 4px; font-family: var(--serif); font-size: clamp(40px, 7vw, 64px); line-height: 1.1; transform: translateY(110%); transition: transform 1s var(--ease) calc(var(--i) * 70ms + 200ms), color .4s; }
-    .menu a:hover, .menu a[aria-current] { color: var(--cognac); font-style: normal; }
-    .menu a:focus-visible { outline-offset: -2px; }
-    :global(body.menu-open) .menu a { transform: none; }
-    .menu .eyebrow { margin: 0 0 auto; }
+    .menu {
+      position: fixed;
+      inset: 0;
+      overflow-y: auto;
+      background: linear-gradient(160deg, var(--ivoire), var(--ink-2));
+      display: flex;
+      flex-direction: column;
+      padding: 100px var(--gutter) 40px;
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+      transition:
+        clip-path 1s var(--ease),
+        visibility 0s 1s;
+    }
+    :global(body.menu-open) {
+      overflow: hidden;
+    }
+    :global(body.menu-open) .menu {
+      clip-path: inset(0);
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    .menu ul {
+      list-style: none;
+      margin: auto 0 48px;
+      padding: 0;
+    }
+    .menu li {
+      overflow: hidden;
+    }
+    .menu a {
+      display: inline-block;
+      padding-block: 4px;
+      font-family: var(--serif);
+      font-size: clamp(40px, 7vw, 64px);
+      line-height: 1.1;
+      transform: translateY(110%);
+      transition:
+        transform 1s var(--ease) calc(var(--i) * 70ms + 200ms),
+        color 0.4s;
+    }
+    .menu a:hover,
+    .menu a[aria-current] {
+      color: var(--cognac);
+      font-style: normal;
+    }
+    .menu a:focus-visible {
+      outline-offset: -2px;
+    }
+    :global(body.menu-open) .menu a {
+      transform: none;
+    }
+    .menu .eyebrow {
+      margin: 0 0 auto;
+    }
   }
-  @media (max-width: 640px) { .hdr { gap: 18px; } .mark { font-size: 25px; } }
-  @media (prefers-reduced-motion: reduce) { .hdr, .menu, .menu a { transition: none !important; } }
+  @media (max-width: 640px) {
+    .hdr {
+      gap: 18px;
+    }
+    .mark {
+      font-size: 25px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hdr,
+    .menu,
+    .menu a {
+      transition: none !important;
+    }
+  }
 </style>
 <script>
   import { BP_MOBILE } from '../scripts/env';
@@ -71,15 +230,28 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     btn.setAttribute('aria-expanded', String(open));
     btn.textContent = open ? 'Fermer' : 'Menu';
     // panneau ouvert : le reste de la page sort du parcours clavier
-    document.querySelectorAll<HTMLElement>('main, footer').forEach((el) => { el.inert = open; });
+    document.querySelectorAll<HTMLElement>('main, footer').forEach((el) => {
+      el.inert = open;
+    });
   });
   // fermer passe toujours par le bouton : reveal.ts écoute son clic pour relancer Lenis
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { btn.click(); btn.focus(); } });
-  matchMedia(`(max-width: ${BP_MOBILE}px)`).addEventListener('change', (e) => { if (!e.matches && isOpen()) btn.click(); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) {
+      btn.click();
+      btn.focus();
+    }
+  });
+  matchMedia(`(max-width: ${BP_MOBILE}px)`).addEventListener('change', (e) => {
+    if (!e.matches && isOpen()) btn.click();
+  });
 
   // Fond clair dès qu'on quitte le haut de page ; sur l'accueil, seulement après l'ouverture épinglée (chaise plein écran)
   const hook = document.getElementById('hook');
-  const solid = () => hdr.classList.toggle('is-solid', hook ? hook.getBoundingClientRect().bottom < innerHeight - 24 : scrollY > 24);
+  const solid = () =>
+    hdr.classList.toggle(
+      'is-solid',
+      hook ? hook.getBoundingClientRect().bottom < innerHeight - 24 : scrollY > 24,
+    );
   addEventListener('scroll', solid, { passive: true });
   solid();
 </script>
