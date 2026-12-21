@@ -75,39 +75,41 @@ import Base from '../layouts/Base.astro';
   </section>
 </Base>
 
+{/* en ligne : le motif demandé dans l'adresse est coché avant le premier affichage */}
 <script is:inline>
-  (function () {
-    var form = document.getElementById('contact-form');
-    var thanks = document.getElementById('contact-thanks');
-    var dateField = form.querySelector('.date-field');
-    var motif = new URLSearchParams(location.search).get('motif');
-    if (motif === 'rdv') motif = 'rendez-vous';
-    // arrivée depuis une fiche pièce : on pré-remplit le message avec son nom
-    var piece = new URLSearchParams(location.search).get('piece');
-    var sel = form.querySelector('select[name="piece"]');
-    if (piece && sel.querySelector('option[value="' + piece + '"]')) sel.value = piece;
-    var radio = motif && form.querySelector('input[name="motif"][value="' + motif + '"]');
-    if (radio) radio.checked = true;
-    function sync() {
-      var v = form.querySelector('input[name="motif"]:checked').value;
-      dateField.hidden = v !== 'rendez-vous';
-    }
-    form.addEventListener('change', sync);
-    sync();
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-      }
+  (() => {
+    const form = document.getElementById('contact-form');
+    const thanks = document.getElementById('contact-thanks');
+    const params = new URLSearchParams(location.search);
+
+    const selectReason = () => {
+      const reason = params.get('motif') === 'rdv' ? 'rendez-vous' : params.get('motif');
+      const choice = [...form.elements.motif].find(({ value }) => value === reason);
+      if (choice) choice.checked = true;
+    };
+    const selectPiece = () => {
+      const { piece } = form.elements;
+      const known = [...piece.options].some(({ value }) => value === params.get('piece'));
+      if (known) piece.value = params.get('piece');
+    };
+    const showDateForAppointment = () => {
+      form.querySelector('.date-field').hidden = form.elements.motif.value !== 'rendez-vous';
+    };
+    const showThanks = () => {
+      form.hidden = true;
+      thanks.hidden = false;
+      requestAnimationFrame(() => thanks.classList.add('in'));
+    };
+
+    selectReason();
+    selectPiece();
+    showDateForAppointment();
+    form.addEventListener('change', showDateForAppointment);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
       form.classList.add('leaving');
-      setTimeout(function () {
-        form.hidden = true;
-        thanks.hidden = false;
-        requestAnimationFrame(function () {
-          thanks.classList.add('in');
-        });
-      }, 600);
+      setTimeout(showThanks, 600);
     });
   })();
 </script>

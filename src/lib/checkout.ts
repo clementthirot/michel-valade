@@ -1,8 +1,8 @@
 // Couche d'abstraction du paiement. Aucune clé ici : le site est statique.
 //
-//  - demoProvider (par défaut) : aucun appel réseau, aucun débit. La commande est gardée dans
+//  - openDemoCheckout (par défaut) : aucun appel réseau, aucun débit. La commande est gardée dans
 //    sessionStorage et l'on redirige vers /commande/merci?demo=1&ref=…
-//  - stripeProvider : POST JSON vers PUBLIC_CHECKOUT_ENDPOINT, une fonction serveur qui crée la
+//  - openStripeCheckout : POST JSON vers PUBLIC_CHECKOUT_ENDPOINT, une fonction serveur qui crée la
 //    Checkout Session (voir functions/create-checkout-session.ts et docs/stripe-checkout.md)
 //    et renvoie { url } ; on redirige alors vers la page Stripe hébergée.
 //
@@ -24,6 +24,7 @@ import {
   computeTotals,
   findVariant,
   isCatalogSlug,
+  type CatalogItem,
   type CatalogSlug,
   type Delivery,
   type OrderLine,
@@ -39,12 +40,8 @@ export type Order = {
   name: string;
 };
 
-export type CheckoutSession = { url: string };
-
-export interface CheckoutProvider {
-  readonly id: 'demo' | 'stripe';
-  createSession(order: Order): Promise<CheckoutSession>;
-}
+/** Ouvre le paiement et renvoie l'adresse où envoyer le client. */
+type CheckoutProvider = (order: Order) => Promise<string>;
 
 export class CheckoutError extends Error {
   constructor(
@@ -55,142 +52,117 @@ export class CheckoutError extends Error {
   }
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Validation côté client. La fonction serveur refait ces contrôles : ne jamais s'y fier seule. */
-export function validateOrder(order: Order): Order {
-  const { line } = order;
-  if (!isCatalogSlug(line.slug)) throw new CheckoutError('Pièce inconnue.', 'slug');
-  const item = catalog[line.slug];
-  const q = Number(line.quantity);
-  if (!Number.isInteger(q) || q < 1 || q > item.maxQuantity)
+function validateOrder(order: Order): Order {
+  const { slug, quantity } = order.line;
+  if (!isCatalogSlug(slug)) throw new CheckoutError('Pièce inconnue.', 'slug');
+  const item = catalog[slug];
+  const variant = findVariant(item, order.line.variant)?.id ?? null;
+  const email = order.email.trim();
+  const name = order.name.trim();
+  const contactRequired = item.mode === 'preorder';
+
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > item.maxQuantity)
     throw new CheckoutError(
       item.maxQuantity === 1
         ? 'Une pièce par commande.'
         : `De 1 à ${item.maxQuantity} pièces par commande.`,
       'quantity',
     );
-  let variant: string | null = null;
-  if (item.variants.length) {
-    const v = findVariant(item, line.variant);
-    if (!v) throw new CheckoutError('Choisissez un coloris.', 'variant');
-    variant = v.id;
-  }
+  if (item.variants.length && !variant)
+    throw new CheckoutError('Choisissez un coloris.', 'variant');
   if (order.delivery === 'shipping' && !item.shippingCountries.includes(order.country))
     throw new CheckoutError(
       'Nous livrons en France et dans l’Union européenne. Pour un autre pays, écrivez-nous.',
       'country',
     );
-  const email = order.email.trim();
-  const name = order.name.trim();
-  const contactRequired = item.mode === 'preorder';
-  if ((contactRequired || email) && !EMAIL_RE.test(email))
+  if ((contactRequired || email) && !EMAIL_PATTERN.test(email))
     throw new CheckoutError('Indiquez une adresse e-mail valide.', 'email');
   if (contactRequired && name.length < 2) throw new CheckoutError('Indiquez votre nom.', 'name');
-  return { ...order, line: { slug: line.slug, quantity: q, variant }, email, name };
+  return { ...order, line: { slug, quantity, variant }, email, name };
 }
 
 /** Commande démo, lue par /commande/merci. */
 export type DemoOrderRecord = {
   ref: string;
-  slug: CatalogSlug;
-  mode: 'payment' | 'preorder';
+  mode: CatalogItem['mode'];
   piece: string;
   variant: string | null; // libellé
   quantity: number;
   totals: OrderTotals;
   delivery: Delivery;
-  country: string;
-  email: string;
-  name: string;
-  createdAt: string;
 };
-export const DEMO_STORAGE_KEY = 'mnbp:checkout-demo';
+const DEMO_STORAGE_KEY = 'mnbp:checkout-demo';
 
-const makeRef = (slug: CatalogSlug) => {
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `${slug === 'aplomb' ? 'APL' : 'FER'}-${Date.now().toString(36).toUpperCase().slice(-5)}${rand}`;
-};
-
-export const demoProvider: CheckoutProvider = {
-  id: 'demo',
-  async createSession(raw) {
-    const order = validateOrder(raw);
-    const item = catalog[order.line.slug];
-    const ref = makeRef(item.slug);
-    const record: DemoOrderRecord = {
-      ref,
-      slug: item.slug,
-      mode: item.mode,
-      piece: item.name,
-      variant: item.variants.find((v) => v.id === order.line.variant)?.name ?? null,
-      quantity: order.line.quantity,
-      totals: computeTotals(order.line, order),
-      delivery: order.delivery,
-      country: order.country,
-      email: order.email,
-      name: order.name,
-      createdAt: new Date().toISOString(),
-    };
-    try {
-      sessionStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(record));
-    } catch {
-      /* navigation privée : la page merci affiche un texte générique */
-    }
-    return { url: u(`/commande/merci?demo=1&ref=${encodeURIComponent(ref)}`) };
-  },
+const openDemoCheckout: CheckoutProvider = async ({ line, delivery, country }) => {
+  const item = catalog[line.slug];
+  const record: DemoOrderRecord = {
+    ref: createReference(line.slug),
+    mode: item.mode,
+    piece: item.name,
+    variant: item.variants.find(({ id }) => id === line.variant)?.name ?? null,
+    quantity: line.quantity,
+    totals: computeTotals(line, { delivery, country }),
+    delivery,
+  };
+  try {
+    sessionStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(record));
+  } catch {
+    /* navigation privée : la page merci affiche un texte générique */
+  }
+  return u(`/commande/merci?demo=1&ref=${encodeURIComponent(record.ref)}`);
 };
 
-export const stripeProvider: CheckoutProvider = {
-  id: 'stripe',
-  async createSession(raw) {
-    const order = validateOrder(raw);
-    const endpoint = import.meta.env.PUBLIC_CHECKOUT_ENDPOINT;
-    if (!endpoint)
-      throw new CheckoutError(
-        'Le paiement en ligne n’est pas encore ouvert. Écrivez-nous, nous vous répondons sous 48 h.',
-      );
-    // On n'envoie que des identifiants : le serveur relit prix, Price IDs et stock.
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      // Une clé par tentative : un double clic ou un réseau capricieux ne crée pas deux sessions.
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
-      body: JSON.stringify({
-        slug: order.line.slug,
-        quantity: order.line.quantity,
-        variant: order.line.variant,
-        delivery: order.delivery,
-        country: order.country,
-        email: order.email || undefined,
-        name: order.name || undefined,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || typeof data.url !== 'string')
-      throw new CheckoutError(
-        data.error || 'Le paiement n’a pas pu être ouvert. Réessayez dans un instant.',
-      );
-    return { url: data.url };
-  },
-};
-
-export const providerId: 'demo' | 'stripe' =
-  import.meta.env.PUBLIC_CHECKOUT_PROVIDER === 'stripe' ? 'stripe' : 'demo';
-export const provider: CheckoutProvider = providerId === 'stripe' ? stripeProvider : demoProvider;
-
-/** Crée la session puis quitte la page (Stripe hébergé, ou page merci en démo). */
-export async function startCheckout(order: Order, p: CheckoutProvider = provider) {
-  const { url } = await p.createSession(order);
-  window.location.assign(url);
+function createReference(slug: CatalogSlug) {
+  const prefix = slug === 'aplomb' ? 'APL' : 'FER';
+  const time = Date.now().toString(36).slice(-5);
+  const random = Math.random().toString(36).slice(2, 6);
+  return `${prefix}-${time}${random}`.toUpperCase();
 }
 
-export function readDemoOrder(ref?: string | null): DemoOrderRecord | null {
+const openStripeCheckout: CheckoutProvider = async ({ line, delivery, country, email, name }) => {
+  const endpoint = import.meta.env.PUBLIC_CHECKOUT_ENDPOINT;
+  if (!endpoint)
+    throw new CheckoutError(
+      'Le paiement en ligne n’est pas encore ouvert. Écrivez-nous, nous vous répondons sous 48 h.',
+    );
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    // Une clé par tentative : un double clic ou un réseau capricieux ne crée pas deux sessions.
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+    // On n'envoie que des identifiants : le serveur relit prix, Price IDs et stock.
+    body: JSON.stringify({
+      ...line,
+      delivery,
+      country,
+      email: email || undefined,
+      name: name || undefined,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || typeof data.url !== 'string')
+    throw new CheckoutError(
+      data.error || 'Le paiement n’a pas pu être ouvert. Réessayez dans un instant.',
+    );
+  return data.url;
+};
+
+const openCheckout =
+  import.meta.env.PUBLIC_CHECKOUT_PROVIDER === 'stripe' ? openStripeCheckout : openDemoCheckout;
+
+/** Ouvre le paiement puis quitte la page (Stripe hébergé, ou page merci en démo). */
+export async function startCheckout(order: Order) {
+  location.assign(await openCheckout(validateOrder(order)));
+}
+
+export function readDemoOrder(ref: string | null): DemoOrderRecord | null {
   try {
-    const rec = JSON.parse(
+    const record: DemoOrderRecord | null = JSON.parse(
       sessionStorage.getItem(DEMO_STORAGE_KEY) || 'null',
-    ) as DemoOrderRecord | null;
-    if (!rec || (ref && rec.ref !== ref)) return null;
-    return rec;
+    );
+    return record && (!ref || record.ref === ref) ? record : null;
   } catch {
     return null;
   }

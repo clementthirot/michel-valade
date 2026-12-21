@@ -27,9 +27,9 @@ Fiche pièce ──► /commande/<slug>[?coloris=…] ──► lib/checkout.ts 
 
 | Fichier | Rôle |
 | --- | --- |
-| `src/data/catalog.ts` | Catalogue commande (montants en centimes, coloris, Price IDs, pays, délai, mention). Autonome, importable côté serveur. Garder les prix alignés avec `src/data/pieces.ts`. |
-| `src/lib/checkout.ts` | Interface `CheckoutProvider`, `demoProvider`, `stripeProvider`, validation client, `startCheckout()`. |
-| `src/pages/commande/[slug].astro` | Page de commande (aplomb, fermoir). |
+| `src/data/catalog.ts` | Catalogue commande (montants en centimes, coloris, Price IDs, pays, délai, mention). Autonome, importable côté serveur. `src/data/pieces.ts` y lit les prix. |
+| `src/lib/checkout.ts` | `startCheckout()` : validation client, puis `openDemoCheckout` ou `openStripeCheckout`. |
+| `src/pages/commande/[slug].astro` | Page de commande (aplomb, fermoir) ; formulaire : `src/scripts/order/form.ts`. |
 | `src/pages/commande/merci.astro` | Confirmation (lit la commande démo dans `sessionStorage`). |
 | `functions/create-checkout-session.ts` | Exemple de fonction serveur + webhook, **non branché**, hors build Astro. |
 

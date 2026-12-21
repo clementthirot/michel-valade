@@ -240,9 +240,6 @@ collections:
           - name: line
             label: "Accroche"
             widget: text
-          - name: teaser
-            label: "Texte court"
-            widget: text
           - name: intro
             label: "Description"
             widget: text
@@ -325,9 +322,6 @@ collections:
             widget: string
           - name: line
             label: "Accroche"
-            widget: text
-          - name: teaser
-            label: "Texte court"
             widget: text
           - name: intro
             label: "Description"

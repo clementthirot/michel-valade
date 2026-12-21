@@ -1,10 +1,11 @@
 ---
 // Scène des fiches (8 colonnes) : une galerie composée qui défile avec la page, ou le modèle 3D, et une bascule.
-// Ici : le markup et le style (parallaxe : data-parallax, fx.ts). La bascule et la 3D sont pilotées par pieces/[slug].astro.
+// Ici : le markup et le style (parallaxe : data-parallax, scripts/effects). La bascule et la 3D sont pilotées par scripts/piece/.
 // La composition (blocs, formats, cadrages) vient de `gallery` dans pieces.ts ; la première image de la galerie est la principale.
 // Mobile : les blocs gardent leur composition ; le premier se défait, pour placer le descriptif juste après l'image principale.
 import Photo from './Photo.astro';
-import { pad, spec, type Piece } from '../data/pieces';
+import { pad } from '../lib/format';
+import { spec, type Piece } from '../data/pieces';
 interface Props {
   piece: Piece;
 }
@@ -263,12 +264,78 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
     height: 100% !important;
     display: block;
   }
+  /* points d'intérêt posés sur la pièce (créés par scripts/scene3d/hotspots.ts) */
+  .viewer :global(.hs-dot) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 1px solid #141414;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    color: #141414;
+    cursor: pointer;
+    transition: opacity 0.5s var(--ease);
+    outline: none;
+    will-change: transform;
+  }
+  .viewer :global(.hs-dot::before) {
+    content: '';
+    position: absolute;
+    inset: -13px;
+    border-radius: 50%;
+  }
+  .viewer :global(.hs-dot::after) {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid #141414;
+    border-radius: 50%;
+    animation: hs-pulse 2.6s var(--ease) infinite;
+    pointer-events: none;
+  }
+  .viewer :global(.hs-dot.is-hidden) {
+    opacity: 0;
+    pointer-events: none;
+  }
   .viewer :global(.hs-tag) {
+    position: absolute;
+    left: calc(100% + 6px);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding: 5px 9px;
     background: var(--ivoire);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
   }
-  .viewer :global(.hs-tag::before) {
-    display: none;
+  .viewer :global(.hs-dot.is-active .hs-tag),
+  .viewer :global(.hs-dot:hover .hs-tag) {
+    opacity: 1;
+  }
+  .viewer :global(.hs-n) {
+    color: #b59a6a;
+  }
+  @keyframes hs-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
   }
   .v-load {
     position: absolute;
@@ -373,7 +440,8 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
       top: 0;
       height: 100%;
     }
-    .v-load:not(.err) {
+    .v-load:not(.err),
+    .viewer :global(.hs-dot::after) {
       animation: none;
     }
   }
@@ -418,7 +486,8 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
       width: auto;
       padding: 2px 12px;
     }
-    .hs-head {
+    .hs-head,
+    .viewer :global(.hs-l) {
       display: none;
     }
     .hs-list {

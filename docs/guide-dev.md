@@ -13,36 +13,54 @@ Les pièces retirées (galerie, entreprises, Halte, Lame) et l'ancienne page ate
 
 ```
 src/
+  pages/            Une page = un fichier .astro (markup + style). Son script ne fait qu'appeler scripts/<page>/.
+  components/       Header, Footer, PageTransition, Photo, FicheScene (galerie ou 3D de la fiche), Plan, ContactCard.
+  layouts/          Base.astro : <head>, SEO, et démarrage des scripts communs à toutes les pages.
+  textes/           Tous les textes (*.json), éditables sur /admin.
   data/
-    catalog.ts      Source unique des PRIX, ÉDITIONS, COLORIS, délais, mode (commande / précommande).
-                    Pur TypeScript : aussi importé par la fonction serveur de paiement.
-    pieces.ts       Éditorial des pièces (textes, points d'intérêt 3D, entretien, modèle GLB).
-                    Lit prix, édition et coloris dans catalog.ts : ne jamais les recopier.
-    site.ts         Nom de marque (Istel), les deux maisons et libellé de collection.
-  lib/
-    url.ts          u(path) : préfixe le base path (GitHub Pages). contactHref(motif, piece?).
-    format.ts       pad(n) → « 03 », formatAmount(centimes) → « 250 € ». Pur (serveur OK).
-    color.ts        hexToRgb(hex) pour les uniforms WebGL.
-    checkout.ts     Démarrage du paiement côté navigateur (démo ou Stripe).
+    catalog.ts        Source unique des PRIX, COLORIS, délais, mode (commande / précommande). Aussi lu par le serveur.
+    pieces.ts         Les deux pièces : photos, galerie, modèle 3D, points d'intérêt. Lit textes/ et catalog.ts.
+    photos.ts         Liste des photos et leurs textes alternatifs.
+    plan-drawings.ts  Dessins du plan de l'accueil, en centimètres.
+    swatches.ts       Nuancier de la page des artisans.
+    site.ts, typo.ts  Nom de marque et maisons ; polices du site.
+  lib/              Fonctions sans affichage : url.ts (u, contactHref, orderHref), format.ts, texte.ts (riche),
+                    checkout.ts (paiement), color.ts, math.ts, typo/ (polices).
   scripts/
-    env.ts          reduce, mobile, coarse, fontsReady, params, debug : lus une fois.
-    gsap.ts         gsap, ScrollTrigger, SplitText (plugins enregistrés une seule fois), EASE.
-    reveal.ts       Lenis + apparitions .reveal ; lance les recettes de texte.
-    text.ts         Recettes de texte (R1 lignes masquées, R2 compteur, R4 mot qui change).
-    fx.ts           Effets déclaratifs (data-*) : voile, cuir, flou, mots, rideau, parallaxe d'image.
-    plan.ts         Plans d'architecte tracés trait par trait (composant Plan).
-    strap.ts        Bandoulière du sac (physique ; raideur : constante STIFF).
-    viewer.ts       Viewer three.js (chaise + sac, rig caméra, points d'intérêt, plan de coupe).
-  components/       Header, Footer, PageTransition (trois colonnes), Photo (AVIF + WebP), FicheScene (galerie 2/3
-                    ou modèle 3D de la fiche), Plan (plans dessinés au scroll), ContactCard (carte contact en cuir).
-  layouts/Base.astro  <head>, SEO, JSON-LD, et démarrage des scripts globaux.
-  pages/            Accueil, pieces/[slug], commande/[slug], commande/merci, artisans, contact,
-                    mentions-legales, 404, r/[code] (QR codes), sw.js.
+    env.ts            reduce, mobile, coarse, fontsReady, params, debug : lus une fois.
+    gsap.ts, dom.ts   GSAP et ses plugins ; query() et queryAll().
+    reveal.ts         Défilement doux (Lenis), .reveal et data-r1.
+    effects/          Effets déclarés par des attributs data-* (§6) : text, sections, leather, veil.
+    home/             Ouverture épinglée de l'accueil (index.ts décrit l'enchaînement, scroll-timeline.ts le détaille).
+    plan/             Section « Le plan » de l'accueil : grille, planche, tracé, zoom sur les portraits.
+    piece/            Fiche produit : onglets photos / 3D, coloris, descriptif collant, modèle.
+    order/            Formulaire de commande et page de remerciement.
+    scene3d/          Scène three.js (§7) : viewer, caméra, lumières, chargement, sac, bandoulière, points d'intérêt.
+    scroll-follow.ts  Animation qui suit le scroll sans aller plus vite que sa durée.
+    stitching.ts      Relief des coutures, commun au sac 3D et au cuir en WebGL.
+    pointer-light.ts  Reflet qui suit la souris (nuancier).
+    typo-lab/         Panneau d'essai des polices (?typo), jamais chargé par un visiteur.
+  styles/global.css   Couleurs, polices, classes communes.
 functions/          Exemple de fonction serveur Stripe (hors build, non branchée).
-public/             models/ (GLB), draco/, photos/ (catalogue photo AVIF + WebP), snaps/og.jpg, llms.txt.
+public/             models/ (GLB), draco/, photos/, textures/, fonts/, admin/ (éditeur de textes), snaps/og.jpg.
 assets/models-source/  GLB d'origine, non compressés (archive ; ne pas servir).
-docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport et captures.
+shoot-blender/, tools/  Scènes Blender des photos et des modèles, traitement des images.
+docs/               Ce guide, paiement, photos, textes, typographies, anciennes captures.
 ```
+
+Par où commencer pour changer…
+
+| Je veux changer | Fichier |
+|---|---|
+| un texte | `/admin`, ou `src/textes/*.json` |
+| un prix, un coloris, un délai | `src/data/catalog.ts` |
+| les photos ou l'ordre de la galerie | `src/data/pieces.ts` |
+| une couleur, un espacement commun | `src/styles/global.css` |
+| le rythme de l'ouverture de l'accueil | `src/scripts/home/scroll-timeline.ts` |
+| les angles de caméra de l'accueil | `VIEWS` dans `src/scripts/home/chair-stage.ts` |
+| les angles de caméra d'une fiche | `src/scripts/piece/model-view.ts` |
+| la lumière de la 3D | `src/scripts/scene3d/studio.ts` |
+| la souplesse de la bandoulière | `src/scripts/scene3d/strap.ts` |
 
 ## 3. Règles d'or
 
@@ -56,7 +74,7 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 ## 4. Styles et thème
 
 - **Thème clair uniquement.** Les noms de tokens sont historiques : `--ink` est le **fond** clair, `--bone` est l'**encre** du texte. Ne pas les « corriger » à la main : un renommage se fait en une passe, partout, avec captures.
-- Tokens dans `src/styles/global.css` : `--ink`, `--ink-2`, `--bone`, `--bone-dim`, `--line`, `--ivoire`, `--encre`, `--pierre`, `--filet`, `--cognac`, `--laiton`, polices `--serif` / `--sans` / `--mono`, `--gutter`, `--ease`. **Pas de couleur en dur** dans une page si un token existe.
+- Tokens dans `src/styles/global.css` : `--ink`, `--ink-2`, `--bone`, `--bone-dim`, `--line`, `--ivoire`, `--encre`, `--pierre`, `--filet`, `--cognac`, `--sable`, polices `--serif` / `--sans` / `--mono`, `--gutter`, `--ease`. **Pas de couleur en dur** dans une page si un token existe.
 - Ambiances de section : `.light` (blanc-gris, objets 3D), `.warm` (ivoire, texte plus chaud). Ces classes redéfinissent les tokens ; une section n'en porte qu'une.
 - Classes communes dans `global.css` : `.display`, `.h2`, `.lead`, `.eyebrow`, `.mono`, `.muted`, `.wrap`, `.section`, `.btn`, `.btn.solid`, `.link-line`, `.reveal`. Les réutiliser plutôt que recopier leurs déclarations dans un `<style>` de page.
 - Styles de page dans le `<style>` scoped de la page. Pour viser une classe posée par le layout ou en JS (`.js`, `.intro`, `.menu-open`), écrire `:global(.js) .ma-classe` : sinon Astro ajoute l'attribut de scope et la règle ne s'applique jamais.
@@ -64,45 +82,44 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 
 ## 5. Données produit
 
-- Ajouter ou modifier un **prix, une édition, un coloris** : `src/data/catalog.ts` uniquement (`unitAmount` en centimes). `pieces.ts`, les fiches, le comparatif, la commande et la fonction serveur suivent.
-- Ajouter un **texte, un point d'intérêt, un modèle** : `src/data/pieces.ts`. Les coordonnées des points d'intérêt se calent avec `?debug=hs` (clic sur la pièce, coordonnées locales dans la console).
+- Ajouter ou modifier un **prix, une édition, un coloris** : `src/data/catalog.ts` uniquement (`unitAmount` en centimes). `pieces.ts`, les fiches, la commande et la fonction serveur suivent.
+- Modifier un **texte** : `src/textes/*.json` (ou `/admin`). Un **point d'intérêt, un modèle, une photo** : `src/data/pieces.ts`. Les coordonnées des points d'intérêt se calent avec `?debug=hs` (clic sur la pièce, coordonnées locales dans la console).
 - Le premier coloris du sac est celui de la texture du GLB (pas de teinte) ; les suivants teintent le shader.
 - Statuts : `commande` (réalisée à la commande), `avenir` (précommande). Le sac n'est **jamais** « Disponible » tant qu'il n'est pas prêt.
 - Textes encore provisoires (à ne pas présenter comme définitifs) : cuirs et finitions du nuancier, délais B2B. Pas de citation d'artisan inventée.
 
 ## 6. Scripts et animations
 
-- Importer GSAP **depuis `src/scripts/gsap.ts`**, jamais depuis `gsap/...` (les plugins sont enregistrés une seule fois). Courbes : `EASE.out` (`expo.out`), `EASE.inOut`, `EASE.soft`, ou `var(--ease)` en CSS.
+- Importer GSAP **depuis `src/scripts/gsap.ts`**, jamais depuis `gsap/...` (les plugins sont enregistrés une seule fois). En CSS, la courbe commune est `var(--ease)`.
 - Importer `reduce`, `mobile`, `coarse`, `fontsReady`, `params`, `debug` **depuis `src/scripts/env.ts`**. Seul un `<script is:inline>` (exécuté avant le bundle) relit `matchMedia` lui-même.
-- **Effets déclaratifs d'abord.** Un effet réutilisable se déclare dans le markup et se branche dans `initFx()` (`fx.ts`) ou `autoText()` (`text.ts`) :
+- **Effets déclaratifs d'abord.** Un effet réutilisable se déclare dans le markup et se branche dans `initEffects()` (`scripts/effects/index.ts`) :
 
 | Attribut / classe | Effet | Où le brancher |
 |---|---|---|
 | `.reveal` | apparition douce au scroll | `reveal.ts` |
-| `data-r1` | lignes qui montent dans un masque | `text.ts` |
-| `.ctr[data-auto]` | compteur mécanique | `text.ts` |
-| `data-chars` | lettres qui sortent du flou | `fx.ts` |
-| `data-blur` (ou `data-blur="el"` pour un bloc entier ; `data-blur-delay` en s) | flou + translation, ligne par ligne | `fx.ts` |
-| `data-words` | paragraphe qui se remplit mot à mot | `fx.ts` |
-| `data-curtain` | la section monte par-dessus la précédente | `fx.ts` |
-| `data-parallax` (sur le cadre de l'image, dimensions fixes) | l'image, agrandie de 12 %, glisse dans son cadre | `fx.ts` + `global.css` |
-| `canvas[data-leather="#hex"]` (+ `data-tile`, `data-bump`, `data-sheen`, `data-flat`, `data-stitch`, `data-light-x/y`, hôte `data-leather-host`) | cuir photographié éclairé à la souris (carte de relief `public/textures/`, générée par `tools/textures/relief.py`) ; tactile : la lumière glisse au scroll ; mouvement réduit : image fixe | `fx.ts` |
+| `data-r1` | lignes qui montent dans un masque | `reveal.ts` |
+| `data-chars` | lettres qui sortent du flou | `effects/text.ts` |
+| `data-blur` (ou `data-blur="el"` pour un bloc entier ; `data-blur-delay` en s) | flou + translation, ligne par ligne | `effects/text.ts` |
+| `data-words` | paragraphe qui se remplit mot à mot | `effects/text.ts` |
+| `data-curtain` | la section monte par-dessus la précédente | `effects/sections.ts` |
+| `data-parallax` (sur le cadre de l'image, dimensions fixes) | l'image, agrandie de 12 %, glisse dans son cadre | `effects/sections.ts` + `global.css` |
+| `canvas[data-leather="#hex"]` (+ `data-tile`, `data-bump`, `data-sheen`, `data-flat`, `data-stitch`, `data-light-x/y`, hôte `data-leather-host`) | cuir photographié éclairé à la souris (carte de relief `public/textures/`, générée par `tools/textures/relief.py`) ; tactile : la lumière glisse au scroll ; mouvement réduit : image fixe | `effects/leather.ts` |
 
 - **Images** : toujours dans un cadre rectangulaire net, avec au choix `data-parallax`, `data-blur="el"` et, sur un lien, un zoom discret au survol (`transform: scale(1.03)` : le parallaxe utilise `scale` / `translate`, les deux se cumulent sans conflit).
 - **Boutons** : un seul effet au survol, le changement de couleur de `.btn` (`--btn-on`, `--btn-on-txt` dans `global.css`), identique pour `.btn.solid`. Ne pas en ajouter un second dans une page.
-- Changer la teinte d'un cuir depuis une page : `leatherOf(canvas)?.setColor(hex)` (import depuis `scripts/fx`). `window.__leather` n'existe que pour l'inspection.
-- Un nouvel effet ajouté à `fx.ts` doit : couper son rendu hors écran (`IntersectionObserver`) et quand l'onglet est caché, plafonner sa résolution (`devicePixelRatio` ≤ 1,5–2), avoir un état fixe en mouvement réduit, et ne rien casser si WebGL est absent (`makeGl` renvoie `null`).
-- Ordre de démarrage : les scripts de page s'exécutent d'abord (le pin de la home doit exister), puis `Base.astro` lance `initFx()` au `load`, puis `ScrollTrigger.refresh()`.
+- Changer la teinte d'un cuir depuis une page : `leatherOf(canvas)?.setColor(hex)` (import depuis `scripts/effects`).
+- Un nouvel effet WebGL doit : couper son rendu hors écran (`IntersectionObserver`) et quand l'onglet est caché, plafonner sa résolution (`devicePixelRatio` ≤ 1,5–2), avoir un état fixe en mouvement réduit, et ne rien casser si WebGL est absent (`createShaderCanvas` ne renvoie rien).
+- Ordre de démarrage : les scripts de page s'exécutent d'abord (le pin de la home doit exister), puis `Base.astro` lance `initEffects()` au `load`, puis `ScrollTrigger.refresh()`.
 - Pas de code « au cas où » : un attribut `data-*` géré en JS mais absent du markup est du code mort. Le supprimer avec l'élément qui l'utilisait.
 
 ## 7. 3D (three.js)
 
 - Un seul `WebGLRenderer` par page, créé par `Viewer`. Ne pas créer de second contexte pour la même scène.
-- Modèles : `public/models/*.glb`, compressés (Draco + WebP). Garder l'original dans `assets/models-source/`. Le chargement passe par `Viewer.loadNormalized()` (échelle, pose au sol, plan de coupe, ombres) ; seule la matière change d'une pièce à l'autre.
-- Les replis procéduraux (`buildChair`, `buildBag`) ne servent que si le GLB ne charge pas. Ne pas les faire évoluer : remplacer le GLB.
+- Modèles : `public/models/*.glb`, compressés (Draco + WebP). Garder l'original dans `assets/models-source/`. Le chargement passe par `ModelLoader` (`scene3d/models.ts` : échelle, pose au sol, plan de coupe, ombres) ; seule la matière change d'une pièce à l'autre.
+- Les replis procéduraux (`scene3d/fallback-models.ts`) ne servent que si le GLB ne charge pas. Ne pas les faire évoluer : remplacer le GLB.
 - Les deux modèles sont **modélisés dans Blender par script**, d'après les photos de Clément : `assets/models-source/chair-blender.py` et `bag-blender.py` (textures : `bag-textures.py`). Pour les reconstruire : `pip install bpy==4.2.0` (Python 3.11), exécuter le script puis exporter en GLB, et compresser avec `gltf-transform webp` puis `gltf-transform draco`.
-- **Le sac servi sur le site** vient maintenant de `shoot-blender/scripts/sac_web.py` (même construction que les photos, `sac.py`, aux cotes réelles) : `blender -b --python shoot-blender/scripts/sac_web.py` réécrit `public/models/bag.glb`, déjà compressé. `assets/models-source/bag-ancien.glb` fournit les textures du cuir : ne pas le supprimer. Si le contour ou les cotes changent, reporter les constantes en tête de `strap.ts` (collisions de la sangle).
-- Matières nommées, lues par `viewer.ts` : `metal` (acier, rugosité réglée dans `loadChair`), `cuir` (le coloris du sac change sa couleur), `tranche`, `doublure`, `patin`. Ne pas les renommer sans mettre à jour le viewer.
+- **Le sac servi sur le site** vient maintenant de `shoot-blender/scripts/sac_web.py` (même construction que les photos, `sac.py`, aux cotes réelles) : `blender -b --python shoot-blender/scripts/sac_web.py` réécrit `public/models/bag.glb`, déjà compressé. `assets/models-source/bag-ancien.glb` fournit les textures du cuir : ne pas le supprimer. Si le contour ou les cotes changent, reporter les constantes dans `scene3d/bag-shape.ts` (collisions de la sangle).
+- Matières nommées, lues par `scene3d/models.ts` : `metal` (acier), `cuir` (le coloris du sac change sa couleur), `tranche`, `doublure`, `patin`. Ne pas les renommer sans mettre à jour ce fichier.
 - Le couvercle du sac est le nœud `couvercle`, pivot sur la charnière : `Viewer.setBagOpen(true|false)` l'anime (bouton « Ouvrir le sac » de la fiche).
 - Les rendus 3D fixes (`public/snaps/`) ont été remplacés par les photos (§7 bis). Ne reste que `og.jpg`. Pour refaire un rendu studio des GLB source : `assets/models-source/snaps-cycles.py` (Cycles, fond transparent).
 
@@ -123,26 +140,30 @@ docs/               Ce guide, stripe-checkout.md, v4-creative-coding.md, rapport
 
 ## 9. Vérifier avant de pousser
 
-1. `npm run build` sans erreur.
-2. Captures avant/après, au même commit de départ, en deux tailles (1440 × 900 et 390 × 844), avec et sans `prefers-reduced-motion`. En mouvement réduit le rendu est déterministe : une refonte technique doit donner **0 pixel de différence**. Astuces : `?introAt=<s>` fige l'ouverture de la home ; swiftshader est lent, garder `deviceScaleFactor: 1`.
+1. `npm run check` (types, variables et imports inutilisés) et `npm run build` sans erreur ; `npm run format` met le code en forme.
+2. Captures avant/après, au même commit de départ, en deux tailles (1440 × 900 et 390 × 844), avec et sans `prefers-reduced-motion`. En mouvement réduit le rendu est déterministe : une refonte technique doit donner **0 pixel de différence**. Astuces : avec `?debug`, `__home.setProgress(0.5)` et `__plan.setProgress(0.5)` figent les deux sections épinglées de l'accueil ; swiftshader est lent, garder `deviceScaleFactor: 1`.
 3. Parcours clavier (menu, points d'intérêt, coloris, formulaire) et lecture sans JavaScript.
 4. Console sans erreur sur toutes les pages.
 5. Test sous base path : `BASE_PATH=/michel-valade npm run build` puis vérifier qu'aucun lien ne pointe à la racine.
 
 ## 10. Git et revues
 
-- Une branche par sujet, une PR par sujet ; empiler sur la PR précédente quand elle n'est pas encore fusionnée, et le dire dans la description.
+- On travaille directement sur `main`. Chaque push sur `main` met le site en ligne (GitHub Pages) : ne pousser que ce qui est prêt.
 - Message de commit en français, qui dit ce qui change pour le site.
 - Les captures vont dans `docs/captures-vN/` en WebP (pas de PNG de plusieurs Mo dans le dépôt).
 
-## 11. Dette connue (à traiter dans des PR séparées)
+## 11. Écrire du code ici
 
-Ces points changent légèrement le rendu ou le comportement. (Corrigés depuis : compteur de la visite mobile du sac, animation d'entrée de la commande, `color-scheme` du formulaire de contact.)
+- **Une fonction fait une chose, et son nom la dit.** Le fichier `index.ts` d'un dossier se lit comme un sommaire ; le détail est dans les fichiers voisins.
+- Noms de fonctions et de variables en anglais, sauf les typographies (`lib/typo`, `typo-lab`) et les clés de données, en français.
+- Un commentaire explique **pourquoi**, jamais ce que la ligne dit déjà. Une valeur réglée à l'œil porte un nom plutôt qu'un commentaire.
+- Les éléments de page sont recherchés à un seul endroit : `elements.ts` dans `home/`, `plan/` et `piece/`.
+- `instrumenter` et `amorcerLabo` (`lib/typo`) sont recopiées telles quelles dans la page : elles ne peuvent rien importer.
 
-- **Briques à extraire ensuite** : `LeatherSection` (section matière de la home et de la fiche, quasi identiques), `SectionHead` (eyebrow + titre), `ServicePromises` (livraison, réparation, certificat, réponse sous 48 h, répétés sur 5 pages), boucle de rendu commune aux effets WebGL de `fx.ts`.
+Pistes, à traiter à part : la section matière de la fiche et la carte de contact déclarent des cuirs proches ; les promesses de service (livraison, réparation, réponse sous 48 h) sont répétées sur plusieurs pages.
 
 ## Textes et typographies
 
 - Les textes sont dans `src/textes/*.json`, éditables en ligne sur `/admin` (Sveltia CMS) : `docs/editer-les-textes.md`. Les afficher avec `riche()` (`src/lib/texte.ts`), qui gère l'italique, les liens et les espaces insécables.
 - Les polices se règlent dans `src/data/typo.ts`. Pour en essayer : `?typo` dans l'adresse, `docs/typographies.md`.
-- Chaise 3D : exportée de la scène Blender par `shoot-blender/scripts/chaise_web.py`. Après un export, augmenter `?v=` dans `pieces.ts` et `Base.astro`.
+- Chaise 3D : exportée de la scène Blender par `shoot-blender/scripts/chaise_web.py`. Après un export, augmenter `?v=` dans `pieces.ts`.

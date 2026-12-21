@@ -1,6 +1,6 @@
 # Istel — POC du site
 
-Premier prototype du site d'Istel, la marque née de la collaboration Metal Nature × Brunette Paris (chaises et sacs, métal et cuir, petites séries faites en France).
+Premier prototype du site d'Istel, la marque née de la collaboration Metal Nature × Brunette Paris (chaises et sacs, métal et cuir, pièces faites à la commande en France).
 Stack : **Astro** (génération statique) · **three.js** (pièces 3D) · **GSAP** + **Lenis** (animations, défilement).
 
 ## Lancer le POC
@@ -18,13 +18,15 @@ Voir **[docs/guide-dev.md](docs/guide-dev.md)** : arborescence, règles (donnée
 En bref :
 
 ```
-src/data/catalog.ts   Prix, éditions, coloris (source unique, aussi lue par le serveur de paiement)
-src/data/pieces.ts    Éditorial des deux pièces (Aplomb, Fermoir) et points d'intérêt 3D
-src/lib/              url.ts (u(), contactHref), format.ts, color.ts, checkout.ts
-src/scripts/          env.ts, gsap.ts, reveal.ts, text.ts, fx.ts (effets), viewer.ts (three.js), glass*.ts (verre)
-src/components/       Header, Footer, Blueprint, Band
-src/pages/            Accueil, pièces, commande, artisans, contact, mentions, 404, r/ (QR codes)
+src/pages/        Les pages
+src/components/   Les blocs partagés (en-tête, pied de page, photo, plan…)
+src/textes/       Les textes, éditables aussi sur /admin
+src/data/         Prix et coloris (catalog.ts), pièces et galeries (pieces.ts), photos, polices
+src/scripts/      Les animations et la 3D, un dossier par sujet (home, plan, piece, order, scene3d, effects)
+src/lib/          Les petites fonctions partagées (liens, formats, paiement)
 ```
+
+Avant de publier : `npm run check` (types et code inutilisé) puis `npm run build`. `npm run format` met le code en forme.
 
 ## Ajouter un modèle 3D
 
@@ -33,4 +35,4 @@ Sans modèle, la pièce est générée en procédural (chaise ou sac) pour la d�
 
 ## Ce qui reste fictif
 
-Cuirs et finitions du nuancier, photographies (rendus 3D dans `public/snaps/` en attendant), mentions légales.
+Cuirs et finitions du nuancier, mentions légales.

@@ -1,41 +1,41 @@
 import { u } from '../lib/url';
-import { pad, formatAmount } from '../lib/format';
+import { formatAmount } from '../lib/format';
 import { catalog } from './catalog';
-import { SITE_NAME } from './site';
 import type { PhotoName } from './photos';
 import aplomb from '../textes/aplomb.json';
 import fermoir from '../textes/fermoir.json';
-// Modèle « pièce » : calqué sur le futur schéma Keystatic. Le POC ne présente que deux pièces.
-// Textes v4 (2026-12-06) : livraison Europe, réparation, certificat et délai de réponse confirmés par Clément.
-// Les textes sont dans src/textes/aplomb.json et fermoir.json (éditables depuis /admin) ; ce fichier porte le reste
-// (photos, modèle 3D, position des points d'intérêt). Prix, taille d'édition et coloris
-// viennent de src/data/catalog.ts (source unique, aussi lue par le serveur de paiement).
+
+// Les deux pièces du site. Leurs textes sont dans src/textes/aplomb.json et fermoir.json (éditables depuis /admin) ;
+// prix et coloris viennent de catalog.ts (source unique, aussi lue par le serveur de paiement) ;
+// ce fichier porte le reste : photos, modèle 3D, position des points d'intérêt.
+
 export type Hotspot = {
   label: string;
   text: string;
+  /** Coordonnées dans le repère de la pièce : cliquer dessus avec ?debug=hs les affiche dans la console. */
   position: [number, number, number];
+  /** Azimut et élévation de la caméra, si l'angle automatique ne convient pas. */
   view?: [number, number];
-}; // view : azimut et élévation de la caméra, si l'angle automatique ne convient pas
+};
+
 // Galerie composée sur 8 colonnes. Un bloc = une ou deux colonnes d'images ; `w` = largeur de la première (4 par défaut).
 // Image : [nom, format largeur/hauteur, cadrage]. La colonne la plus large fixe la hauteur, l'autre s'y ajuste.
-export type Shot = [name: PhotoName, ratio: number, at?: string];
-export type Bloc = { cols: [Shot[]] | [Shot[], Shot[]]; w?: number };
+type Shot = [name: PhotoName, ratio: number, at?: string];
+type Bloc = { cols: [Shot[]] | [Shot[], Shot[]]; w?: number };
 export type Piece = {
   slug: 'aplomb' | 'fermoir';
   name: string;
   kind: 'chaise' | 'sac';
   kindLabel: string; // « Chaise », « Sac »
   line: string; // accroche (fiche, comparatif)
-  teaser: string; // texte court de la home
   intro: string; // description de la fiche
   materials: string[];
-  serie: { number: number; total: number };
   price?: number; // en euros, lu dans catalog.ts ; absent = « sur demande »
   madeIn: string;
-  model?: string;
+  model: string; // fichier GLB
   height?: number; // hauteur réelle en cm (échelle 3D)
   palette: { leather: string; metal: string };
-  hotspots: Hotspot[]; // coordonnées locales de la pièce (calées par raycast, voir ?debug=hs)
+  hotspots: Hotspot[];
   description: string; // JSON-LD
   meta: string; // meta description
   title: string; // <title> complet
@@ -99,11 +99,10 @@ export const pieces: Piece[] = [
       },
       { cols: [[['scene-ensemble', 1.2, '50% 62%']]] },
     ],
-    model: u('/models/chair.glb?v=2'), // ?v= : à augmenter quand le fichier change (ici et dans Base.astro) ; chaise des photos, exportée par shoot-blender/scripts/chaise_web.py, Draco + WebP 2K
+    model: u('/models/chair.glb?v=2'), // ?v= : à augmenter quand le fichier change ; chaise des photos, exportée par shoot-blender/scripts/chaise_web.py, Draco + WebP 2K
     name: aplomb.nom,
     kind: 'chaise',
     kindLabel: 'Chaise',
-    serie: { number: 3, total: catalog.aplomb.edition },
     price: catalog.aplomb.unitAmount / 100,
     status: 'commande',
     extra: [['Hauteur d’assise', aplomb.assise]],
@@ -150,11 +149,10 @@ export const pieces: Piece[] = [
       { cols: [[['scene-sac', 1.15, '50% 58%']]] },
     ],
     model: u('/models/bag.glb?v=3'), // ?v= : à augmenter quand le fichier change ; modélisé d'après les photos (Blender, Draco + WebP, 590 Ko) ; couvercle articulé, bandoulière simulée, coloris = couleur du cuir
-    height: 17.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/strap.ts)
+    height: 17.7, // corps, couvercle et pieds ; la bandoulière est simulée à part (src/scripts/scene3d/strap.ts)
     name: fermoir.nom,
     kind: 'sac',
     kindLabel: 'Sac',
-    serie: { number: 1, total: catalog.fermoir.edition },
     status: 'avenir',
     price: catalog.fermoir.unitAmount / 100,
     palette: { leather: '#b9addb', metal: '#5b5752' },
@@ -173,7 +171,6 @@ export const pieces: Piece[] = [
 ];
 
 export const bySlug = (s: string) => pieces.find((p) => p.slug === s)!;
-export { pad };
 export const priceLabel = (p: Piece) =>
   p.price
     ? formatAmount(p.price * 100)
@@ -187,7 +184,9 @@ export const statusLabel = {
   achevee: 'Plus fabriquée',
   avenir: 'À venir · précommande ouverte',
 } as const;
-export const spec = (p: Piece) => ({
+/** Ce dont la scène 3D a besoin pour charger une pièce. */
+export type ModelSpec = Pick<Piece, 'kind' | 'model' | 'palette' | 'height'>;
+export const spec = (p: Piece): ModelSpec => ({
   kind: p.kind,
   model: p.model,
   palette: p.palette,

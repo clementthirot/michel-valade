@@ -1,7 +1,7 @@
 # Modèle 3D de la chaise pour le site : celle des photos (scène shoot_aplomb.blend), allégée, Draco + WebP.
 # blender -b --python shoot-blender/scripts/chaise_web.py        -> public/models/chair.glb
 # La scène est ouverte en lecture seule (rien n'est enregistré). Sortie ailleurs : ... --python chaise_web.py -- chemin.glb
-# Matières lues par src/scripts/viewer.ts : metal (barre carrée), cuir (tressage Tripo HD, textures cuites),
+# Matières lues par src/scripts/scene3d/models.ts : metal (barre carrée), cuir (tressage Tripo HD, textures cuites),
 # passant et tranche (boucles de cuir autour de la barre), patin (embouts en caoutchouc).
 import bpy, bmesh, math, os, sys
 import numpy as np

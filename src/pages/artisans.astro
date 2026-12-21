@@ -3,16 +3,20 @@ import { u, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import ContactCard from '../components/ContactCard.astro';
+import { pad } from '../lib/format';
 import { riche } from '../lib/texte';
 import t from '../textes/artisans.json';
 import { services, servicesTitre } from '../textes/commun.json';
 import { SITE_NAME } from '../data/site';
-import { bySlug, priceLabel, statusLabel, type Piece } from '../data/pieces';
+import { leatherSwatches, metalSwatches } from '../data/swatches';
+import { pieces, priceLabel, statusLabel, type Piece } from '../data/pieces';
 
-const aplomb = bySlug('aplomb'),
-  fermoir = bySlug('fermoir');
+const people = [
+  { photo: 'artisan-michel', texte: t.michel },
+  { photo: 'artisan-harmonie', texte: t.harmonie },
+] as const;
 // « 250 € · fabriquée à la commande · 6 à 8 semaines » ; une pièce à venir se précommande
-const resume = (p: Piece) =>
+const summary = (p: Piece) =>
   (p.status === 'avenir'
     ? [priceLabel(p), 'à venir', 'précommande ouverte']
     : [priceLabel(p), statusLabel[p.status].toLowerCase(), p.delay]
@@ -43,54 +47,32 @@ const jsonld = {
       </h1>
     </div>
     <p class="lead chapo" set:html={riche(t.chapo)} />
-    <article class="person">
-      <div class="portrait reveal" data-parallax>
-        <Photo name="artisan-michel" sizes="(max-width: 900px) 100vw, 31vw" eager />
-      </div>
-      <div class="bio">
-        <p class="eyebrow">{t.michel.surtitre}</p>
-        <h2 class="h2">{t.michel.nom}</h2>
-        <p class="muted" set:html={riche(t.michel.texte)} />
-      </div>
-      <dl class="facts mono">
-        <div>
-          <dt>Matière</dt>
-          <dd>{t.michel.matiere}</dd>
+    {people.map(({ photo, texte }) => (
+      <article class="person">
+        <div class="portrait reveal" data-parallax>
+          <Photo name={photo} sizes="(max-width: 900px) 100vw, 31vw" eager />
         </div>
-        <div>
-          <dt>Gestes</dt>
-          <dd>{t.michel.gestes}</dd>
+        <div class="bio">
+          <p class="eyebrow">{texte.surtitre}</p>
+          <h2 class="h2">{texte.nom}</h2>
+          <p class="muted" set:html={riche(texte.texte)} />
         </div>
-        <div>
-          <dt>Signe</dt>
-          <dd>{t.michel.signe}</dd>
-        </div>
-      </dl>
-    </article>
-    <article class="person">
-      <div class="portrait reveal" data-parallax>
-        <Photo name="artisan-harmonie" sizes="(max-width: 900px) 100vw, 31vw" eager />
-      </div>
-      <div class="bio">
-        <p class="eyebrow">{t.harmonie.surtitre}</p>
-        <h2 class="h2">{t.harmonie.nom}</h2>
-        <p class="muted" set:html={riche(t.harmonie.texte)} />
-      </div>
-      <dl class="facts mono">
-        <div>
-          <dt>Matière</dt>
-          <dd>{t.harmonie.matiere}</dd>
-        </div>
-        <div>
-          <dt>Gestes</dt>
-          <dd>{t.harmonie.gestes}</dd>
-        </div>
-        <div>
-          <dt>Signe</dt>
-          <dd>{t.harmonie.signe}</dd>
-        </div>
-      </dl>
-    </article>
+        <dl class="facts mono">
+          <div>
+            <dt>Matière</dt>
+            <dd>{texte.matiere}</dd>
+          </div>
+          <div>
+            <dt>Gestes</dt>
+            <dd>{texte.gestes}</dd>
+          </div>
+          <div>
+            <dt>Signe</dt>
+            <dd>{texte.signe}</dd>
+          </div>
+        </dl>
+      </article>
+    ))}
   </section>
 
   <section class="wrap section gestes">
@@ -98,7 +80,7 @@ const jsonld = {
     <ol>
       {t.gestes.liste.map((g, i) => (
         <li class="g12 reveal">
-          <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+          <span class="n mono">{pad(i + 1)}</span>
           <p set:html={riche(g)} />
         </li>
       ))}
@@ -113,22 +95,21 @@ const jsonld = {
       </h2>
     </header>
     <div class="g12">
-      <a class="pc-item" data-blur="el" href={u('/pieces/aplomb')}>
-        <div class="pc-img" data-parallax>
-          <Photo name={aplomb.photo} sizes="(max-width: 900px) 100vw, 47vw" />
-        </div>
-        <p class="mono">{t.pieces.aplomb}</p>
-        <p class="serif pc-t">{aplomb.name}</p>
-        <p class="muted">{resume(aplomb)}</p>
-      </a>
-      <a class="pc-item" data-blur="el" data-blur-delay="0.12" href={u('/pieces/fermoir')}>
-        <div class="pc-img" data-parallax>
-          <Photo name={fermoir.photo} sizes="(max-width: 900px) 100vw, 47vw" />
-        </div>
-        <p class="mono">{t.pieces.fermoir}</p>
-        <p class="serif pc-t">{fermoir.name}</p>
-        <p class="muted">{resume(fermoir)}</p>
-      </a>
+      {pieces.map((piece, i) => (
+        <a
+          class="pc-item"
+          data-blur="el"
+          data-blur-delay={i ? String(i * 0.12) : undefined}
+          href={u(`/pieces/${piece.slug}`)}
+        >
+          <div class="pc-img" data-parallax>
+            <Photo name={piece.photo} sizes="(max-width: 900px) 100vw, 47vw" />
+          </div>
+          <p class="mono">{t.pieces[piece.slug]}</p>
+          <p class="serif pc-t">{piece.name}</p>
+          <p class="muted">{summary(piece)}</p>
+        </a>
+      ))}
     </div>
   </section>
 
@@ -159,18 +140,11 @@ const jsonld = {
       <div class="nu-col">
         <p class="mono nu-h">{t.nuancier.cuirs}</p>
         <ul class="nu">
-          {[
-            // [nom, description, couleur, texture] : grenu = pleine fleur, fort = taurillon grainé, lisse = veau box
-            ['Noir', 'Veau pleine fleur · végétal', '#1f1b19', 'grenu'],
-            ['Cognac', 'Veau pleine fleur · végétal', '#8a5230', 'grenu'],
-            ['Fauve', 'Taurillon grainé · végétal', '#a67a4e', 'fort'],
-            ['Ébène', 'Veau box · minéral', '#231c1a', 'lisse'],
-            ['Naturel', 'Veau pleine fleur · non teint', '#dcc29c', 'grenu'],
-          ].map(([n, d, c, k]) => (
+          {leatherSwatches.map(({ name, description, colour, grain }) => (
             <li class="reveal">
-              <span class={`sw cuir ${k}`} style={`--c:${c}`}></span>
-              <span class="serif">{n}</span>
-              <span class="mono muted">{d}</span>
+              <span class={`sw cuir ${grain}`} style={`--c:${colour}`}></span>
+              <span class="serif">{name}</span>
+              <span class="mono muted">{description}</span>
             </li>
           ))}
         </ul>
@@ -178,33 +152,11 @@ const jsonld = {
       <div class="nu-col">
         <p class="mono nu-h">{t.nuancier.metaux}</p>
         <ul class="nu">
-          {[
-            [
-              'Brut ciré',
-              'Acier · calamine, cire',
-              'linear-gradient(120deg, #3b3936, #6d6a65 45%, #34322f)',
-            ],
-            [
-              'Brossé',
-              'Acier · brossé main',
-              'repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 3px), linear-gradient(110deg, #7d8287, #d4d7da 45%, #8a8f94)',
-            ],
-            [
-              'Bruni',
-              'Acier · brunissage',
-              'linear-gradient(120deg, #15171c, #3a4150 50%, #121318)',
-            ],
-            ['Sablé', 'Acier · microbillage', 'linear-gradient(120deg, #8e9195, #a9acaf)'],
-            [
-              'Laiton patiné',
-              'Laiton · patine main',
-              'linear-gradient(120deg, #7a6236, #c9a86a 50%, #8a6e3c)',
-            ],
-          ].map(([n, d, bg]) => (
+          {metalSwatches.map(({ name, description, background }) => (
             <li class="reveal">
-              <span class="sw metal" style={`background:${bg}`}></span>
-              <span class="serif">{n}</span>
-              <span class="mono muted">{d}</span>
+              <span class="sw metal" style={`background:${background}`}></span>
+              <span class="serif">{name}</span>
+              <span class="mono muted">{description}</span>
             </li>
           ))}
         </ul>
@@ -222,30 +174,9 @@ const jsonld = {
 </Base>
 
 <script>
-  // Nuancier : un reflet suit la souris sur chaque échantillon (comme la lumière sur le cuir des autres pages)
-  import { reduce, coarse } from '../scripts/env';
-  const nu = document.querySelector<HTMLElement>('.nuancier');
-  if (nu && !reduce && !coarse) {
-    const sws = [...nu.querySelectorAll<HTMLElement>('.sw')];
-    let raf = 0,
-      ex = 0,
-      ey = 0;
-    const paint = () => {
-      raf = 0;
-      for (const s of sws) {
-        const r = s.getBoundingClientRect();
-        s.style.setProperty('--lx', `${((ex - r.left) / r.width) * 100}%`);
-        s.style.setProperty('--ly', `${((ey - r.top) / r.height) * 100}%`);
-      }
-    };
-    nu.addEventListener('pointermove', (e) => {
-      ex = e.clientX;
-      ey = e.clientY;
-      nu.classList.add('is-lit');
-      if (!raf) raf = requestAnimationFrame(paint);
-    });
-    nu.addEventListener('pointerleave', () => nu.classList.remove('is-lit'));
-  }
+  import { query } from '../scripts/dom';
+  import { initPointerLight } from '../scripts/pointer-light';
+  initPointerLight(query('.nuancier'), '.sw');
 </script>
 
 <style>

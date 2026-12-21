@@ -1,0 +1,91 @@
+<div class="x">
+  <section class="p" role="region" aria-label="Labo typo">
+    <div class="b">
+      <button
+        class="poignee"
+        id="poignee"
+        title="Glisser pour déplacer (ou flèches du clavier)"
+      ></button>
+      <button id="av" title="Avant / Après (touche T)"></button>
+      <button id="plier"></button>
+      <button id="fermer" aria-label="Fermer le labo typo" title="Fermer">✕</button>
+    </div>
+    <div class="c" id="corps">
+      <div class="l" id="essais" role="group" aria-label="Essais"></div>
+      <div class="l u">
+        <input type="text" id="nom" aria-label="Nom de l'essai" maxlength="30" /><button id="suppr">
+          Supprimer
+        </button>
+      </div>
+      <div class="l seg" id="roles" role="group" aria-label="Texte à régler"></div>
+      <p class="t" id="famille"></p>
+      <p class="n" id="detail"></p>
+      <div class="l seg" id="sources" role="group" aria-label="Origine de la police">
+        <button data-s="idees">Idées</button><button data-s="google">Google</button
+        ><button data-s="fichiers">Mes fichiers</button><button data-s="systeme">Installées</button>
+      </div>
+      <div data-v="idees"><select id="idees" aria-label="Suggestions"></select></div>
+      <form data-v="google" class="l u" id="fg">
+        <input
+          type="text"
+          id="ng"
+          placeholder="Nom exact, ex. Cormorant"
+          aria-label="Nom d'une police Google Fonts"
+          autocomplete="off"
+          spellcheck="false"
+        /><button>Essayer</button>
+      </form>
+      <div data-v="fichiers">
+        <div class="depot">
+          <button id="parcourir">Choisir des fichiers</button
+          ><input type="file" id="fichier" multiple accept=".woff2,.woff,.ttf,.otf" hidden />
+          <p class="n">
+            ou glissez-les n'importe où sur la page.<br />.woff2 .woff .ttf .otf, plusieurs à la
+            fois.
+          </p>
+        </div>
+        <p class="n">
+          Vos fichiers restent sur cet ordinateur, dans ce navigateur. Rien n'est envoyé.
+        </p>
+        <select id="mesfam" aria-label="Mes polices"></select>
+        <div id="liste"></div>
+      </div>
+      <form data-v="systeme" id="fs">
+        <div class="l u">
+          <input
+            type="text"
+            id="ns"
+            list="dl"
+            placeholder="Nom de la police"
+            aria-label="Nom d'une police installée"
+            autocomplete="off"
+            spellcheck="false"
+          /><datalist id="dl"></datalist><button>Essayer</button>
+        </div>
+        <button type="button" id="lister">Lister mes polices</button>
+        <p class="n">
+          Pratique pour essayer. Pour publier, il faudra les fichiers web de la police.
+        </p>
+      </form>
+      <p class="t">Réglages</p>
+      <div id="regs">
+        <div class="r s" id="italiques">
+          <label for="it">Italique</label
+          ><select id="it">
+            <option value="site">Comme sur le site</option>
+            <option value="toujours">Tout en italique</option>
+            <option value="jamais">Jamais d'italique</option>
+          </select>
+        </div>
+      </div>
+      <p class="n" id="msg" role="status"></p>
+      <div class="l">
+        <button class="plein" id="copier">Copier ma sélection</button
+        ><button id="recharger" title="Rejoue les animations avec cette typo">
+          Recharger la page</button
+        ><button id="zero">Réinitialiser l'essai</button>
+      </div>
+      <textarea id="texte" readonly hidden aria-label="Ma sélection"></textarea>
+    </div>
+  </section>
+</div>

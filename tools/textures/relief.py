@@ -1,4 +1,4 @@
-"""Photo de matière -> carte de relief raccordable pour l'éclairage à la souris (fx.ts, `relief`).
+"""Photo de matière -> carte de relief raccordable pour l'éclairage à la souris (src/scripts/effects/leather.ts).
 
 Une seule image par matière, empaquetée pour n'avoir qu'une texture à charger :
   R, G = normale (x, y) encodée en 0..1   (z se recalcule dans le shader)

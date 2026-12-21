@@ -6,7 +6,7 @@
 // source: 'fichiers' → fichiers déposés dans public/fonts/ (graisse '100 900' pour une police variable).
 // reglages (tous facultatifs) : taille ×, interlettrage en em (s'ajoute à celui des pages), interligne ×,
 //   graisse imposée, italique 'toujours' | 'jamais'. Vide = les valeurs dessinées dans les pages.
-import type { Typo } from '../lib/typo';
+import type { Typo } from '../lib/typo/config';
 
 export const typo: Typo = {
   // Titres, noms des pièces, chapôs (--serif, mais c'est une sans) : Mona Sans semi-condensée (largeur 87,5), OFL.

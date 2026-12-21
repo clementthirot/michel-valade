@@ -5,15 +5,18 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageTransition from '../components/PageTransition.astro';
 import { SITE_NAME, MAISONS } from '../data/site';
+import { pieces } from '../data/pieces';
 import { typo } from '../data/typo';
-import { urlGoogle, cssTypo, aReglages, instrumenter } from '../lib/typo';
+import { urlGoogle, cssTypo, aReglages } from '../lib/typo/css';
+import { instrumenter } from '../lib/typo/instrument';
 interface Props {
   title?: string;
   fullTitle?: string;
   description?: string;
   jsonld?: object;
   image?: string;
-  preloadChair?: boolean;
+  /** Précharge les deux modèles 3D (accueil). */
+  preloadModels?: boolean;
 }
 const {
   title,
@@ -24,11 +27,18 @@ const {
     MAISONS +
     '.',
   jsonld,
-  preloadChair = false,
+  preloadModels = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(u(image), Astro.site).href;
 const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE_NAME}` : SITE_NAME);
+const modelFiles = preloadModels
+  ? [
+      ...pieces.map((piece) => piece.model),
+      u('/draco/draco_wasm_wrapper.js'),
+      u('/draco/draco_decoder.wasm'),
+    ]
+  : [];
 const google = urlGoogle(typo);
 const reglages = aReglages(typo);
 // labo typo (?typo) : actif jusqu'à sa fermeture ; son amorce ne se charge que dans ce cas
@@ -69,16 +79,9 @@ const labo = `try{if(new URLSearchParams(location.search).has("typo"))sessionSto
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={canonical} />
-    {preloadChair && (
-      <link rel="preload" as="fetch" crossorigin href={u('/models/chair.glb?v=2')} />
-    )}
-    {preloadChair && <link rel="preload" as="fetch" crossorigin href={u('/models/bag.glb?v=3')} />}
-    {preloadChair && (
-      <link rel="preload" as="fetch" crossorigin href={u('/draco/draco_wasm_wrapper.js')} />
-    )}
-    {preloadChair && (
-      <link rel="preload" as="fetch" crossorigin href={u('/draco/draco_decoder.wasm')} />
-    )}
+    {modelFiles.map((href) => (
+      <link rel="preload" as="fetch" crossorigin href={href} />
+    ))}
     <link rel="manifest" href={u('/manifest.webmanifest')} />
     {google && <link rel="preconnect" href="https://fonts.googleapis.com" />}
     {google && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
@@ -105,19 +108,20 @@ const labo = `try{if(new URLSearchParams(location.search).has("typo"))sessionSto
     </main>
     <Footer />
     <script>
+      import { fontsReady } from '../scripts/env';
+      import { ScrollTrigger } from '../scripts/gsap';
+      import { initEffects } from '../scripts/effects';
       import { initReveals } from '../scripts/reveal';
-      import { initFx } from '../scripts/fx';
       import { u } from '../lib/url';
       initReveals();
-      // après les scripts de page (le pin de la home doit exister avant les déclencheurs placés en dessous)
-      const startFx = () =>
+      // après les scripts de page : les sections épinglées doivent exister avant les déclencheurs placés en dessous
+      const startEffects = () =>
         setTimeout(() => {
-          initFx();
-          import('../scripts/gsap').then(({ ScrollTrigger }) => ScrollTrigger.refresh());
-        }, 0);
-      document.readyState === 'complete'
-        ? startFx()
-        : addEventListener('load', startFx, { once: true });
+          initEffects();
+          fontsReady.then(() => ScrollTrigger.refresh()); // une fois les textes découpés en lignes
+        });
+      if (document.readyState === 'complete') startEffects();
+      else addEventListener('load', startEffects, { once: true });
       // labo typo (?typo) : jamais téléchargé par un visiteur normal
       if ((window as any).__typo) import('../scripts/typo-lab');
       // PWA (démo en événement) : uniquement en production

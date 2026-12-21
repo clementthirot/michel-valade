@@ -3,9 +3,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-gsap.registerPlugin(ScrollTrigger, SplitText);
 
-/** Courbes du site (la même que --ease en CSS pour 'out'). */
-export const EASE = { out: 'expo.out', inOut: 'expo.inOut', soft: 'power2.inOut' } as const;
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export { gsap, ScrollTrigger, SplitText };

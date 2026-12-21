@@ -7,3 +7,7 @@ export const u = (path: string) => (path.startsWith('/') ? BASE + path : path);
 export type ContactMotif = 'rendez-vous' | 'devis' | 'question';
 export const contactHref = (motif: ContactMotif, piece?: string) =>
   u(`/contact?motif=${motif}${piece ? `&piece=${piece}` : ''}`);
+
+/** Page de commande d'une pièce, coloris déjà choisi. */
+export const orderHref = (slug: string, colour?: string) =>
+  u(`/commande/${slug}`) + (colour ? `?coloris=${encodeURIComponent(colour)}` : '');

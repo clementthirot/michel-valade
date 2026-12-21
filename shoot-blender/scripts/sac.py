@@ -94,7 +94,7 @@ def soft(z):
 
 # ------------------------------------------------------------------ outils de maillage
 def _mesh(name, V, F, UV, mat, root, coll, sharp=40, parent=None, couture=None):
-    """couture = (double, simple) : deux jeux d'UV lus par src/scripts/couture.ts pour le relief des points sur le site.
+    """couture = (double, simple) : deux jeux d'UV lus par src/scripts/stitching.ts pour le relief des points sur le site.
     Par sommet : distance à la couture en mm (FAR = aucune), position en nombre de points."""
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(map(float, v)) for v in V], [], F)

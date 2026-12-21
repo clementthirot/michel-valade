@@ -1,5 +1,7 @@
 # v4 — Expérience creative coding
 
+> Document d'archive (v4). Les effets actuels sont décrits dans `guide-dev.md`, §6.
+
 Benchmark : `/mnt/project-files/benchmark/benchmark-creative-coding-v4.md` (projet).
 
 ## Effets (src/scripts/fx.ts, WebGL brut, sans three.js)

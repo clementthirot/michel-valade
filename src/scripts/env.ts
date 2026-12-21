@@ -10,6 +10,6 @@ export const BP_MOBILE = 900;
 export const mobile = matchMedia(`(max-width: ${BP_MOBILE}px)`).matches;
 /** Résolu quand les polices web sont prêtes (indispensable avant un SplitText). */
 export const fontsReady: Promise<unknown> = (document as any).fonts?.ready ?? Promise.resolve();
-/** Paramètres d'URL de mise au point : ?debug, ?debug=hs, ?poster, ?introAt=<s>. */
+/** Paramètres d'URL de mise au point : ?debug, ?debug=hs. */
 export const params = new URLSearchParams(location.search);
 export const debug = params.has('debug');

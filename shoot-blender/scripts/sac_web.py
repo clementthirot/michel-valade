@@ -1,7 +1,7 @@
 # Modèle 3D du sac pour le site : même construction que les photos (sac.py), maillage léger, Draco + WebP.
 # blender -b --python shoot-blender/scripts/sac_web.py        -> public/models/bag.glb
-# Noms lus par src/scripts/viewer.ts et strap.ts : matières cuir, fil, tranche, doublure, metal ;
-# UV 2 et 3 du cuir : distances aux coutures (sac.py, `couture`), lues par src/scripts/couture.ts ;
+# Noms lus par src/scripts/scene3d/ (models.ts, bag.ts) : matières cuir, fil, tranche, doublure, metal ;
+# UV 2 et 3 du cuir : distances aux coutures (sac.py, `couture`), lues par src/scripts/stitching.ts ;
 # nœuds couvercle (pivot sur la charnière), attache_g et attache_d (départ de la bandoulière simulée).
 import bpy, os, sys
 from mathutils import Matrix, Vector

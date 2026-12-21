@@ -66,69 +66,8 @@ import { u, contactHref } from '../../lib/url';
 </Base>
 
 <script>
-  import { readDemoOrder } from '../../lib/checkout';
-  import { formatAmount } from '../../data/catalog';
-
-  const params = new URLSearchParams(location.search);
-  const order = params.get('demo') === '1' ? readDemoOrder(params.get('ref')) : null;
-  const q = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-
-  if (order) {
-    const preorder = order.mode === 'preorder';
-    const piece = order.piece.charAt(0).toLowerCase() + order.piece.slice(1); // « sac Fermoir »
-    const set = (k: string, v: string) => {
-      q(`[data-f="${k}"]`).textContent = v;
-    };
-    q('[data-eyebrow]').textContent = preorder
-      ? 'Précommande · Confirmation'
-      : 'Commande · Confirmation';
-    q('[data-title]').textContent = preorder
-      ? 'Votre place est réservée.'
-      : 'Votre commande est enregistrée.';
-    q('[data-lead]').textContent = preorder
-      ? `Votre inscription à la précommande du ${piece}${order.variant ? `, coloris ${order.variant},` : ''} est enregistrée. Aucun débit n’a été effectué.`
-      : `Merci. Votre ${piece} entre en réalisation à l’atelier. Nous vous répondons sous 48 heures.`;
-    set('ref', order.ref);
-    set('piece', order.piece);
-    if (order.variant) set('variant', order.variant);
-    else q('[data-row="variant"]').hidden = true;
-    if (order.quantity > 1) set('quantity', String(order.quantity));
-    else q('[data-row="quantity"]').hidden = true;
-    set(
-      'delivery',
-      order.delivery === 'pickup'
-        ? 'Remise en main propre à l’atelier'
-        : order.totals.shipping === 0
-          ? 'Offerte'
-          : 'Calculée au paiement',
-    );
-    set('totalLabel', preorder ? 'Total à l’ouverture' : 'Total');
-    set(
-      'total',
-      formatAmount(order.totals.total) + (order.totals.shipping === null ? ' + livraison' : ''),
-    );
-    const steps = preorder
-      ? [
-          'Nous vous prévenons par e-mail dès l’ouverture de la précommande.',
-          'Le prix et la date d’expédition vous sont confirmés avant tout paiement.',
-          'Votre sac sera fabriqué à la main, à la commande, dans nos ateliers.',
-        ]
-      : [
-          'Votre chaise est fabriquée à l’atelier en 6 à 8 semaines.',
-          'Nous vous écrivons sous 48 heures pour confirmer la livraison ou la remise en main propre à l’atelier.',
-          'Une lanière à remplacer, un poli à reprendre : nous reprenons la chaise à l’atelier.',
-        ];
-    const ul = q<HTMLUListElement>('[data-next]');
-    steps.forEach((s, i) => {
-      const li = document.createElement('li');
-      li.innerHTML = `<span class="n">0${i + 1}</span>`;
-      li.append(s);
-      ul.append(li);
-    });
-    ul.hidden = false;
-    q('[data-recap]').hidden = false;
-    q('[data-demo]').hidden = false;
-  }
+  import { initThanks } from '../../scripts/order/thanks';
+  initThanks();
 </script>
 
 <style>

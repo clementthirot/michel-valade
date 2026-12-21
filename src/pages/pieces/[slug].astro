@@ -1,10 +1,10 @@
 ---
-import { u, contactHref } from '../../lib/url';
+import { u, contactHref, orderHref } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FicheScene from '../../components/FicheScene.astro';
 import { SITE_NAME } from '../../data/site';
-import { pieces, pad, priceLabel, statusLabel, type Piece } from '../../data/pieces';
+import { pieces, priceLabel, statusLabel, type Piece } from '../../data/pieces';
 export function getStaticPaths() {
   return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } }));
 }
@@ -39,28 +39,10 @@ const jsonld = {
       }
     : {}),
 };
-// v4 : la commande passe par /commande/<slug> (parcours prêt pour Stripe Checkout, voir docs/stripe-checkout.md)
-const orderHref =
-  u(`/commande/${piece.slug}`) +
-  (piece.variants ? `?coloris=${encodeURIComponent(piece.variants[0].name)}` : '');
-const primary =
-  piece.status === 'avenir'
-    ? {
-        label: 'Rejoindre la précommande',
-        href: orderHref,
-        alt: {
-          label: 'Prendre rendez-vous à l’atelier',
-          href: contactHref('rendez-vous', piece.slug),
-        },
-      }
-    : {
-        label: 'Commander',
-        href: orderHref,
-        alt: {
-          label: 'Prendre rendez-vous à l’atelier',
-          href: contactHref('rendez-vous', piece.slug),
-        },
-      };
+const order = {
+  label: piece.status === 'avenir' ? 'Rejoindre la précommande' : 'Commander',
+  href: orderHref(piece.slug, piece.variants?.[0].name),
+};
 const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 ---
 
@@ -100,16 +82,16 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
             </div>
           </fieldset>
         )}
-        <a class="btn solid order-link" href={primary.href}>
-          {primary.label}
+        <a class="btn solid order-link" href={order.href}>
+          {order.label}
         </a>
         {piece.status === 'avenir' && (
           <p class="mono muted pre-note">
             Précommande sans débit · vous êtes prévenu à l’ouverture
           </p>
         )}
-        <a class="link-line" href={primary.alt.href}>
-          {primary.alt.label}
+        <a class="link-line" href={contactHref('rendez-vous', piece.slug)}>
+          Prendre rendez-vous à l’atelier
         </a>
       </div>
       <table class="spec">
@@ -232,288 +214,15 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 
   <div class="cta-bar" id="ctabar">
     <span class="serif">{piece.name}</span>
-    <a class="btn solid order-link" href={primary.href}>
-      {primary.label}
+    <a class="btn solid order-link" href={order.href}>
+      {order.label}
     </a>
   </div>
 </Base>
 
 <script>
-  import { gsap, ScrollTrigger } from '../../scripts/gsap';
-  import { reduce, mobile, debug } from '../../scripts/env';
-  import { leatherOf } from '../../scripts/fx';
-
-  // L'autre pièce : la photo et le nom réagissent à la souris, une pastille suit le pointeur
-  const autre = document.querySelector<HTMLElement>('.autre-link');
-  if (autre && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let raf = 0,
-      ex = 0,
-      ey = 0;
-    const paint = () => {
-      raf = 0;
-      const r = autre.getBoundingClientRect();
-      const x = ex - r.left,
-        y = ey - r.top;
-      autre.style.setProperty('--mx', ((x / r.width) * 2 - 1).toFixed(3));
-      autre.style.setProperty('--my', ((y / r.height) * 2 - 1).toFixed(3));
-      autre.style.setProperty('--px', `${x}px`);
-      autre.style.setProperty('--py', `${y}px`);
-      autre.style.setProperty('--cx', `${x}px`);
-      autre.style.setProperty('--cy', `${y}px`);
-    };
-    autre.addEventListener('pointermove', (e) => {
-      ex = e.clientX;
-      ey = e.clientY;
-      autre.classList.add('is-on');
-      if (!raf) raf = requestAnimationFrame(paint);
-    });
-    autre.addEventListener('pointerleave', () => {
-      autre.classList.remove('is-on');
-      autre.style.setProperty('--mx', '0');
-      autre.style.setProperty('--my', '0');
-    });
-  }
-
-  const scene = document.getElementById('scene')!;
-  const tabs = [...scene.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-  const panels = {
-    photos: document.getElementById('photos')!,
-    '3d': document.getElementById('modele-3d')!,
-  };
-  type Mode = keyof typeof panels;
-  const el = document.getElementById('viewer')!;
-  const loading = document.getElementById('v-load')!;
-  const data = JSON.parse(el.dataset.piece!);
-  const isBag = data.spec.kind === 'sac';
-
-  // bascule Photos | Modèle 3D. Le panneau masqué est en display:none : le viewer cesse de rendre, puis se remesure seul.
-  let model: ReturnType<typeof loadModel> | undefined;
-  let photosY = 0; // position dans la galerie, retrouvée en revenant aux photos
-  const setMode = (mode: Mode) => {
-    scene.dataset.mode = mode;
-    tabs.forEach((t) => {
-      const on = t.dataset.mode === mode;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-    });
-    (Object.keys(panels) as Mode[]).forEach((k) => (panels[k].hidden = k !== mode));
-    if (mode === '3d')
-      (model ??= loadModel())
-        .then((m) => m.show())
-        .catch((e) => {
-          console.warn('Modèle 3D indisponible', e);
-          loading.textContent = 'Le modèle 3D ne s’affiche pas sur cet appareil';
-          loading.classList.add('err');
-        });
-    ScrollTrigger.refresh();
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => {
-      const mode = t.dataset.mode as Mode;
-      if (mode === scene.dataset.mode) return;
-      if (mode === '3d') {
-        photosY = scrollY;
-        setMode(mode);
-        scrollTo({ top: 0, behavior: 'instant' });
-      } else {
-        setMode(mode);
-        scrollTo({ top: photosY, behavior: 'instant' });
-      }
-    });
-    t.addEventListener('keydown', (e) => {
-      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      const next = tabs[(to + tabs.length) % tabs.length];
-      next.focus();
-      next.click();
-    });
-  });
-  // #modele-3d ouvre directement le mode 3D
-  const fromHash = () => {
-    if (location.hash === '#modele-3d') setMode('3d');
-  };
-  addEventListener('hashchange', fromHash);
-
-  // le modèle est en haut de la page : on y remonte si on était plus bas (avant la bascule sur grand écran, car la page raccourcit)
-  const toTop = () => {
-    if (scrollY > 40) scrollTo({ top: 0, behavior: mobile && !reduce ? 'smooth' : 'instant' });
-  };
-
-  // coloris du sac : les photos montrent le premier, les autres se voient sur le modèle
-  let tint: string | null = null;
-  document.querySelectorAll<HTMLInputElement>('.sw input').forEach((b) =>
-    b.addEventListener('change', () => {
-      const swatch = b.dataset.swatch!;
-      tint = b.dataset.hex || null;
-      document.getElementById('var-name')!.textContent = b.value;
-      scene.style.setProperty('--tint', swatch);
-      // la matière suit le coloris, et la commande le reprend
-      leatherOf(document.querySelector<HTMLCanvasElement>('.f-mat-canvas'))?.setColor(swatch);
-      document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => {
-        const url = new URL(a.href);
-        url.searchParams.set('coloris', b.value);
-        a.href = url.pathname + url.search;
-      });
-      if (tint) {
-        if (scene.dataset.mode === 'photos') photosY = scrollY;
-        if (!mobile) toTop();
-        setMode('3d');
-        toTop();
-      } // mobile : remontée animée, une fois la bascule faite
-      model?.then((m) => m.setTint());
-    }),
-  );
-
-  // descriptif collant : plus haut que l'écran, il glisse avec la page dans les deux sens et reste entièrement atteignable
-  const info = document.getElementById('info')!;
-  if (!mobile) {
-    const TOP = 92,
-      GAP = 24;
-    let top = TOP,
-      last = scrollY;
-    const place = (dy: number) => {
-      top = Math.min(TOP, Math.max(Math.min(TOP, innerHeight - info.offsetHeight - GAP), top - dy));
-      info.style.top = `${top}px`;
-    };
-    addEventListener(
-      'scroll',
-      () => {
-        place(scrollY - last);
-        last = scrollY;
-      },
-      { passive: true },
-    );
-    new ResizeObserver(() => place(0)).observe(info);
-    addEventListener('resize', () => place(0));
-  }
-
-  // les sections suivantes se recalent quand un accordéon s'ouvre
-  document
-    .querySelectorAll('.acc details')
-    .forEach((d) => d.addEventListener('toggle', () => ScrollTrigger.refresh()));
-
-  // barre CTA mobile une fois le bloc de commande passé
-  const bar = document.getElementById('ctabar')!;
-  if (mobile)
-    ScrollTrigger.create({
-      trigger: document.querySelector('.buy')!,
-      start: 'bottom top',
-      onEnter: () => bar.classList.add('on'),
-      onLeaveBack: () => bar.classList.remove('on'),
-    });
-
-  // le modèle ne se charge qu'au premier passage en mode 3D, panneau visible (le viewer mesure son conteneur)
-  async function loadModel() {
-    const [{ Viewer }, THREE] = await Promise.all([
-      import('../../scripts/viewer'),
-      import('three'),
-    ]);
-    const v = new Viewer(el);
-    v.camera.zoom = isBag ? 0.9 : 1.06; // cadre étroit : la bandoulière reste entière
-    const obj = await v.showSingle(data.spec);
-    const c = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
-    const home = isBag
-      ? { theta: 20, phi: 16, r: 1.24, tx: c.x, ty: c.y - 0.02, tz: c.z + 0.08, fov: 30 }
-      : { theta: 30, phi: 10, r: 3.5, tx: 0, ty: 0.05, tz: 0, fov: 30 };
-    Object.assign(v.rig, home);
-    if (!reduce) v.drift = 4;
-    // le panneau occupe un coin du cadre : la pièce se centre dans la place qui reste
-    const panneau = document.getElementById('v-panneau')!;
-    let cale = false;
-    new ResizeObserver(() => {
-      if (!panneau.offsetWidth) return;
-      const to = mobile
-        ? { viewShiftY: (panneau.offsetHeight + 8) / 2 / el.clientHeight }
-        : { viewShift: -(panneau.offsetWidth + 12) / 2 / el.clientWidth };
-      gsap.to(v, {
-        ...to,
-        duration: cale && !reduce ? 0.6 : 0,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
-      cale = true;
-    }).observe(panneau);
-
-    // une seule pose à la fois : sac ouvert, sac retourné, ou point d'intérêt
-    const poses = [...scene.querySelectorAll<HTMLButtonElement>('.pose-btn')];
-    const setPose = (pose: string | null) =>
-      poses.forEach((b) => {
-        const on = b.dataset.pose === pose;
-        if (on === (b.getAttribute('aria-pressed') === 'true')) return;
-        b.setAttribute('aria-pressed', String(on));
-        b.textContent = (on ? b.dataset.on : b.dataset.off)!;
-        if (b.dataset.pose === 'open') v.setBagOpen(on);
-        else v.setBagBottom(on);
-      });
-    const btns = [...scene.querySelectorAll<HTMLButtonElement>('.hs-btn')];
-    const text = document.getElementById('hs-text')!;
-    const mark = (i: number) => {
-      v.setActive(i);
-      v.drift = 0;
-      btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-      text.textContent = i < 0 ? '' : data.hotspots[i].text;
-    };
-    poses.forEach((b) =>
-      b.addEventListener('click', () => {
-        const pose = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.pose!;
-        mark(-1);
-        setPose(pose);
-        if (pose === 'open') v.to({ ...home, phi: 24, r: home.r * 1.08, ty: home.ty + 0.06 });
-        else if (pose === 'under') v.to({ ...home, phi: 4, ty: home.ty + 0.3 });
-        else v.to(home);
-      }),
-    );
-
-    v.addHotspots([{ obj, list: data.hotspots }], el);
-    const focus = (i: number) => {
-      mark(i);
-      setPose(null);
-      if (i < 0) {
-        v.to(home);
-        if (!reduce) v.drift = 4;
-        return;
-      }
-      v.to(v.rigFor(i, isBag ? 1.22 : 2.7));
-    };
-    btns.forEach((b, i) =>
-      b.addEventListener('click', () => focus(b.getAttribute('aria-pressed') === 'true' ? -1 : i)),
-    );
-    el.addEventListener('hotspot-click', (e) => focus((e as CustomEvent).detail.index));
-
-    // faire tourner la pièce à la main (le rig reste la seule source de vérité)
-    let drag: { x: number; y: number } | null = null;
-    el.addEventListener('pointerdown', (e) => {
-      drag = { x: e.clientX, y: e.clientY };
-      gsap.killTweensOf(v.rig);
-      v.drift = 0;
-      el.setPointerCapture(e.pointerId);
-    });
-    el.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      v.rig.theta -= (e.clientX - drag.x) * 0.35;
-      if (e.pointerType === 'mouse')
-        v.rig.phi = Math.max(-5, Math.min(40, v.rig.phi + (e.clientY - drag.y) * 0.2));
-      drag = { x: e.clientX, y: e.clientY };
-    });
-    const end = () => (drag = null);
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    if (debug) (window as any).__fiche = { v, focus };
-
-    // au premier affichage, la pièce se dévoile dans le coloris déjà choisi
-    let shown = false;
-    const setTint = () => v.setBagTint(tint, shown ? undefined : 0);
-    const show = () => {
-      if (shown || panels['3d'].hidden) return;
-      setTint();
-      shown = true;
-      loading.hidden = true;
-      if (!reduce) v.reveal(obj, 1.2);
-    };
-    return { show, setTint };
-  }
-  fromHash();
+  import { initPiece } from '../../scripts/piece';
+  initPiece();
 </script>
 
 <style>
@@ -801,7 +510,7 @@ const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
     letter-spacing: 0.1em;
     text-align: center;
     padding: 14px;
-    transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-50%, -50%)
+    transform: translate3d(var(--px, 50vw), var(--py, 50vh), 0) translate(-50%, -50%)
       scale(var(--cs, 0));
     transition: transform 0.5s var(--ease);
   }

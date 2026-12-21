@@ -11,7 +11,6 @@
   --pierre: #6e6a63;
   --filet: #d8cebf;
   --cognac: #8b5a36;
-  --laiton: #b59a6a;
   --sable: #d9d0c2; /* sable des murs du shoot, adouci */
   --serif: 'Mona Sans SemiCondensed', 'Arial Narrow', system-ui, sans-serif;
   --sans: 'Geist', system-ui, sans-serif;
@@ -208,39 +207,6 @@ img {
   left: 8px;
 }
 
-/* ---------- Recettes de texte ---------- */
-/* R2 compteur : chaque chiffre dans un masque d'une ligne */
-.ctr {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ctr-d {
-  display: inline-block;
-  height: 1.2em;
-  overflow: hidden;
-  vertical-align: -0.24em;
-}
-.ctr-col {
-  display: block;
-  line-height: 1.2;
-}
-/* R4 mot qui change */
-.swap {
-  display: inline-grid;
-  overflow: hidden;
-  vertical-align: bottom;
-}
-.swap-w {
-  grid-area: 1 / 1;
-}
-.swap-w + .swap-w {
-  transform: translateY(100%);
-}
-.swap-w.alt {
-  font-style: normal;
-  color: var(--cognac);
-}
-
 /* ---------- Transition de page : trois colonnes (components/PageTransition.astro) ---------- */
 .pt {
   position: fixed;
@@ -291,7 +257,7 @@ html.pt-cover,
   .js [data-chars]:not(.is-split) {
     visibility: hidden;
   }
-} /* montré par fx.ts (chars) */
+} /* montré par scripts/effects/text.ts */
 .fx-ch {
   display: inline-block;
   will-change: transform, filter, opacity;

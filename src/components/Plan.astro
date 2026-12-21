@@ -6,121 +6,12 @@
 // 3. la planche s'efface, les portraits de Michel et Armonie apparaissent, chacun dans une case, à deux hauteurs ;
 // 4. la grille s'agrandit (zoom à gauche de l'écran) et disparaît ; les portraits restent, carrés, à gauche, et le
 //    texte des artisans arrive à droite (le <slot />, dont .art-ph marque la place des deux portraits).
-// Animation et placement des vues : scripts/plan.ts (initPlan, appelé par la page juste après le pin du hook).
+// Animation et placement des vues : scripts/plan/ ; dessins : data/plan-drawings.ts.
 import Photo from './Photo.astro';
+import { drawings, toSvgY } from '../data/plan-drawings';
 import { riche } from '../lib/texte';
 import { plan as t } from '../textes/accueil.json';
 
-// Dessins en centimètres, y vers le haut. Chaque vue a sa propre origine (0, 0 = le sol, à gauche), que plan.ts pose sur
-// un nœud de la grille. Retournés en coordonnées SVG par Y().
-const Y = (y: number) => -y;
-const ln = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${Y(y1)} L${x2} ${Y(y2)}`;
-const poly = (...p: number[][]) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${Y(y)}`).join(' ');
-// Un trait = un path d'un seul tenant, tracé de son début à sa fin, dans l'ordre du tableau.
-// Une barre d'acier = deux traits : un long bord et son bout, puis l'autre bord en sens inverse (a, b, c, d : les coins).
-const bar = (a: number[], b: number[], c: number[], d: number[]) => [poly(a, b, c), poly(c, d, a)];
-const post = (x: number, y: number, w: number, h: number) =>
-  bar([x, y], [x, y + h], [x + w, y + h], [x + w, y]);
-const rail = (x: number, y: number, w: number, h: number) =>
-  bar([x, y + h], [x + w, y + h], [x + w, y], [x, y]);
-// Une cote = le trait de cote, ses deux repères, puis sa valeur, centrée (le long du trait si la cote est verticale)
-type Dim = { d: string[]; x: number; y: number; t: string; v?: boolean };
-const dimV = (x: number, y1: number, y2: number, k: number, t: string): Dim => ({
-  d: [ln(x, y1, x, y2), ln(x - k, y1, x + k, y1), ln(x - k, y2, x + k, y2)],
-  x: x - k * 1.2,
-  y: (y1 + y2) / 2,
-  t,
-  v: true,
-});
-const dimH = (y: number, x1: number, x2: number, k: number, t: string): Dim => ({
-  d: [ln(x1, y, x2, y), ln(x1, y - k, x1, y + k), ln(x2, y - k, x2, y + k)],
-  x: (x1 + x2) / 2,
-  y: y - k * 2.6,
-  t,
-});
-type View = {
-  id: string;
-  main: string[];
-  fine: string[];
-  link?: string[];
-  dims: Dim[];
-  label: { x: number; y: number; t: string };
-};
-
-// Sac vu de dessus : volume en haricot (o : retrait de la ligne intérieure)
-const bean = (o: number) =>
-  `M${o} ${Y(7.75)} Q${o} ${Y(13.5 - o)} 6.5 ${Y(13.5 - o)} Q14 ${Y(11.4 - o)} 21.5 ${Y(13.5 - o)} Q${28 - o} ${Y(13.5 - o)} ${28 - o} ${Y(7.75)} Q${28 - o} ${Y(2 + o)} 21 ${Y(2 + o)} L7 ${Y(2 + o)} Q${o} ${Y(2 + o)} ${o} ${Y(7.75)} Z`;
-const pieces: { id: string; name: string; notes: string[]; views: View[] }[] = [
-  // Chaise Aplomb, cotes provisoires 45 × 85 × 45 cm, barre carrée 1,5 cm
-  {
-    id: 'chair',
-    name: 'Chaise à lanières',
-    notes: ['Chaise', '45 × 45 × 85 cm'],
-    views: [
-      {
-        id: 'chair-face',
-        main: [
-          ...post(0, 0, 1.5, 85),
-          ...post(43.5, 0, 1.5, 85), // montants (pieds et dossier alignés)
-          ...rail(0, 43, 45, 3.5),
-          ...rail(0, 10, 45, 1.5), // assise, entretoise
-          `M0 ${Y(83)} Q22.5 ${Y(85.5)} 45 ${Y(83)}`,
-          ln(45, 64, 0, 64), // dossier tressé
-        ],
-        fine: [
-          ...Array.from({ length: 6 }, (_, i) => ln(5 + i * 7, 83.6, 5 + i * 7, 64)),
-          ...Array.from({ length: 7 }, (_, i) => ln(3.5 + i * 6.3, 46.5, 3.5 + i * 6.3, 43)),
-        ],
-        link: [ln(47, 46.5, 58, 46.5), ln(47, 0, 58, 0)], // rappels vers le profil
-        dims: [dimV(-7, 0, 85, 2, 'H 85'), dimH(-7, 0, 45, 2, 'L 45')],
-        label: { x: 0, y: 90, t: 'A — Chaise, face' },
-      },
-      {
-        id: 'chair-profil',
-        main: [
-          ...post(0, 0, 1.5, 46.5), // pied avant
-          ...bar([43.5, 0], [47, 85], [48.5, 85], [45, 0]), // pied arrière incliné
-          ...rail(0, 43, 45, 3.5),
-          ...rail(1.5, 10, 42.3, 1.5),
-          `M45.3 ${Y(64)} Q49.5 ${Y(74)} 48.4 ${Y(84)}`, // dossier vu de côté
-        ],
-        fine: Array.from({ length: 6 }, (_, i) => ln(4 + i * 7.4, 46.5, 4 + i * 7.4, 43)),
-        dims: [dimH(-7, 0, 45, 2, 'P 45')],
-        label: { x: 0, y: 90, t: 'B — Chaise, profil' },
-      },
-    ],
-  },
-  // Sac Fermoir, 28 × 11,5 × 17 cm (Clément, 2026-12-18), dessiné 1,5 fois plus grand que la chaise (ZOOM_BAG dans plan.ts)
-  {
-    id: 'bag',
-    name: 'Sac à arc',
-    notes: ['Sac, agrandi 1,5 fois', '28 × 11,5 × 17 cm'],
-    views: [
-      {
-        id: 'bag-face',
-        main: [
-          `M0 ${Y(15.5)} L0 ${Y(5)} Q0 ${Y(0)} 5 ${Y(0)} L23 ${Y(0)} Q28 ${Y(0)} 28 ${Y(5)} L28 ${Y(15.5)} Z`, // corps
-          ...rail(-0.5, 15.5, 29, 1.5), // couvercle
-          `M1.2 ${Y(11)} L1.2 ${Y(44)} Q1.2 ${Y(55)} 14 ${Y(55)} Q26.8 ${Y(55)} 26.8 ${Y(44)} L26.8 ${Y(11)}`, // bandoulière (schématique)
-        ],
-        fine: [
-          `M3.2 ${Y(11)} L3.2 ${Y(44)} Q3.2 ${Y(53)} 14 ${Y(53)} Q24.8 ${Y(53)} 24.8 ${Y(44)} L24.8 ${Y(11)}`,
-          ln(0.7, 14.2, 27.3, 14.2),
-        ], // couture sous le couvercle
-        link: [ln(0, -1.5, 0, -12.2), ln(28, -1.5, 28, -12.2)], // rappels vers la vue de dessus
-        dims: [dimV(-4, 0, 17, 1.2, 'H 17'), dimH(-4.6, 0, 28, 1.2, 'L 28')],
-        label: { x: 0, y: 60, t: 'C — Sac, face' },
-      },
-      {
-        id: 'bag-dessus',
-        main: [bean(0)],
-        fine: [bean(1.2)],
-        dims: [dimV(-4, 2, 13.5, 1.2, 'P 11,5')],
-        label: { x: 0, y: -1.4, t: 'D — Sac, dessus' },
-      },
-    ],
-  },
-];
 const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
 ---
 
@@ -164,45 +55,45 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
         role="img"
         aria-label="Planche des deux pièces. Chaise à lanières, face et profil : hauteur 85 cm, largeur 45 cm, profondeur 45 cm. Sac à arc, face et dessus : largeur 28 cm, profondeur 11,5 cm, hauteur 17 cm."
       >
-        {pieces.map((p) => (
-          <g data-p={p.id}>
+        {drawings.map((drawing) => (
+          <g data-p={drawing.id}>
             <path class="bp-l bp-f bp-sol" pathLength="1" />
-            {p.views.map((v) => (
-              <g class="bp-view" data-v={v.id}>
-                {v.main.map((d) => (
+            {drawing.views.map((view) => (
+              <g class="bp-view" data-v={view.id}>
+                {view.outline.map((d) => (
                   <path class="bp-l bp-m" d={d} pathLength="1" />
                 ))}
-                {v.fine.map((d) => (
+                {view.details.map((d) => (
                   <path class="bp-l bp-f bp-d" d={d} pathLength="1" />
                 ))}
-                {v.link?.map((d) => (
+                {view.guides?.map((d) => (
                   <path class="bp-l bp-f bp-r" d={d} pathLength="1" />
                 ))}
-                {v.dims.map((c) => (
+                {view.dimensions.map(({ strokes, value, x, y, vertical }) => (
                   <g class="bp-dim">
-                    {c.d.map((d) => (
+                    {strokes.map((d) => (
                       <path class="bp-l bp-f" d={d} pathLength="1" />
                     ))}
                     <text
                       class="bp-t bp-mid"
-                      x={c.x}
-                      y={Y(c.y)}
-                      transform={c.v ? `rotate(-90 ${c.x} ${Y(c.y)})` : undefined}
+                      x={x}
+                      y={toSvgY(y)}
+                      transform={vertical ? `rotate(-90 ${x} ${toSvgY(y)})` : undefined}
                     >
-                      {c.t}
+                      {value}
                     </text>
                   </g>
                 ))}
-                <text class="bp-t bp-v" x={v.label.x} y={Y(v.label.y)}>
-                  {v.label.t}
+                <text class="bp-t bp-v" x={view.label.x} y={toSvgY(view.label.y)}>
+                  {view.label.text}
                 </text>
               </g>
             ))}
             <g class="bp-cart">
               <path class="bp-l bp-f" pathLength="1" />
-              <text class="bp-t bp-n">{p.name}</text>
-              {p.notes.map((t) => (
-                <text class="bp-t">{t}</text>
+              <text class="bp-t bp-n">{drawing.name}</text>
+              {drawing.notes.map((note) => (
+                <text class="bp-t">{note}</text>
               ))}
             </g>
           </g>
@@ -274,7 +165,7 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
     top: 50%;
     transform: translateY(-50%);
     width: 40%;
-  } /* largeur réglée par plan.ts, jusqu'à la planche */
+  } /* largeur réglée par scripts/plan/sheet.ts, jusqu'à la planche */
   .plan-txt > .eyebrow {
     margin: 0 0 clamp(20px, 4vh, 40px);
   }

@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import { bySlug } from '../../data/pieces';
 import { u } from '../../lib/url';
-import { catalog, catalogSlugs, formatAmount, type CatalogSlug } from '../../data/catalog';
+import { catalog, catalogSlugs, type CatalogSlug } from '../../data/catalog';
+import { formatAmount } from '../../lib/format';
 
 export function getStaticPaths() {
   return catalogSlugs.map((slug) => ({ params: { slug } }));
@@ -211,123 +212,8 @@ const title = preorder ? `Précommander · ${item.name}` : `Commander · ${item.
 </Base>
 
 <script>
-  import {
-    catalog,
-    computeTotals,
-    findVariant,
-    formatAmount,
-    isCatalogSlug,
-    type Delivery,
-  } from '../../data/catalog';
-  import { startCheckout, CheckoutError } from '../../lib/checkout';
-
-  const form = document.getElementById('order-form') as HTMLFormElement | null;
-  const slug = form?.dataset.slug ?? '';
-  if (form && isCatalogSlug(slug)) {
-    const item = catalog[slug];
-    const $ = <T extends Element>(s: string) => form.querySelector<T>(s)!;
-    const errorEl = $<HTMLElement>('[data-error]');
-    const statusEl = $<HTMLElement>('[data-status]');
-    const submitBtn = $<HTMLButtonElement>('button[type="submit"]');
-    const countryField = $<HTMLElement>('[data-country]');
-    const countrySel = $<HTMLSelectElement>('select[name="country"]');
-
-    // ?coloris=Sauge (ou sauge, rose-poudre, poudre…) préremplit le coloris
-    const pre = findVariant(item, new URLSearchParams(location.search).get('coloris'));
-    if (pre) {
-      const r = form.querySelector<HTMLInputElement>(`input[name="variant"][value="${pre.id}"]`);
-      if (r) r.checked = true;
-    }
-
-    const read = () => {
-      const fd = new FormData(form);
-      return {
-        variant: (fd.get('variant') as string) || null,
-        quantity: Number(fd.get('quantity') || 1),
-        delivery: (fd.get('delivery') as Delivery) || 'shipping',
-        country: (fd.get('country') as string) || 'FR',
-        email: (fd.get('email') as string) || '',
-        name: (fd.get('name') as string) || '',
-      };
-    };
-
-    const sync = () => {
-      const s = read();
-      const q = Math.min(Math.max(1, Math.round(s.quantity) || 1), item.maxQuantity);
-      const t = computeTotals({ slug, quantity: q, variant: s.variant }, s);
-      const v = item.variants.find((x) => x.id === s.variant);
-      const label = form.querySelector('[data-variant-label]');
-      if (label && v) label.textContent = v.name;
-      countryField.hidden = s.delivery === 'pickup';
-      countrySel.disabled = s.delivery === 'pickup';
-      const set = (k: string, txt: string) => {
-        form.querySelector(`[data-r="${k}"]`)!.textContent = txt;
-      };
-      set(
-        'line',
-        (q > 1 ? `${q} × ` : '') + formatAmount(item.unitAmount) + (v ? ` · ${v.name}` : ''),
-      );
-      set('subtotal', formatAmount(t.subtotal));
-      set(
-        'shipping',
-        s.delivery === 'pickup'
-          ? 'À l’atelier, offerte'
-          : t.shipping === 0
-            ? 'Offerte'
-            : 'Calculée à l’étape suivante',
-      );
-      set('total', formatAmount(t.total) + (t.shipping === null ? ' + livraison' : ''));
-    };
-
-    form.querySelectorAll<HTMLButtonElement>('[data-qty]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const input = $<HTMLInputElement>('input[name="quantity"]');
-        input.value = String(
-          Math.min(Math.max(1, Number(input.value) + Number(b.dataset.qty)), item.maxQuantity),
-        );
-        sync();
-      }),
-    );
-    form.addEventListener('input', sync);
-    form.addEventListener('change', sync);
-    sync();
-
-    const showError = (msg: string, field?: string) => {
-      errorEl.textContent = msg;
-      errorEl.hidden = false;
-      const target = field && form.querySelector<HTMLElement>(`[name="${field}"]`);
-      if (target) {
-        target.setAttribute('aria-invalid', 'true');
-        target.focus();
-      }
-    };
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      errorEl.hidden = true;
-      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
-      const s = read();
-      submitBtn.disabled = true;
-      statusEl.hidden = false;
-      try {
-        await startCheckout({
-          line: { slug, quantity: s.quantity, variant: s.variant },
-          delivery: s.delivery,
-          country: s.country,
-          email: s.email,
-          name: s.name,
-        });
-      } catch (err) {
-        submitBtn.disabled = false;
-        statusEl.hidden = true;
-        if (err instanceof CheckoutError) showError(err.message, err.field);
-        else
-          showError(
-            'Une erreur est survenue. Réessayez, ou écrivez-nous : nous répondons sous 48 h.',
-          );
-      }
-    });
-  }
+  import { initOrderForm } from '../../scripts/order/form';
+  initOrderForm();
 </script>
 
 <style>

@@ -6,7 +6,7 @@
 // src/data/pieces.ts les lit ici, ne jamais les recopier ailleurs.
 
 export type CatalogSlug = 'aplomb' | 'fermoir';
-export type CheckoutMode = 'payment' | 'preorder';
+type CheckoutMode = 'payment' | 'preorder';
 
 export type CatalogVariant = {
   id: string; // identifiant stable (metadata Stripe, URL)
@@ -33,7 +33,7 @@ export type CatalogItem = {
 
 // France + 26 autres États membres de l'UE (Stripe : shipping_address_collection.allowed_countries).
 // Monaco, Suisse, Royaume-Uni, Norvège : à confirmer (douane, TVA).
-export const EU_COUNTRIES = [
+const EU_COUNTRIES = [
   'FR',
   'AT',
   'BE',
@@ -156,6 +156,3 @@ export function computeTotals(
     opts.delivery === 'pickup' || FREE_SHIPPING_COUNTRIES.includes(opts.country) ? 0 : null;
   return { subtotal, shipping, total: subtotal + (shipping ?? 0), currency: item.currency };
 }
-
-// Formatage des montants : voir src/lib/format.ts (réexporté ici pour les imports existants).
-export { formatAmount } from '../lib/format';
