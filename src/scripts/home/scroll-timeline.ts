@@ -118,6 +118,13 @@ function spinRibbon(timeline: gsap.core.Timeline, { rig }: ChairStage) {
       { progress: RIBBON_END, duration: 0.5, ease: 'power1.inOut', ...LATER },
       0.4,
     )
+    .fromTo(
+      ribbon,
+      { clearance: 0 },
+      { clearance: 1, duration: 0.1, ease: 'sine.inOut', ...LATER },
+      0.43,
+    )
+    .to(ribbon, { clearance: 0, duration: 0.09, ease: 'sine.inOut' }, 0.79)
     .to(rig.view, { theta: VIEWS.inRibbon.theta - 260, duration: 0.47, ease: 'none' }, 0.44)
     .fromTo(firstText, NOW_VISIBLE, { ...textExit, duration: 0.035 }, 0.63)
     .fromTo(secondText, NOW_VISIBLE, { ...textExit, duration: 0.03 }, 0.825);

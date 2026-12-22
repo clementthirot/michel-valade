@@ -18,6 +18,8 @@ export type HookLayout = {
   ribbonRadius: number;
   /** Hauteur parcourue par le ruban en un tour. */
   ribbonPitch: number;
+  /** Écart vertical entre les photos et le texte au centre du tube. */
+  textClearance: number;
   /** Décalage de la chaise pour laisser la place aux rôles. */
   stageShift: { x: number; y: number };
 };
@@ -35,6 +37,8 @@ export function measureLayout(): HookLayout {
     collectionScale: mobile ? 0.4 : Math.min(0.3, (photoWidth * 1.9) / width),
     ribbonRadius: mobile ? width * 0.5 : Math.min(width * 0.3, 520),
     ribbonPitch: height * (mobile ? 0.42 : 0.5),
+    // sur mobile, le tube est trop étroit pour que la phrase se lise entre deux photos
+    textClearance: mobile ? height * 0.25 : 0,
     stageShift: mobile ? { x: 0, y: height * 0.2 } : { x: width * 0.2, y: 0 },
   };
 }

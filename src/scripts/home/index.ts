@@ -10,7 +10,7 @@ import { measureLayout, type HookLayout } from './layout';
 import { drawRibbon } from './ribbon';
 import { buildScrollTimeline } from './scroll-timeline';
 
-const SMOOTHING = 0.1; // part du chemin restant parcourue à chaque image
+const CATCH_UP_TIME = 0.16; // en secondes : le retard de l'affichage sur le scroll, le même à 30 ou 120 images/s
 
 /** Progression du scroll dans la section épinglée : visée, et affichée (elle la rattrape en douceur). */
 const hookScroll = { target: 0, current: 0 };
@@ -49,7 +49,7 @@ function playOnScroll(chair: ChairStage, intro: Intro, texts: HookTexts) {
     const goal = texts.shouldHold(hookScroll.current, hookScroll.target)
       ? Math.min(hookScroll.target, 0.31)
       : hookScroll.target;
-    hookScroll.current += (goal - hookScroll.current) * SMOOTHING;
+    hookScroll.current += (goal - hookScroll.current) * (1 - Math.exp(-dt / CATCH_UP_TIME));
     if (Math.abs(goal - hookScroll.current) < 1e-4) hookScroll.current = goal;
 
     const untouched = hookScroll.current < 0.002;

@@ -22,6 +22,8 @@ export const ribbon = {
   /** Avancée le long du fil, en tours. */
   progress: 0,
   photosOpacity: 0,
+  /** 1 = les photos de devant passent sous le texte et celles de derrière au-dessus (mobile). */
+  clearance: 0,
   /** Ouverture des masques : 0 = une photo du ruban, 1 = plein écran. */
   frameOpening: 1,
   collectionOpening: 0,
@@ -50,14 +52,15 @@ function maskCollection({ screen }: HookLayout) {
 
 /** `offset` : position sur le fil, en tours. 0 = face à nous, positif = à venir (en bas), négatif = passée (en haut). */
 function drawItem(item: HTMLElement, offset: number, layout: HookLayout) {
-  const facing = Math.cos(offset * Math.PI * 2); // 1 = devant, -1 = derrière
   const isPhoto = item !== frame && item !== collection;
   const opacity =
-    (0.3 + (0.7 * (facing + 1)) / 2) * edgeFade(offset) * (isPhoto ? ribbon.photosOpacity : 1);
+    (0.3 + (0.7 * (facing(offset) + 1)) / 2) *
+    edgeFade(offset) *
+    (isPhoto ? ribbon.photosOpacity : 1);
   const { x, y, z } = positionOnRibbon(offset, layout);
   const scale = item === collection ? collectionScaleAt(ribbon.collectionOpening, layout) : 1;
   const inPlace = Math.abs(offset) < 1e-4 && scale === 1;
-  const turn = offset * 360 + (facing < 0 ? 180 : 0); // une photo passée derrière montre toujours sa face
+  const turn = offset * 360 + (facing(offset) < 0 ? 180 : 0); // une photo passée derrière montre toujours sa face
 
   // tourner autour de l'axe incliné : les photos sont couchées dessus, les images masquées restent droites
   const uprightImage = isPhoto ? '' : ` rotateZ(${-RIBBON_TILT}deg)`;
@@ -74,12 +77,20 @@ function drawItem(item: HTMLElement, offset: number, layout: HookLayout) {
 const collectionScaleAt = (opening: number, { collectionScale }: HookLayout) =>
   collectionScale + (1 - collectionScale) * opening;
 
+/** 1 = devant, -1 = derrière. */
+const facing = (offset: number) => Math.cos(offset * Math.PI * 2);
+
 const edgeFade = (offset: number) => clamp(1 - (Math.abs(offset) - VISIBLE_HALF) / FADE, 0, 1);
 
-function positionOnRibbon(offset: number, { ribbonRadius, ribbonPitch }: HookLayout) {
+function positionOnRibbon(
+  offset: number,
+  { ribbonRadius, ribbonPitch, textClearance }: HookLayout,
+) {
   const angle = offset * Math.PI * 2;
   const x = ribbonRadius * Math.sin(angle);
   const z = ribbonRadius * Math.cos(angle);
-  const y = offset * ribbonPitch + (z - ribbonRadius) * 0.2; // l'anneau vu d'un peu au-dessus
+  const seenFromAbove = (z - ribbonRadius) * 0.2;
+  const aroundText = facing(offset) * textClearance * ribbon.clearance;
+  const y = offset * ribbonPitch + seenFromAbove + aroundText;
   return { ...alongTilt(x, y), z };
 }
