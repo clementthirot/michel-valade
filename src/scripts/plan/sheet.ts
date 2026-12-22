@@ -1,6 +1,6 @@
 // La planche : pose les quatre vues, leur ligne de sol et leur légende sur la grille.
 import { query, queryAll } from '../dom';
-import { mobile } from '../env';
+import { isPortraitPhone, mobile } from '../env';
 import { drawingOf, plan } from './elements';
 import type { Grid } from './grid';
 
@@ -8,7 +8,8 @@ const BAG_ZOOM = 1.5; // le sac est dessiné plus grand que la chaise (indiqué 
 
 export function placeSheet(grid: Grid) {
   const gutter = parseFloat(getComputedStyle(plan.text).paddingRight);
-  if (mobile) placeStacked(grid, gutter);
+  plan.text.style.width = '';
+  if (isPortraitPhone()) placeStacked(grid, gutter);
   else placeInRow(grid, gutter);
 }
 
@@ -28,15 +29,20 @@ function placeInRow({ width, height, cell, x, y }: Grid, gutter: number) {
   placeGround('chair', chairX - cell * 0.2, bagX - cell * 0.5, groundY);
   placeGround('bag', bagX - cell * 0.5, bagX + cell * 2.3, groundY);
   placeCaption('chair', { x: chairX, y: y(groundRow + 1), width: cell * 2, height: cell });
-  placeCaption('bag', { x: x(bagColumn - 4), y: y(groundRow + 1), width: cell * 3, height: cell });
+  placeCaption('bag', {
+    x: x(bagColumn - (mobile ? 5 : 4)),
+    y: y(groundRow + 1),
+    width: cell * 3,
+    height: cell,
+  });
   plan.text.style.width = `${chairX - cell * 0.75 + gutter}px`;
 }
 
 /** Mobile : la chaise au-dessus, le sac en dessous, les légendes dans la place libre à droite. */
-function placeStacked({ width, height, x }: Grid, gutter: number) {
+function placeStacked({ width, safeHeight, x }: Grid, gutter: number) {
   const left = x(1);
-  const bagGround = height - 36;
-  const top = plan.text.offsetTop + plan.text.offsetHeight + 34; // 34 px : les étiquettes des vues
+  const bagGround = safeHeight - 40;
+  const top = plan.text.offsetTop + plan.text.offsetHeight + 42; // 42 px : les étiquettes des vues
   const scale = Math.min(
     (width - gutter - left) / 109,
     (bagGround - top - 62) / (85 + 56 * BAG_ZOOM), // 62 px : les cotes sous la chaise

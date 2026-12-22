@@ -28,6 +28,7 @@ export function buildScrollTimeline(layout: HookLayout, chair: ChairStage) {
 
 function goFullScreen(timeline: gsap.core.Timeline, layout: HookLayout, chair: ChairStage) {
   const { castShadow, softShadow, fullShadow, rig } = chair;
+  const besideRoles = { ...VIEWS.besideRoles, r: VIEWS.besideRoles.r * layout.stageRetreat };
   timeline
     .fromTo(
       frameInsets,
@@ -73,7 +74,7 @@ function goFullScreen(timeline: gsap.core.Timeline, layout: HookLayout, chair: C
       { ...layout.stageShift, duration: 0.08, ease: 'power3.inOut', ...LATER },
       0.11,
     )
-    .to(rig.view, { ...VIEWS.besideRoles, duration: 0.1, ease: 'power2.inOut' }, 0.12);
+    .to(rig.view, { ...besideRoles, duration: 0.1, ease: 'power2.inOut' }, 0.12);
 }
 
 function shrinkToPhoto(timeline: gsap.core.Timeline, { rig }: ChairStage) {

@@ -89,7 +89,9 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
       <p class="mono v-load" id="v-load" role="status">
         Chargement du modèle
       </p>
-      <p class="mono sc-hint">Faites tourner la pièce</p>
+      <p class="mono sc-hint" id="sc-hint">
+        Faites tourner la pièce
+      </p>
       <div class="side-3d" id="v-panneau">
         <p class="mono muted hs-head">Points d’intérêt</p>
         <ul class="hs-list">
@@ -171,8 +173,10 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
       color 0.4s var(--ease),
       background-color 0.4s var(--ease);
   }
-  .sc-tabs button:hover {
-    background: var(--ink-2);
+  @media (hover: hover) {
+    .sc-tabs button:hover {
+      background: var(--ink-2);
+    }
   }
   .sc-tabs button[aria-selected='true'] {
     background: var(--encre);
@@ -320,9 +324,13 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
     opacity: 0;
     transition: opacity 0.5s var(--ease);
   }
-  .viewer :global(.hs-dot.is-active .hs-tag),
-  .viewer :global(.hs-dot:hover .hs-tag) {
+  .viewer :global(.hs-dot.is-active .hs-tag) {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .viewer :global(.hs-dot:hover .hs-tag) {
+      opacity: 1;
+    }
   }
   .viewer :global(.hs-n) {
     color: #b59a6a;
@@ -369,6 +377,10 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
     background: rgb(244 241 235 / 0.92);
     color: var(--bone);
     pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+  .sc-hint.is-done {
+    opacity: 0;
   }
   .side-3d {
     position: absolute;
@@ -407,10 +419,15 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
   .side-3d button[aria-pressed='true'] {
     font-weight: 500;
   }
-  .side-3d button:hover,
   .side-3d button[aria-pressed='true'] {
     color: var(--cognac);
     border-color: var(--cognac);
+  }
+  @media (hover: hover) {
+    .side-3d button:hover {
+      color: var(--cognac);
+      border-color: var(--cognac);
+    }
   }
   .hs-head {
     padding-bottom: 10px;
@@ -506,6 +523,38 @@ const blocs = piece.gallery.map(({ cols, w = 4 }, b) => {
     .side-3d .hs-text {
       font-size: 16px;
       padding: 10px 0;
+    }
+  }
+  @media (max-width: 359px) {
+    .side-3d button {
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+  }
+  /* téléphone couché : le modèle tient dans l'écran, les commandes à sa gauche */
+  @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+    .sc-bar {
+      position: static;
+    }
+    .cadre {
+      height: calc(100svh - 84px);
+      min-height: 230px;
+    }
+    #modele-3d {
+      scroll-margin-top: 76px;
+    }
+    .side-3d {
+      right: auto;
+      width: 250px;
+    }
+    .hs-list {
+      flex-wrap: wrap;
+      gap: 0 16px;
+    }
+    .side-3d .hs-text {
+      font-size: 14px;
+      padding: 6px 0;
     }
   }
 </style>

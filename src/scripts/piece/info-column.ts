@@ -7,6 +7,7 @@ import { info, orderBar } from './elements';
 
 const TOP = 92; // sous l'en-tête
 const BOTTOM_GAP = 24;
+const FIXED_TOP = 128; // mobile : l'en-tête et la bascule Photos / Modèle 3D
 
 export function initInfoColumn() {
   if (!mobile) followPageScroll();
@@ -36,13 +37,14 @@ function followPageScroll() {
   addEventListener('resize', () => moveBy(0));
 }
 
-/** Mobile : la barre apparaît une fois le bloc d'achat passé. */
+/** Mobile : la barre remplace le bouton du descriptif dès qu'il est passé, et s'efface devant l'autre pièce. */
 export function initOrderBar() {
   if (!mobile) return;
   ScrollTrigger.create({
-    trigger: query('.buy'),
-    start: 'bottom top',
-    onEnter: () => orderBar.classList.add('on'),
-    onLeaveBack: () => orderBar.classList.remove('on'),
+    trigger: query('.buy .order-link'),
+    start: `bottom ${FIXED_TOP}px`,
+    endTrigger: query('.autre'),
+    end: 'top 70%',
+    toggleClass: { targets: orderBar, className: 'on' },
   });
 }

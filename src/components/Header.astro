@@ -21,7 +21,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
     Menu
   </button>
-  <nav id="menu" class="menu" aria-label="Menu principal">
+  <nav id="menu" class="menu" aria-label="Menu principal" data-lenis-prevent>
     <ul>
       {links.map((l, i) => (
         <li style={`--i:${i}`}>
@@ -151,6 +151,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
       position: fixed;
       inset: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
       background: linear-gradient(160deg, var(--ivoire), var(--ink-2));
       display: flex;
       flex-direction: column;
@@ -188,10 +189,13 @@ const here = Astro.url.pathname.replace(/\/$/, '');
         transform 1s var(--ease) calc(var(--i) * 70ms + 200ms),
         color 0.4s;
     }
-    .menu a:hover,
     .menu a[aria-current] {
       color: var(--cognac);
-      font-style: normal;
+    }
+    @media (hover: hover) {
+      .menu a:hover {
+        color: var(--cognac);
+      }
     }
     .menu a:focus-visible {
       outline-offset: -2px;
@@ -240,6 +244,10 @@ const here = Astro.url.pathname.replace(/\/$/, '');
       btn.click();
       btn.focus();
     }
+  });
+  // page rendue telle quelle par le bouton Précédent : le menu quitté ouvert se referme
+  addEventListener('pageshow', (e) => {
+    if (e.persisted && isOpen()) btn.click();
   });
   matchMedia(`(max-width: ${BP_MOBILE}px)`).addEventListener('change', (e) => {
     if (!e.matches && isOpen()) btn.click();

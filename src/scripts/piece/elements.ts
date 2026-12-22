@@ -8,6 +8,7 @@ export const modelPanel = query('#modele-3d');
 
 export const viewerContainer = query('#viewer');
 export const loadingMessage = query('#v-load');
+export const rotateHint = query('#sc-hint');
 /** Panneau posé sur le modèle : points d'intérêt et poses. */
 export const modelControls = query('#v-panneau');
 export const hotspotButtons = queryAll<HTMLButtonElement>('.hs-btn', scene);

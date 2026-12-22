@@ -29,10 +29,23 @@ export function initOrderForm() {
       input.value = String(clamp(quantity, 1, item.maxQuantity));
       updateSummary();
     });
-  form.addEventListener('input', updateSummary);
+  inForm<HTMLInputElement>('input[name="quantity"]').addEventListener(
+    'change',
+    keepQuantityInRange,
+  );
+  form.addEventListener('input', (event) => {
+    clearError(event.target as HTMLElement);
+    updateSummary();
+  });
   form.addEventListener('change', updateSummary);
   form.addEventListener('submit', submitOrder);
+  addEventListener('pageshow', updateSummary); // le bouton Précédent rétablit les champs après coup
   updateSummary();
+}
+
+function keepQuantityInRange({ target }: Event) {
+  const input = target as HTMLInputElement;
+  input.value = String(clamp(Math.round(Number(input.value)) || 1, 1, item.maxQuantity));
 }
 
 /** ?coloris=Sauge (ou sauge, rose-poudre, poudre…) */
@@ -110,7 +123,19 @@ function showError(message: string, fieldName?: string) {
   errorMessage.textContent = message;
   errorMessage.hidden = false;
   const field = fieldName && form.querySelector<HTMLElement>(`[name="${fieldName}"]`);
-  if (!field) return;
+  if (!field) {
+    submitButton.before(errorMessage);
+    return;
+  }
+  // le message sous son champ, les deux au milieu de l'écran : l'en-tête fixe cacherait un champ calé en haut
+  (field.closest('.field, .qty') ?? field).append(errorMessage);
   field.setAttribute('aria-invalid', 'true');
-  field.focus();
+  field.focus({ preventScroll: true });
+  field.scrollIntoView({ block: 'center' });
+}
+
+function clearError(field: HTMLElement) {
+  if (!field.hasAttribute('aria-invalid')) return;
+  field.removeAttribute('aria-invalid');
+  errorMessage.hidden = true;
 }

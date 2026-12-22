@@ -1,6 +1,6 @@
 // Ouverture de page. D'ordinaire le cadre se déplie et le titre sort du flou lettre à lettre ; après l'écran de
 // chargement, le vrai cadre et l'encre du titre remplissent leur dessin.
-import { gsap, SplitText } from '../gsap';
+import { gsap, splitText } from '../gsap';
 import { reduce, fontsReady } from '../env';
 import { foldedInsets, loweredInsets, measureLayout, type HookLayout, type Insets } from './layout';
 import { frame, kicker, rolesLead, scrollCue, title } from './elements';
@@ -54,12 +54,12 @@ export class Intro {
   private async prepareText() {
     if (!this.sketch) title.style.visibility = 'hidden';
     await fontsReady;
-    const { chars } = SplitText.create(title, {
+    const { chars } = splitText(title, {
       type: 'chars,words',
       aria: 'auto',
       charsClass: 'fx-ch',
     });
-    const { words } = SplitText.create(rolesLead, { type: 'words', aria: 'auto' });
+    const { words } = splitText(rolesLead, { type: 'words', aria: 'auto' });
     title.style.visibility = '';
     this.titleChars = chars;
     if (this.sketch) return words;

@@ -1,6 +1,7 @@
 // L'ouverture épinglée de l'accueil : un cadre 3D et un titre, puis une séquence pilotée par le scroll.
 import { gsap } from '../gsap';
-import { debug, reduce } from '../env';
+import { debug, reduce, reloadOnBreakpoint } from '../env';
+import { onSizeChange } from '../layout-change';
 import {
   createChairStage,
   firstRender,
@@ -8,7 +9,7 @@ import {
   showChair,
   type ChairStage,
 } from './chair-stage';
-import { collection, ribbonPhotos } from './elements';
+import { collection, frame, ribbonPhotos } from './elements';
 import { pinHook } from './hook-pin';
 import { HookTexts } from './hook-texts';
 import { Intro } from './intro';
@@ -23,6 +24,7 @@ const CATCH_UP_TIME = 0.16; // en secondes : le retard de l'affichage sur le scr
 const hookScroll = { target: 0, current: 0 };
 
 export async function initHome() {
+  reloadOnBreakpoint();
   const layout = applyLayout();
   if (!reduce) pinHook((progress) => (hookScroll.target = progress));
   const sketch = Sketch.start();
@@ -54,7 +56,7 @@ function applyLayout(): HookLayout {
 
 function playOnScroll(chair: ChairStage, intro: Intro, texts: HookTexts) {
   let timeline = startTimeline(chair);
-  addEventListener('resize', () => {
+  onSizeChange(frame, () => {
     // rembobiner avant de reconstruire : sinon l'état courant deviendrait l'état de départ
     const progress = timeline.progress();
     timeline.progress(0).kill();

@@ -369,8 +369,10 @@ const title = preorder ? `Précommander · ${item.name}` : `Commander · ${item.
       transform 0.4s var(--ease),
       box-shadow 0.4s var(--ease);
   }
-  .swatch:hover .dot {
-    transform: scale(1.08);
+  @media (hover: hover) {
+    .swatch:hover .dot {
+      transform: scale(1.08);
+    }
   }
   .swatch input:checked + .dot {
     box-shadow:
@@ -403,8 +405,10 @@ const title = preorder ? `Précommander · ${item.name}` : `Commander · ${item.
     cursor: pointer;
     transition: background 0.3s var(--ease);
   }
-  .step-btn:hover {
-    background: rgba(22, 20, 15, 0.05);
+  @media (hover: hover) {
+    .step-btn:hover {
+      background: rgba(22, 20, 15, 0.05);
+    }
   }
   .stepper input {
     width: 56px;
@@ -646,10 +650,40 @@ const title = preorder ? `Précommander · ${item.name}` : `Commander · ${item.
       position: static;
     }
     .cadre {
-      max-height: none;
+      max-height: 62svh;
     }
     .fields {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .opt {
+      flex: 1 1 100%;
+    }
+    .opt span {
+      display: block;
+      padding-block: 15px;
+      text-align: center;
+    }
+    .recap .total dt {
+      font-size: 20px;
+    }
+    .recap .total dd {
+      font-size: 22px;
+      white-space: nowrap;
+    }
+  }
+  /* téléphone couché : la photo à côté du formulaire, comme sur ordinateur */
+  @media (min-width: 640px) and (max-width: 900px) and (orientation: landscape) {
+    .order-grid {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .visual {
+      position: sticky;
+      top: 84px;
+    }
+    .cadre {
+      max-height: calc(100svh - 130px);
     }
   }
 </style>

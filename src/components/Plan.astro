@@ -256,6 +256,20 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
     display: none;
   }
   @media (max-width: 900px) {
+    /* la grille va jusqu'en bas une fois la barre d'adresse repliée ; la marge garde la planche au-dessus d'elle */
+    .plan-stage {
+      height: 100lvh;
+      padding-bottom: calc(100lvh - 100svh);
+    }
+    [data-p='chair'] .bp-cart {
+      display: none; /* la vue de profil occupe sa place ; le nom est déjà dans le texte */
+    }
+    [data-v='chair-profil'] .bp-v {
+      transform: translateY(-1.35em); /* au-dessus de l'étiquette de face, qui déborde vers elle */
+    }
+    [data-v='bag-dessus'] .bp-v {
+      transform: translateY(0.5em);
+    }
     .plan-txt {
       top: calc(84px + 2vh);
       transform: none;
@@ -280,10 +294,14 @@ const chapters = t.chapitres.map((c, i) => ({ ...c, n: ['I', 'II'][i] }));
       font-size: 19px;
     }
   }
+  @media (max-width: 900px) and (orientation: landscape) {
+    .plan-stage {
+      min-height: 0;
+    }
+  }
   @media (max-width: 900px) and (max-height: 720px) {
     /* petits téléphones : la place va à la planche */
-    .plan-p,
-    [data-p='chair'] .bp-cart text:last-child {
+    .plan-p {
       display: none;
     }
   }

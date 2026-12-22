@@ -83,6 +83,7 @@ Par où commencer pour changer…
 - Classes communes dans `global.css` : `.display`, `.h2`, `.lead`, `.eyebrow`, `.mono`, `.muted`, `.wrap`, `.section`, `.btn`, `.btn.solid`, `.link-line`, `.reveal`. Les réutiliser plutôt que recopier leurs déclarations dans un `<style>` de page.
 - Styles de page dans le `<style>` scoped de la page. Pour viser une classe posée par le layout ou en JS (`.js`, `.intro`, `.menu-open`), écrire `:global(.js) .ma-classe` : sinon Astro ajoute l'attribut de scope et la règle ne s'applique jamais.
 - **Point de rupture unique : 900 px** (`BP_MOBILE` dans `env.ts`, `@media (max-width: 900px)` en CSS). Les autres valeurs (640, 380 dans le header) sont des ajustements locaux.
+- **Téléphones** : `:hover` toujours dans `@media (hover: hover)` (sinon l'état reste collé après un toucher). Sur l'accueil, les fonds épinglés font `100lvh` et les textes restent dans `100svh` (`--bar` : la barre d'adresse). Mesurer un élément épinglé après une rotation : `onSizeChange` (`scripts/layout-change.ts`), pas `resize`. Vérifier à 390 × 664 (iPhone, barre visible), 320 × 568 et 844 × 390.
 
 ## 5. Données produit
 

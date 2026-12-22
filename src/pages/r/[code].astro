@@ -49,6 +49,11 @@ const piece = pieces.find((p) => p.slug === target);
     gap: 32px;
     max-width: 1100px;
   }
+  @media (max-width: 900px) {
+    .qr {
+      padding-block: 112px 64px;
+    }
+  }
   .qr h1 {
     font-size: clamp(3rem, 8vw, 8rem);
   }

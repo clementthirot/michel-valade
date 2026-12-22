@@ -115,8 +115,16 @@ img {
   transform-origin: right;
   transition: transform 0.6s var(--ease);
 }
-.link-line:hover::after {
-  transform: scaleX(0);
+/* zone tactile plus haute que le texte */
+.link-line::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0;
+}
+@media (hover: hover) {
+  .link-line:hover::after {
+    transform: scaleX(0);
+  }
 }
 
 .btn {
@@ -143,12 +151,32 @@ img {
   color: var(--ivoire);
   border-color: var(--encre);
 }
-/* un seul effet au survol, le même pour tous : la couleur change */
-.btn:hover,
-.btn.solid:hover {
+/* un seul effet au survol, le même pour tous : la couleur change ; au doigt, seulement le temps de l'appui */
+@media (hover: hover) {
+  .btn:hover,
+  .btn.solid:hover {
+    background: var(--btn-on);
+    color: var(--btn-on-txt);
+    border-color: var(--btn-on);
+  }
+}
+.btn:active,
+.btn.solid:active {
   background: var(--btn-on);
   color: var(--btn-on-txt);
   border-color: var(--btn-on);
+}
+/* téléphone : une seule ligne, texte centré, lettres moins écartées */
+@media (max-width: 900px) {
+  .btn {
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 20px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-align: center;
+    white-space: nowrap;
+  }
 }
 .btn:focus-visible {
   outline: 2px solid var(--cognac);

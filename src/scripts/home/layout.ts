@@ -1,7 +1,7 @@
 // Dimensions de l'ouverture, en px, recalculées à chaque redimensionnement.
-import { mobile } from '../env';
+import { isPortraitPhone, mobile } from '../env';
 import { clamp } from '../../lib/math';
-import { frame, sketchFrame } from './elements';
+import { frame, roles, sketchFrame } from './elements';
 import type { Size } from './ribbon-mask';
 
 /** Marges qui découpent le cadre dans l'écran. */
@@ -20,8 +20,9 @@ export type HookLayout = {
   ribbonPitch: number;
   /** Écart vertical entre les photos et le texte au centre du tube. */
   textClearance: number;
-  /** Décalage de la chaise pour laisser la place aux rôles. */
+  /** Décalage de la chaise pour laisser la place aux rôles, et recul de la caméra si cette place est petite. */
   stageShift: { x: number; y: number };
+  stageRetreat: number;
 };
 
 export const FULL_SCREEN: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -39,7 +40,21 @@ export function measureLayout(): HookLayout {
     ribbonPitch: height * (mobile ? 0.42 : 0.5),
     // sur mobile, le tube est trop étroit pour que la phrase se lise entre deux photos
     textClearance: mobile ? height * 0.25 : 0,
-    stageShift: mobile ? { x: 0, y: height * 0.2 } : { x: width * 0.2, y: 0 },
+    ...besideRoles(width, height),
+  };
+}
+
+/** Part de la hauteur d'écran occupée par la chaise à côté des rôles (vue `besideRoles`), sur mobile. */
+const CHAIR_SHARE = 0.46;
+
+/** Ordinateur et téléphone couché : la chaise à droite du texte. Téléphone droit : dans la place restante, dessous. */
+function besideRoles(width: number, height: number) {
+  if (!isPortraitPhone())
+    return { stageShift: { x: width * (mobile ? 0.26 : 0.2), y: 0 }, stageRetreat: 1 };
+  const textBottom = roles.offsetTop + roles.offsetHeight;
+  return {
+    stageShift: { x: 0, y: (textBottom + height) / 2 - height / 2 },
+    stageRetreat: Math.max(1, (height * CHAIR_SHARE) / (height - textBottom)),
   };
 }
 

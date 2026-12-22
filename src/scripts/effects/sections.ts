@@ -1,6 +1,6 @@
 // Effets de section et d'image liés au scroll : data-curtain, data-parallax.
 import { gsap } from '../gsap';
-import { reduce } from '../env';
+import { mobile, reduce } from '../env';
 
 /** `data-curtain` : la section monte par-dessus la précédente, qui s'assombrit et recule. */
 export function raiseCurtain(section: HTMLElement) {
@@ -18,7 +18,7 @@ export function raiseCurtain(section: HTMLElement) {
   if (!previous || previous.classList.contains('pin-spacer')) return;
   gsap.to(previous, {
     opacity: 0.35,
-    scale: 0.97,
+    scale: mobile ? 1 : 0.97, // réduite, la fiche décrocherait la bascule collée sous l'en-tête
     ease: 'none',
     transformOrigin: '50% 100%',
     scrollTrigger: { trigger: section, start: 'top 90%', end: 'top 10%', scrub: true },

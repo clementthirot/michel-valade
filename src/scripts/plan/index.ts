@@ -5,6 +5,7 @@
  */
 import { gsap, ScrollTrigger } from '../gsap';
 import { debug, fontsReady, mobile, reduce } from '../env';
+import { onSizeChange } from '../layout-change';
 import { followScroll } from '../scroll-follow';
 import { plan } from './elements';
 import { drawGridLines, lineLength, measureGrid } from './grid';
@@ -98,7 +99,7 @@ function playOnScroll(
   texts: ReturnType<typeof createTextEntrances>,
 ) {
   let timeline = buildTimeline(zoom);
-  addEventListener('resize', () => {
+  onSizeChange(plan.stage, () => {
     // rembobiner avant de reconstruire : sinon l'état courant deviendrait l'état de départ
     const progress = timeline.progress();
     timeline.progress(0).kill();

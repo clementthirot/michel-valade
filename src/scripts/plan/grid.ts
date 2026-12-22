@@ -1,10 +1,12 @@
 // Le quadrillage : ses dimensions, calculées sur l'écran, et ses lignes SVG.
-import { mobile } from '../env';
+import { isPortraitPhone, mobile } from '../env';
 import { plan } from './elements';
 
 export type Grid = {
   width: number;
   height: number;
+  /** Hauteur toujours visible sur téléphone, barre d'adresse comprise. */
+  safeHeight: number;
   /** Côté d'une case, en px. */
   cell: number;
   /** Bord gauche de la colonne i, bord haut de la rangée j. */
@@ -15,13 +17,16 @@ export type Grid = {
 export function measureGrid(): Grid {
   const width = plan.stage.clientWidth;
   const height = plan.stage.clientHeight;
+  const addressBar = parseFloat(getComputedStyle(plan.stage).paddingBottom);
   // 9 rangées au moins : la planche tient en hauteur
-  const cell = mobile ? width / 6 : Math.max(56, Math.min(width / 16, height / 9));
+  const smallest = mobile ? 0 : 56;
+  const cell = isPortraitPhone() ? width / 6 : Math.max(smallest, Math.min(width / 16, height / 9));
   const originX = centeredOrigin(width, cell);
   const originY = centeredOrigin(height, cell);
   return {
     width,
     height,
+    safeHeight: height - addressBar,
     cell,
     x: (column) => originX + column * cell,
     y: (row) => originY + row * cell,

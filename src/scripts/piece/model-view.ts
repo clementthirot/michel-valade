@@ -13,6 +13,7 @@ import {
   modelControls,
   modelPanel,
   poseButtons,
+  rotateHint,
   viewerContainer,
 } from './elements';
 
@@ -83,7 +84,7 @@ export class ModelView {
       this.startDrift();
       return;
     }
-    const distance = this.kind === 'sac' ? 1.22 : 2.7;
+    const distance = (this.kind === 'sac' ? 1.22 : 2.7) * (mobile ? 1.2 : 1); // cadre étroit : plus de recul
     this.viewer.rig.moveTo(this.viewer.hotspots!.viewOf(index, distance));
   };
 
@@ -139,9 +140,11 @@ function keepClearOfControls({ rig }: Viewer) {
   new ResizeObserver(() => {
     const { offsetWidth, offsetHeight } = modelControls;
     if (!offsetWidth) return;
-    const shift = mobile
-      ? { shiftY: (offsetHeight + 8) / 2 / viewerContainer.clientHeight }
-      : { shiftX: -(offsetWidth + 12) / 2 / viewerContainer.clientWidth };
+    const { clientWidth, clientHeight } = viewerContainer;
+    const fullWidth = offsetWidth > clientWidth / 2;
+    const shift = fullWidth
+      ? { shiftX: 0, shiftY: (offsetHeight + 8) / 2 / clientHeight }
+      : { shiftX: -(offsetWidth + 12) / 2 / clientWidth, shiftY: 0 };
     gsap.to(rig, {
       ...shift,
       duration: placed && !reduce ? 0.6 : 0,
@@ -158,6 +161,7 @@ function rotateByHand({ rig }: Viewer) {
   const release = () => (last = null);
   viewerContainer.addEventListener('pointerdown', (event) => {
     last = { x: event.clientX, y: event.clientY };
+    rotateHint.classList.add('is-done');
     gsap.killTweensOf(rig.view);
     rig.drift = 0;
     viewerContainer.setPointerCapture(event.pointerId);

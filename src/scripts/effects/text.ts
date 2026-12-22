@@ -1,5 +1,5 @@
 // Apparitions de texte déclarées dans le markup : data-r1, data-chars, data-blur, data-words.
-import { gsap, SplitText } from '../gsap';
+import { gsap, splitText } from '../gsap';
 import { reduce, fontsReady } from '../env';
 
 /** `data-r1` : les lignes montent dans un masque. */
@@ -13,7 +13,7 @@ export function revealMaskedLines(el: HTMLElement) {
     return;
   }
   fontsReady.then(() => {
-    SplitText.create(el, {
+    splitText(el, {
       type: 'lines',
       mask: 'lines',
       autoSplit: true,
@@ -34,7 +34,7 @@ export function revealMaskedLines(el: HTMLElement) {
 export function revealChars(el: HTMLElement) {
   if (reduce) return;
   fontsReady.then(() => {
-    const { chars } = SplitText.create(el, {
+    const { chars } = splitText(el, {
       type: 'chars,words',
       aria: 'auto',
       charsClass: 'fx-ch',
@@ -83,7 +83,7 @@ function revealBlockFromBlur(el: HTMLElement, delay: number) {
 function revealLinesFromBlur(el: HTMLElement, delay: number) {
   el.style.visibility = 'hidden';
   fontsReady.then(() => {
-    const { lines } = SplitText.create(el, { type: 'lines', aria: 'auto' });
+    const { lines } = splitText(el, { type: 'lines', aria: 'auto' });
     el.style.visibility = '';
     gsap.from(lines, {
       opacity: 0,
@@ -103,7 +103,7 @@ function revealLinesFromBlur(el: HTMLElement, delay: number) {
 export function fillWordsOnScroll(el: HTMLElement) {
   if (reduce) return;
   fontsReady.then(() => {
-    const { words } = SplitText.create(el, { type: 'words', aria: 'auto' });
+    const { words } = splitText(el, { type: 'words', aria: 'auto' });
     gsap.fromTo(
       words,
       { opacity: 0.14 },

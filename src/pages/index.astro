@@ -575,8 +575,10 @@ const helix = [
     object-fit: cover;
     transition: transform 1.4s var(--ease);
   }
-  .card:hover .card-img :global(img) {
-    transform: scale(1.03);
+  @media (hover: hover) {
+    .card:hover .card-img :global(img) {
+      transform: scale(1.03);
+    }
   }
   /* le texte occupe la hauteur de la photo : le nom en haut, le prix et le lien en bas */
   .card-txt {
@@ -803,8 +805,10 @@ const helix = [
     object-fit: cover;
     transition: transform 1.2s var(--ease);
   }
-  .acq-row:hover .acq-img :global(img) {
-    transform: scale(1.06);
+  @media (hover: hover) {
+    .acq-row:hover .acq-img :global(img) {
+      transform: scale(1.06);
+    }
   }
   .acq-info {
     display: grid;
@@ -848,6 +852,17 @@ const helix = [
   }
 
   @media (max-width: 900px) {
+    /* --bar : la barre d'adresse. Les fonds vont jusqu'en bas une fois qu'elle s'est repliée, les textes restent au-dessus. */
+    .hook-in {
+      --bar: calc(100lvh - 100svh);
+      height: 100lvh;
+    }
+    .is-static .frame {
+      height: 100lvh;
+    }
+    .hook-cue {
+      bottom: calc(28px + var(--bar));
+    }
     .hook-title {
       font-size: clamp(3rem, 15vw, 5.4rem);
       --up: 16vw;
@@ -906,14 +921,14 @@ const helix = [
     }
     .acq-btn {
       grid-column: 1 / -1;
-      justify-content: center;
+      border-color: var(--bone);
     }
     /* mobile : les deux cartes l'une sous l'autre, chacune sur la moitié de la hauteur restante */
     .next {
       --head: 212px;
       --g: 16px;
       padding-top: 84px;
-      padding-bottom: 20px;
+      padding-bottom: calc(20px + var(--bar, 0px));
     }
     .next .sec-head {
       gap: 4px;
@@ -925,11 +940,13 @@ const helix = [
     .cards {
       grid-template-columns: 1fr;
       gap: 28px;
+      align-self: start; /* trop hautes, elles dépassent vers le bas, jamais sur le titre */
     }
     .card-arrow {
       display: none;
     }
     .card-img {
+      align-self: start;
       width: min(62%, (100svh - var(--head)) * 0.4);
     }
     .card-txt {
@@ -955,6 +972,76 @@ const helix = [
     .card-foot .link-line {
       font-size: 10px;
       letter-spacing: 0.04em;
+    }
+    .sv li {
+      align-content: start;
+    }
+  }
+  @media (min-width: 601px) and (max-width: 900px) {
+    .acq-btn {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+  /* petits téléphones : les deux pièces, leur prix et leur lien tiennent dans l'écran */
+  @media (max-width: 900px) and (max-height: 760px) {
+    .next {
+      --head: 200px;
+      padding-top: 76px;
+    }
+    .cards {
+      gap: 20px;
+    }
+    .card-line {
+      display: none;
+    }
+    .card-name {
+      font-size: 28px;
+    }
+    .card-foot {
+      gap: 6px;
+    }
+  }
+  /* téléphone couché : on garde la composition de l'ordinateur, en plus petit */
+  @media (max-width: 900px) and (orientation: landscape) {
+    .hook-in {
+      min-height: 0;
+    }
+    .hook-title {
+      font-size: 17svh;
+      top: calc(50% - 6svh);
+    }
+    .hook-kicker,
+    .hook-cue {
+      display: none;
+    }
+    .roles {
+      top: 76px;
+      width: 52%;
+      gap: 10px;
+    }
+    .role-txt {
+      display: none;
+    }
+    .next {
+      --head: 160px;
+      padding-top: 72px;
+    }
+    .next .sec-head {
+      margin-bottom: 12px;
+    }
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .card-img {
+      width: min(50%, (100svh - var(--head)) * 0.8);
+    }
+    .artisans {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .art-ph {
+      width: min(40vw, calc(100svh - 100px));
+      align-self: start;
     }
   }
 </style>
