@@ -10,6 +10,7 @@
 import { u, orderHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
+import Sketch from '../components/Sketch.astro';
 import Plan from '../components/Plan.astro';
 import ContactCard from '../components/ContactCard.astro';
 import { pad } from '../lib/format';
@@ -50,6 +51,14 @@ const helix = [
 ---
 
 <Base description={t.description} jsonld={jsonld} preloadModels>
+  {/* premier chargement de la visite : l'ouverture commence en dessin technique (Sketch.astro). ?croquis : le revoir */}
+  <script is:inline slot="head">
+    try {
+      const again = new URLSearchParams(location.search).has('croquis');
+      if (again || (!sessionStorage.getItem('sketch') && location.hash !== '#pieces'))
+        document.documentElement.classList.add('is-sketching');
+    } catch (e) {}
+  </script>
   <!-- 1 · Hook : le cadre, la chaise, le titre -->
   <section class="hook is-static" id="hook">
     {/* sans JS et en mouvement réduit, le hook reste une page normale (is-static) ; retiré ici, avant le premier affichage */}
@@ -61,6 +70,7 @@ const helix = [
       <div class="frame" id="frame">
         <div class="stage" id="stage" data-models={JSON.stringify(models)} aria-hidden="true"></div>
       </div>
+      <Sketch />
       <p class="eyebrow hook-kicker" id="hook-kicker">
         {SITE_NAME} · {COLLECTION}
       </p>
@@ -297,7 +307,8 @@ const helix = [
     line-height: 0.92;
     letter-spacing: -0.025em;
     /* différence avec ce qui est derrière : encre sur le fond ivoire (fond − encre ≈ cette teinte), ivoire sur le cuir noir */
-    color: rgb(218 215 210);
+    --title: rgb(218 215 210);
+    color: var(--title);
     mix-blend-mode: difference;
   }
   .hook-title .hl {

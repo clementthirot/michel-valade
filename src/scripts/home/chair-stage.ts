@@ -21,14 +21,20 @@ export const VIEWS = {
 
 export type ChairStage = Awaited<ReturnType<typeof createChairStage>>;
 
-export async function createChairStage() {
+/** Part du chargement une fois three.js reçu ; le reste suit les modèles. */
+const VIEWER_SHARE = 0.2;
+
+export async function createChairStage(onProgress?: (fraction: number) => void) {
   const { Viewer } = await import('../scene3d/viewer');
+  onProgress?.(VIEWER_SHARE);
   const viewer = new Viewer(stage);
   Object.assign(viewer.rig.view, VIEWS.opening);
   viewer.renderer.toneMappingExposure = 1.05;
 
   const { chair, bag } = JSON.parse(stage.dataset.models!) as Record<'chair' | 'bag', ModelSpec>;
-  const chairModel = await viewer.showDuo(chair, bag);
+  const chairModel = await viewer.showDuo(chair, bag, (fraction) =>
+    onProgress?.(VIEWER_SHARE + (0.95 - VIEWER_SHARE) * fraction),
+  );
   viewer.contactShadow.material.opacity = 0.35;
 
   // ombre portée claire tant que le titre passe dessus (gris moyen, elle l'effacerait), pleine ensuite
@@ -39,6 +45,15 @@ export async function createChairStage() {
 
   return { viewer, rig: viewer.rig, chairModel, castShadow, softShadow, fullShadow };
 }
+
+/** Deux images rendues : les matières sont compilées, la première apparition ne saccade pas. */
+export const firstRender = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  );
+
+/** La chaise est là, immobile : c'est le cadre qui la découvre, à la place de son croquis. */
+export const showChair = () => gsap.set(stage, { opacity: 1 });
 
 /** La chaise apparaît ; si on est en haut de page, elle monte par plan de coupe en tournant. */
 export function revealChair({ viewer, rig, chairModel }: ChairStage) {

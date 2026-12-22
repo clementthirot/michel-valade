@@ -1,7 +1,7 @@
 // Dimensions de l'ouverture, en px, recalculées à chaque redimensionnement.
 import { mobile } from '../env';
 import { clamp } from '../../lib/math';
-import { frame } from './elements';
+import { frame, sketchFrame } from './elements';
 import type { Size } from './ribbon-mask';
 
 /** Marges qui découpent le cadre dans l'écran. */
@@ -32,7 +32,7 @@ export function measureLayout(): HookLayout {
   const photoWidth = mobile ? width * 0.36 : clamp(width * 0.14, 170, 260);
   return {
     screen: { width, height },
-    openingFrame: measureOpeningFrame(width, height),
+    openingFrame: measureOpeningFrame(),
     photo: { width: photoWidth, height: photoWidth * 1.25 },
     collectionScale: mobile ? 0.4 : Math.min(0.3, (photoWidth * 1.9) / width),
     ribbonRadius: mobile ? width * 0.5 : Math.min(width * 0.3, 520),
@@ -43,12 +43,21 @@ export function measureLayout(): HookLayout {
   };
 }
 
-function measureOpeningFrame(screenWidth: number, screenHeight: number): Insets {
-  const width = mobile ? screenWidth * 0.68 : clamp(screenWidth * 0.27, 300, 470);
-  const height = Math.min(width * 1.32, screenHeight * (mobile ? 0.56 : 0.66));
-  const top = (screenHeight - height) / 2 + screenHeight * 0.03;
-  const side = (screenWidth - width) / 2;
-  return { top, right: side, bottom: screenHeight - height - top, left: side };
+/** Sa taille est réglée en CSS (components/Sketch.astro), pour que l'écran de chargement la dessine sans attendre. */
+function measureOpeningFrame(): Insets {
+  // offset* : la place d'origine, même quand le ruban a déplacé le cadre
+  const {
+    offsetTop: top,
+    offsetLeft: left,
+    offsetWidth: width,
+    offsetHeight: height,
+  } = sketchFrame;
+  return {
+    top,
+    right: frame.clientWidth - left - width,
+    bottom: frame.clientHeight - top - height,
+    left,
+  };
 }
 
 /** Le même cadre, replié sur sa ligne du milieu. */
@@ -56,4 +65,9 @@ export function foldedInsets({ top, right, bottom, left }: Insets): Insets {
   const height = frame.clientHeight;
   const middle = (top + height - bottom) / 2;
   return { top: middle, right, bottom: height - middle, left };
+}
+
+/** Le même cadre, replié sur son bord bas. */
+export function loweredInsets(insets: Insets): Insets {
+  return { ...insets, top: frame.clientHeight - insets.bottom };
 }

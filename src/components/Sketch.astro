@@ -1,0 +1,285 @@
+---
+// Écran de chargement de l'accueil : l'ouverture en dessin technique (grille, menu, cadre, titre en contour, chaise),
+// dessinée à la place exacte des vrais éléments, qui la remplacent ensuite.
+// La grille, le menu, le cadre et le titre se tracent en CSS seul, dès le premier affichage ; la chaise avance avec le
+// chargement (scripts/home/sketch.ts). Tout dépend de la classe .is-sketching, posée en tête de page (pages/index.astro).
+// .sketch-frame sert dans tous les cas : c'est elle qui donne sa place au cadre de l'ouverture (scripts/home/layout.ts).
+---
+
+<div class="sketch" id="sketch" aria-hidden="true">
+  <div class="sketch-grid sketch-grid-v"></div>
+  <div class="sketch-grid sketch-grid-h"></div>
+  <i class="sketch-line sketch-header"></i>
+  <div class="sketch-frame" id="sketch-frame">
+    <i class="sketch-line sketch-x sketch-top"></i>
+    <i class="sketch-line sketch-y sketch-right"></i>
+    <i class="sketch-line sketch-x sketch-bottom"></i>
+    <i class="sketch-line sketch-y sketch-left"></i>
+  </div>
+  <svg class="sketch-figure" id="sketch-figure"></svg>
+  <p class="mono sketch-count" id="sketch-count">
+    Chargement <span>0</span> %
+  </p>
+</div>
+
+<style>
+  .sketch {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100svh;
+    min-height: 560px;
+    z-index: 1001; /* juste au-dessus du cadre 3D, sous le titre */
+    pointer-events: none;
+    visibility: hidden;
+    --trace: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  :global(.is-sketching) .sketch {
+    visibility: visible;
+  }
+
+  /* même quadrillage que la section du plan (scripts/plan/grid.ts) */
+  .sketch-grid {
+    --cell: max(56px, min(100vw / 16, 100svh / 9));
+    position: absolute;
+    inset: 0;
+    background-position: 50% 50%;
+    background-size: var(--cell) var(--cell);
+  }
+  .sketch-grid-v {
+    background-image: linear-gradient(90deg, rgba(20, 20, 20, 0.08) 1px, transparent 1px);
+  }
+  .sketch-grid-h {
+    background-image: linear-gradient(rgba(20, 20, 20, 0.08) 1px, transparent 1px);
+  }
+
+  .sketch-line {
+    position: absolute;
+    background: var(--bone);
+    opacity: 0.45;
+  }
+  .sketch-header {
+    left: 0;
+    right: 0;
+    top: 84px;
+    height: 1px;
+    opacity: 0.25;
+    transform-origin: 0 50%;
+  }
+  .sketch-frame {
+    --w: clamp(300px, 27vw, 470px);
+    --h: min(var(--w) * 1.32, 66%);
+    --over: 22px; /* les traits de construction dépassent des angles */
+    position: absolute;
+    left: calc(50% - var(--w) / 2);
+    top: calc(53% - var(--h) / 2);
+    width: var(--w);
+    height: var(--h);
+  }
+  .sketch-x {
+    left: calc(var(--over) * -1);
+    right: calc(var(--over) * -1);
+    height: 1px;
+  }
+  .sketch-y {
+    top: calc(var(--over) * -1);
+    bottom: calc(var(--over) * -1);
+    width: 1px;
+  }
+  .sketch-top {
+    top: 0;
+    transform-origin: 0 50%;
+  }
+  .sketch-right {
+    right: 0;
+    transform-origin: 50% 0;
+  }
+  .sketch-bottom {
+    bottom: 0;
+    transform-origin: 100% 50%;
+  }
+  .sketch-left {
+    left: 0;
+    transform-origin: 50% 100%;
+  }
+
+  .sketch-figure {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .sketch-figure :global(path) {
+    fill: none;
+    stroke: var(--bone);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    stroke-dasharray: 1.05 1.2;
+    stroke-dashoffset: 1.05;
+  }
+  .sketch-count {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 40px;
+    margin: 0;
+    text-align: center;
+    color: var(--bone-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 900px) {
+    .sketch-figure :global(path) {
+      stroke-width: 0.75;
+    }
+    .sketch-grid {
+      --cell: calc(100vw / 6);
+    }
+    .sketch-frame {
+      --w: 68vw;
+      --h: min(var(--w) * 1.32, 56%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.is-sketching) .sketch-grid-v {
+      animation: sketch-down 1.3s var(--trace) both;
+    }
+    :global(.is-sketching) .sketch-grid-h {
+      animation: sketch-across 1.3s var(--trace) 0.1s both;
+    }
+    :global(.is-sketching) .sketch-header {
+      animation: sketch-x 1s var(--trace) 0.1s both;
+    }
+    :global(.is-sketching) .sketch-x {
+      animation: sketch-x 0.6s var(--trace) both;
+    }
+    :global(.is-sketching) .sketch-y {
+      animation: sketch-y 0.6s var(--trace) both;
+    }
+    :global(.is-sketching) .sketch-top {
+      animation-delay: 0.45s;
+    }
+    :global(.is-sketching) .sketch-right {
+      animation-delay: 0.6s;
+    }
+    :global(.is-sketching) .sketch-bottom {
+      animation-delay: 0.75s;
+    }
+    :global(.is-sketching) .sketch-left {
+      animation-delay: 0.9s;
+    }
+    :global(.is-sketching) .sketch-count {
+      animation: sketch-fade 0.6s 0.6s both;
+    }
+
+    /* le titre : seul le contour des lettres. En différence, un remplissage noir ne se voit pas. */
+    :global(html.is-sketching .hook-title) {
+      color: #000;
+      -webkit-text-stroke: 1.5px var(--title);
+      paint-order: stroke fill;
+      animation: sketch-title 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.8s both;
+    }
+
+    /* le menu : le contour de chaque élément se trace, le texte arrive, le contour repart */
+    :global(.is-sketching .hdr .mark),
+    :global(.is-sketching .hdr .menu-btn) {
+      --edge: linear-gradient(rgba(20, 20, 20, 0.5), rgba(20, 20, 20, 0.5));
+      background:
+        var(--edge) 0 0,
+        var(--edge) 100% 0,
+        var(--edge) 100% 100%,
+        var(--edge) 0 100%;
+      background-repeat: no-repeat;
+      animation:
+        sketch-box 1.9s cubic-bezier(0.65, 0, 0.35, 1) calc(0.2s + var(--i, 0) * 0.09s) both,
+        sketch-text 0.6s calc(1.2s + var(--i, 0) * 0.09s) both;
+    }
+
+    /* sous les colonnes de la transition de page, le dessin attend */
+    :global(.pt-cover) .sketch *,
+    :global(.pt-cover .hook-title),
+    :global(.pt-cover .hdr *) {
+      animation-play-state: paused !important;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+    :global(.is-sketching .hdr .menu a) {
+      --edge: linear-gradient(rgba(20, 20, 20, 0.5), rgba(20, 20, 20, 0.5));
+      background:
+        var(--edge) 0 0,
+        var(--edge) 100% 0,
+        var(--edge) 100% 100%,
+        var(--edge) 0 100%;
+      background-repeat: no-repeat;
+      animation:
+        sketch-box 1.9s cubic-bezier(0.65, 0, 0.35, 1) calc(0.3s + var(--i, 0) * 0.09s) both,
+        sketch-text 0.6s calc(1.3s + var(--i, 0) * 0.09s) both;
+    }
+  }
+
+  @keyframes sketch-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes sketch-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes sketch-down {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes sketch-across {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes sketch-title {
+    from {
+      clip-path: inset(-20% 100% -20% 0);
+    }
+    to {
+      clip-path: inset(-20% -5% -20% -5%);
+    }
+  }
+  @keyframes sketch-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sketch-text {
+    from {
+      color: transparent;
+    }
+  }
+  /* le trait fait le tour : haut, droite, bas, gauche */
+  @keyframes sketch-box {
+    from,
+    to {
+      background-size:
+        0 1px,
+        1px 0,
+        0 1px,
+        1px 0;
+    }
+    40%,
+    70% {
+      background-size:
+        100% 1px,
+        1px 100%,
+        100% 1px,
+        1px 100%;
+    }
+  }
+</style>

@@ -1,7 +1,13 @@
 // L'ouverture épinglée de l'accueil : un cadre 3D et un titre, puis une séquence pilotée par le scroll.
 import { gsap } from '../gsap';
 import { debug, reduce } from '../env';
-import { createChairStage, revealChair, type ChairStage } from './chair-stage';
+import {
+  createChairStage,
+  firstRender,
+  revealChair,
+  showChair,
+  type ChairStage,
+} from './chair-stage';
 import { collection, ribbonPhotos } from './elements';
 import { pinHook } from './hook-pin';
 import { HookTexts } from './hook-texts';
@@ -9,6 +15,7 @@ import { Intro } from './intro';
 import { measureLayout, type HookLayout } from './layout';
 import { drawRibbon } from './ribbon';
 import { buildScrollTimeline } from './scroll-timeline';
+import { Sketch } from './sketch';
 
 const CATCH_UP_TIME = 0.16; // en secondes : le retard de l'affichage sur le scroll, le même à 30 ou 120 images/s
 
@@ -18,10 +25,22 @@ const hookScroll = { target: 0, current: 0 };
 export async function initHome() {
   const layout = applyLayout();
   if (!reduce) pinHook((progress) => (hookScroll.target = progress));
-  const intro = new Intro(layout);
+  const sketch = Sketch.start();
+  const intro = new Intro(layout, sketch);
 
-  const chair = await createChairStage();
-  revealChair(chair);
+  const chair = await createChairStage((fraction) => sketch?.setLoaded(fraction)).catch((error) => {
+    sketch?.keepDrawing();
+    throw error;
+  });
+  if (sketch && !reduce) {
+    await firstRender();
+    await sketch.finish();
+    showChair();
+    await intro.replaceSketch(sketch);
+  } else {
+    revealChair(chair);
+    sketch?.remove();
+  }
   if (reduce) return;
   const texts = new HookTexts(await intro.leadWords);
   playOnScroll(chair, intro, texts);
@@ -41,7 +60,7 @@ function playOnScroll(chair: ChairStage, intro: Intro, texts: HookTexts) {
     timeline.progress(0).kill();
     timeline = startTimeline(chair, progress);
   });
-  chair.rig.drift = 4;
+  gsap.to(chair.rig, { drift: 4, duration: 4, delay: 1, ease: 'sine.inOut' });
 
   let drawnProgress = -1;
   gsap.ticker.add((_time, deltaMs) => {

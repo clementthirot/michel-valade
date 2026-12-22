@@ -61,6 +61,8 @@ Par où commencer pour changer…
 | la longueur de scroll de l'ouverture (ordinateur, mobile) | `SCROLL` dans `src/scripts/home/hook-pin.ts` |
 | les angles de caméra de l'accueil | `VIEWS` dans `src/scripts/home/chair-stage.ts` |
 | les angles de caméra d'une fiche | `src/scripts/piece/model-view.ts` |
+| l'écran de chargement de l'accueil | `src/components/Sketch.astro` (tracé), `src/scripts/home/sketch.ts` (chaise, sortie) |
+| la taille du cadre d'ouverture | `.sketch-frame` dans `src/components/Sketch.astro` |
 | la lumière de la 3D | `src/scripts/scene3d/studio.ts` |
 | la souplesse de la bandoulière | `src/scripts/scene3d/strap.ts` |
 
@@ -124,6 +126,11 @@ Par où commencer pour changer…
 - Matières nommées, lues par `scene3d/models.ts` : `metal` (acier), `cuir` (le coloris du sac change sa couleur), `tranche`, `doublure`, `patin`. Ne pas les renommer sans mettre à jour ce fichier.
 - Le couvercle du sac est le nœud `couvercle`, pivot sur la charnière : `Viewer.setBagOpen(true|false)` l'anime (bouton « Ouvrir le sac » de la fiche).
 - Les rendus 3D fixes (`public/snaps/`) ont été remplacés par les photos (§7 bis). Ne reste que `og.jpg`. Pour refaire un rendu studio des GLB source : `assets/models-source/snaps-cycles.py` (Cycles, fond transparent).
+
+### Écran de chargement de l'accueil
+
+- Au premier chargement de la visite, l'ouverture se dessine en plan technique, puis le vrai cadre monte et remplace le dessin. Aux visites suivantes de l'accueil (même onglet), l'ouverture habituelle se joue. Pour le revoir : `?croquis` à la fin de l'adresse.
+- La chaise au trait est calculée depuis les GLB, dans l'angle de la vue `opening` : si un GLB ou cet angle change, relancer `tools/croquis/` (voir son README), sinon le dessin et la pièce ne se superposent plus.
 
 ## 7 bis. Photos
 

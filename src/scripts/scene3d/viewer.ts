@@ -43,11 +43,16 @@ export class Viewer {
   }
 
   /** Accueil : le sac posé sur l'assise de la chaise. Renvoie la chaise. */
-  async showDuo(chairSpec: ModelSpec, bagSpec: ModelSpec) {
+  async showDuo(chairSpec: ModelSpec, bagSpec: ModelSpec, onProgress?: (fraction: number) => void) {
     this.contactShadow.scale.setScalar(0.75);
+    const loaded = { chair: 0, bag: 0 };
+    const track = (piece: keyof typeof loaded) => (fraction: number) => {
+      loaded[piece] = fraction;
+      onProgress?.((loaded.chair + loaded.bag) / 2);
+    };
     const [chair, bag] = await Promise.all([
-      this.models.loadChair(chairSpec),
-      this.models.loadBag(bagSpec).then((bag) => this.placeBagOnSeat(bag)),
+      this.models.loadChair(chairSpec, track('chair')),
+      this.models.loadBag(bagSpec, track('bag')).then((bag) => this.placeBagOnSeat(bag)),
     ]);
     this.scene.add(chair);
     const seatY = findSeatHeight(chair);

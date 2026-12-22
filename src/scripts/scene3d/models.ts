@@ -10,6 +10,8 @@ import { CENTIMETER, CHAIR_HEIGHT, FLOOR_Y } from './scale';
 
 const TIMEOUT_MS = 20000;
 
+type OnProgress = (fraction: number) => void;
+
 type PieceMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 
 export class ModelLoader {
@@ -21,9 +23,9 @@ export class ModelLoader {
   }
 
   /** Matières du GLB (shoot-blender/scripts/chaise_web.py) : `metal`, `cuir`, `passant`, `tranche`, `patin`. */
-  async loadChair(spec: ModelSpec): Promise<THREE.Object3D> {
+  async loadChair(spec: ModelSpec, onProgress?: OnProgress): Promise<THREE.Object3D> {
     try {
-      const model = await this.loadOnFloor(spec.model, CHAIR_HEIGHT);
+      const model = await this.loadOnFloor(spec.model, CHAIR_HEIGHT, onProgress);
       forEachMesh(model, ({ material }) => {
         material.envMapIntensity = material.name === 'metal' ? 1.9 : 1.15;
       });
@@ -40,9 +42,9 @@ export class ModelLoader {
    * Matières du GLB (shoot-blender/scripts/sac_web.py) : `cuir` (sa couleur est le coloris), `fil`, `tranche`,
    * `doublure`, `metal`. Le nœud `couvercle` pivote sur la charnière.
    */
-  async loadBag(spec: ModelSpec): Promise<Bag> {
+  async loadBag(spec: ModelSpec, onProgress?: OnProgress): Promise<Bag> {
     try {
-      const model = await this.loadOnFloor(spec.model, spec.height! * CENTIMETER);
+      const model = await this.loadOnFloor(spec.model, spec.height! * CENTIMETER, onProgress);
       const leathers = new Set<THREE.MeshStandardMaterial>();
       forEachMesh(model, ({ material }) => {
         material.envMapIntensity = material.name === 'metal' ? 1.2 : 1;
@@ -59,8 +61,13 @@ export class ModelLoader {
   }
 
   /** Charge un GLB, le met à la hauteur voulue et le pose sur y = 0, centré en x et z. */
-  private async loadOnFloor(url: string, height: number) {
-    const { scene: model } = await Promise.race([this.gltf.loadAsync(url), rejectAfterTimeout()]);
+  private async loadOnFloor(url: string, height: number, onProgress?: OnProgress) {
+    const report = ({ loaded, total }: ProgressEvent) => total && onProgress?.(loaded / total);
+    const { scene: model } = await Promise.race([
+      this.gltf.loadAsync(url, report),
+      rejectAfterTimeout(),
+    ]);
+    onProgress?.(1);
     const box = new THREE.Box3().setFromObject(model);
     const center = box.getCenter(new THREE.Vector3());
     const scale = height / box.getSize(new THREE.Vector3()).y;

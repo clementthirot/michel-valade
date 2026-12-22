@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { gsap } from '../gsap';
 import { reduce } from '../env';
 import { DEG_TO_RAD } from '../../lib/math';
+import { portraitFactor } from './portrait';
 
 /** theta : azimut depuis +z vers +x ; phi : élévation (degrés) ; r : distance ; tx, ty, tz : point visé. */
 export type CameraView = {
@@ -36,7 +37,7 @@ export class CameraRig {
     const phase = ((performance.now() - this.startTime) / DRIFT_PERIOD_MS) * Math.PI * 2;
     this.azimuth = (theta + this.drift * Math.sin(phase)) * DEG_TO_RAD;
     const elevation = phi * DEG_TO_RAD;
-    const distance = r * this.portraitFactor();
+    const distance = r * portraitFactor(this.camera.aspect);
     this.target.set(tx, ty, tz);
     this.camera.position.set(
       tx + distance * Math.cos(elevation) * Math.sin(this.azimuth),
@@ -68,11 +69,5 @@ export class CameraRig {
       ease: 'expo.inOut',
       overwrite: 'auto',
     });
-  }
-
-  /** Dans un cadre en hauteur, la caméra recule pour garder la pièce entière. */
-  private portraitFactor() {
-    const { aspect } = this.camera;
-    return aspect < 1 ? 0.85 / Math.max(aspect, 0.55) : 1;
   }
 }

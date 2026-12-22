@@ -88,6 +88,7 @@ const labo = `try{if(new URLSearchParams(location.search).has("typo"))sessionSto
     {google && <link href={google} rel="stylesheet" />}
     <style is:inline id="typo-site" set:html={cssTypo(typo, u)}></style>
     <script is:inline set:html={labo}></script>
+    <slot name="head" />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
   </head>
   <body>
