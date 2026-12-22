@@ -2,16 +2,17 @@
 import { mobile } from '../env';
 import { clamp } from '../../lib/math';
 import { frame } from './elements';
+import type { Size } from './ribbon-mask';
 
 /** Marges qui découpent le cadre dans l'écran. */
 export type Insets = { top: number; right: number; bottom: number; left: number };
 
 export type HookLayout = {
+  screen: Size;
   /** Cadre au centre, au chargement. */
   openingFrame: Insets;
-  /** Cadre réduit à une photo du ruban. */
-  ribbonFrame: Insets;
-  photoWidth: number;
+  /** Une photo du ruban. */
+  photo: Size;
   /** Échelle de la collection quand elle n'est encore qu'une photo du ruban. */
   collectionScale: number;
   ribbonRadius: number;
@@ -28,10 +29,10 @@ export function measureLayout(): HookLayout {
   const height = frame.clientHeight;
   const photoWidth = mobile ? width * 0.36 : clamp(width * 0.14, 170, 260);
   return {
+    screen: { width, height },
     openingFrame: measureOpeningFrame(width, height),
-    ribbonFrame: centered(photoWidth, photoWidth * 1.25, width, height),
-    photoWidth,
-    collectionScale: mobile ? 0.48 : Math.min(0.3, (photoWidth * 1.9) / width),
+    photo: { width: photoWidth, height: photoWidth * 1.25 },
+    collectionScale: mobile ? 0.4 : Math.min(0.3, (photoWidth * 1.9) / width),
     ribbonRadius: mobile ? width * 0.5 : Math.min(width * 0.3, 520),
     ribbonPitch: height * (mobile ? 0.42 : 0.5),
     stageShift: mobile ? { x: 0, y: height * 0.2 } : { x: width * 0.2, y: 0 },
@@ -44,12 +45,6 @@ function measureOpeningFrame(screenWidth: number, screenHeight: number): Insets 
   const top = (screenHeight - height) / 2 + screenHeight * 0.03;
   const side = (screenWidth - width) / 2;
   return { top, right: side, bottom: screenHeight - height - top, left: side };
-}
-
-function centered(width: number, height: number, screenWidth: number, screenHeight: number) {
-  const vertical = (screenHeight - height) / 2;
-  const horizontal = (screenWidth - width) / 2;
-  return { top: vertical, right: horizontal, bottom: vertical, left: horizontal };
 }
 
 /** Le même cadre, replié sur sa ligne du milieu. */

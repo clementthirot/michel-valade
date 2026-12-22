@@ -29,7 +29,7 @@ export async function initHome() {
 
 function applyLayout(): HookLayout {
   const layout = measureLayout();
-  for (const photo of ribbonPhotos) photo.style.width = `${layout.photoWidth}px`;
+  for (const photo of ribbonPhotos) photo.style.width = `${layout.photo.width}px`;
   return layout;
 }
 

@@ -507,11 +507,14 @@ const helix = [
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     align-content: start;
-    will-change: transform, opacity;
-    box-shadow: 0 40px 90px -40px rgba(30, 24, 16, 0.45);
+    will-change: transform, opacity, clip-path;
   }
+  /* --paper (ribbon.ts) : papier un peu plus clair que la page tant qu'elle est une photo ; l'ombre pleine le prolonge jusqu'aux angles du masque */
   :global(html.js) .hook:not(.is-static) .next {
+    --sheet: color-mix(in srgb, var(--ivoire) var(--paper, 0%), var(--ink));
     visibility: hidden;
+    background: var(--sheet);
+    box-shadow: 0 0 0 50vmax var(--sheet);
   }
   .next .sec-head {
     margin-bottom: clamp(20px, 3.4vh, 40px);

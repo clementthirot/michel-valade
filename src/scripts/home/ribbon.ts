@@ -1,7 +1,9 @@
 // Le ruban : un seul fil hélicoïdal, la chaise (le cadre 3D) en tête, puis les photos, et la collection en dernier.
-import { clamp, DEG_TO_RAD } from '../../lib/math';
+import { clamp } from '../../lib/math';
 import { collection, frame, ribbonPhotos } from './elements';
+import { clipFrame } from './intro';
 import type { HookLayout } from './layout';
+import { alongTilt, coveringMask, mixSizes, RIBBON_TILT, tiltedClip } from './ribbon-mask';
 
 const ITEMS = [frame, ...ribbonPhotos, collection];
 
@@ -10,20 +12,40 @@ const PHOTO_GAP = 0.22;
 const VISIBLE_HALF = 0.38;
 const FADE = 0.22;
 
+/** Part de la page collection visible dans sa photo du ruban : les angles du masque rognent peu le contenu. */
+const COLLECTION_CROP = 0.88;
+
 export const RIBBON_END = (ITEMS.length - 1) * PHOTO_GAP;
 
 /** Animé par la timeline du scroll (scroll-timeline.ts). */
 export const ribbon = {
   /** Avancée le long du fil, en tours. */
   progress: 0,
-  /** Inclinaison de l'axe, en degrés. */
-  tilt: 0,
   photosOpacity: 0,
-  collectionScale: 0.3,
+  /** Ouverture des masques : 0 = une photo du ruban, 1 = plein écran. */
+  frameOpening: 1,
+  collectionOpening: 0,
 };
 
 export function drawRibbon(layout: HookLayout) {
   ITEMS.forEach((item, i) => drawItem(item, i * PHOTO_GAP - ribbon.progress, layout));
+  maskFrame(layout);
+  maskCollection(layout);
+}
+
+function maskFrame({ screen, photo }: HookLayout) {
+  if (ribbon.frameOpening === 1) clipFrame();
+  else
+    frame.style.clipPath = tiltedClip(mixSizes(photo, coveringMask(screen), ribbon.frameOpening));
+}
+
+function maskCollection({ screen }: HookLayout) {
+  const { collectionOpening: opening } = ribbon;
+  const { width, height } = coveringMask(screen);
+  const visible = COLLECTION_CROP + (1 - COLLECTION_CROP) * opening;
+  collection.style.clipPath =
+    opening === 1 ? 'none' : tiltedClip({ width: width * visible, height: height * visible });
+  collection.style.setProperty('--paper', `${((1 - opening) * 100).toFixed(1)}%`);
 }
 
 /** `offset` : position sur le fil, en tours. 0 = face à nous, positif = à venir (en bas), négatif = passée (en haut). */
@@ -33,9 +55,12 @@ function drawItem(item: HTMLElement, offset: number, layout: HookLayout) {
   const opacity =
     (0.3 + (0.7 * (facing + 1)) / 2) * edgeFade(offset) * (isPhoto ? ribbon.photosOpacity : 1);
   const { x, y, z } = positionOnRibbon(offset, layout);
-  const scale = item === collection ? ribbon.collectionScale : 1;
-  const inPlace = Math.abs(offset) < 1e-4 && Math.abs(ribbon.tilt) < 1e-3 && scale === 1;
+  const scale = item === collection ? collectionScaleAt(ribbon.collectionOpening, layout) : 1;
+  const inPlace = Math.abs(offset) < 1e-4 && scale === 1;
   const turn = offset * 360 + (facing < 0 ? 180 : 0); // une photo passée derrière montre toujours sa face
+
+  // tourner autour de l'axe incliné : les photos sont couchées dessus, les images masquées restent droites
+  const uprightImage = isPhoto ? '' : ` rotateZ(${-RIBBON_TILT}deg)`;
 
   item.style.opacity = opacity.toFixed(3);
   item.style.visibility = opacity < 0.004 ? 'hidden' : 'visible';
@@ -43,8 +68,11 @@ function drawItem(item: HTMLElement, offset: number, layout: HookLayout) {
   item.style.transform = inPlace
     ? 'none'
     : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${(z - layout.ribbonRadius).toFixed(1)}px)` +
-      ` rotateZ(${ribbon.tilt}deg) rotateY(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+      ` rotateZ(${RIBBON_TILT}deg) rotateY(${turn.toFixed(2)}deg)${uprightImage} scale(${scale.toFixed(4)})`;
 }
+
+const collectionScaleAt = (opening: number, { collectionScale }: HookLayout) =>
+  collectionScale + (1 - collectionScale) * opening;
 
 const edgeFade = (offset: number) => clamp(1 - (Math.abs(offset) - VISIBLE_HALF) / FADE, 0, 1);
 
@@ -53,7 +81,5 @@ function positionOnRibbon(offset: number, { ribbonRadius, ribbonPitch }: HookLay
   const x = ribbonRadius * Math.sin(angle);
   const z = ribbonRadius * Math.cos(angle);
   const y = offset * ribbonPitch + (z - ribbonRadius) * 0.2; // l'anneau vu d'un peu au-dessus
-  const cos = Math.cos(ribbon.tilt * DEG_TO_RAD);
-  const sin = Math.sin(ribbon.tilt * DEG_TO_RAD);
-  return { x: x * cos - y * sin, y: x * sin + y * cos, z };
+  return { ...alongTilt(x, y), z };
 }

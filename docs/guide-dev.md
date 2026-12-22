@@ -57,6 +57,8 @@ Par où commencer pour changer…
 | les photos ou l'ordre de la galerie | `src/data/pieces.ts` |
 | une couleur, un espacement commun | `src/styles/global.css` |
 | le rythme de l'ouverture de l'accueil | `src/scripts/home/scroll-timeline.ts` |
+| l'inclinaison du tube et le masque des images | `src/scripts/home/ribbon-mask.ts` |
+| la longueur de scroll de l'ouverture (ordinateur, mobile) | `SCROLL` dans `src/scripts/home/hook-pin.ts` |
 | les angles de caméra de l'accueil | `VIEWS` dans `src/scripts/home/chair-stage.ts` |
 | les angles de caméra d'une fiche | `src/scripts/piece/model-view.ts` |
 | la lumière de la 3D | `src/scripts/scene3d/studio.ts` |
