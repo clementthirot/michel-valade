@@ -5,7 +5,10 @@ import t from '../textes/introuvable.json';
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Page introuvable" description="Cette page n’existe pas.">
+<Base
+  title="Page introuvable"
+  description="Cette page n’existe pas. Retrouvez la chaise, le sac et les deux artisans d’Istel depuis l’accueil."
+>
   <section class="wrap nf">
     <p class="eyebrow">404</p>
     <h1 class="display" set:html={riche(t.titre)} />

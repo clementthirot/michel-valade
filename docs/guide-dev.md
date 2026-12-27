@@ -42,7 +42,7 @@ src/
     typo-lab/         Panneau d'essai des polices (?typo), jamais chargé par un visiteur.
   styles/global.css   Couleurs, polices, classes communes.
 functions/          Exemple de fonction serveur Stripe (hors build, non branchée).
-public/             models/ (GLB), draco/, photos/, textures/, fonts/, admin/ (éditeur de textes), snaps/og.jpg.
+public/             models/ (GLB), draco/, photos/, textures/, fonts/, admin/ (éditeur de textes), partage/ (images d'aperçu des liens), icones/, favicon.svg.
 assets/models-source/  GLB d'origine, non compressés (archive ; ne pas servir).
 shoot-blender/, tools/  Scènes Blender des photos et des modèles, traitement des images.
 docs/               Ce guide, paiement, photos, textes, typographies, anciennes captures.
@@ -53,6 +53,7 @@ Par où commencer pour changer…
 | Je veux changer | Fichier |
 |---|---|
 | un texte | `/admin`, ou `src/textes/*.json` |
+| l'image d'aperçu d'un lien, la favicon | `tools/partage/` (mode d'emploi dans son README) |
 | un prix, un coloris, un délai | `src/data/catalog.ts` |
 | les photos ou l'ordre de la galerie | `src/data/pieces.ts` |
 | une couleur, un espacement commun | `src/styles/global.css` |
@@ -126,7 +127,7 @@ Par où commencer pour changer…
 - **Le sac servi sur le site** vient maintenant de `shoot-blender/scripts/sac_web.py` (même construction que les photos, `sac.py`, aux cotes réelles) : `blender -b --python shoot-blender/scripts/sac_web.py` réécrit `public/models/bag.glb`, déjà compressé. `assets/models-source/bag-ancien.glb` fournit les textures du cuir : ne pas le supprimer. Si le contour ou les cotes changent, reporter les constantes dans `scene3d/bag-shape.ts` (collisions de la sangle).
 - Matières nommées, lues par `scene3d/models.ts` : `metal` (acier), `cuir` (le coloris du sac change sa couleur), `tranche`, `doublure`, `patin`. Ne pas les renommer sans mettre à jour ce fichier.
 - Le couvercle du sac est le nœud `couvercle`, pivot sur la charnière : `Viewer.setBagOpen(true|false)` l'anime (bouton « Ouvrir le sac » de la fiche).
-- Les rendus 3D fixes (`public/snaps/`) ont été remplacés par les photos (§7 bis). Ne reste que `og.jpg`. Pour refaire un rendu studio des GLB source : `assets/models-source/snaps-cycles.py` (Cycles, fond transparent).
+- Les rendus 3D fixes (`public/snaps/`) ont été remplacés par les photos (§7 bis). Les images d'aperçu des liens et les icônes se refont avec `tools/partage/`. Pour refaire un rendu studio des GLB source : `assets/models-source/snaps-cycles.py` (Cycles, fond transparent).
 
 ### Écran de chargement de l'accueil
 

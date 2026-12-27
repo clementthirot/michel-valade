@@ -17,7 +17,7 @@ const target = codes[Astro.params.code!];
 const piece = pieces.find((p) => p.slug === target);
 ---
 
-<Base title="Bienvenue" description="Une invitation à découvrir nos pièces.">
+<Base title={t.surtitre} description={t.texte} share={piece?.slug}>
   <section class="wrap qr">
     <p class="eyebrow reveal">{t.surtitre}</p>
     <h1

@@ -1,5 +1,5 @@
 ---
-import { u, contactHref } from '../lib/url';
+import { u, absolute, contactHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import ContactCard from '../components/ContactCard.astro';
@@ -27,6 +27,8 @@ const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: SITE_NAME,
+  url: absolute(u('/')),
+  logo: absolute(u('/icones/icone-512.png')),
   description: `${SITE_NAME} réunit deux artisans français : Michel (Metal Nature) travaille le métal, Armonie (Brunette Paris) le cuir.`,
   member: [
     { '@type': 'Person', name: 'Michel', affiliation: 'Metal Nature' },
@@ -36,7 +38,7 @@ const jsonld = {
 };
 ---
 
-<Base title={t.onglet} description={t.description} jsonld={jsonld}>
+<Base title={t.onglet} description={t.description} jsonld={jsonld} share="artisans">
   <section class="wrap g12 duo">
     <p class="eyebrow">{t.surtitre}</p>
     <div class="titre">

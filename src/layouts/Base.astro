@@ -1,10 +1,11 @@
 ---
-import { u } from '../lib/url';
+import { u, absolute } from '../lib/url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PageTransition from '../components/PageTransition.astro';
 import { SITE_NAME, MAISONS } from '../data/site';
+import { shareImages, SHARE_SIZE, type ShareImage } from '../data/partage';
 import { pieces } from '../data/pieces';
 import { typo } from '../data/typo';
 import { urlGoogle, cssTypo, aReglages } from '../lib/typo/css';
@@ -14,13 +15,17 @@ interface Props {
   fullTitle?: string;
   description?: string;
   jsonld?: object;
-  image?: string;
+  /** Image affichée quand on partage le lien de la page. */
+  share?: ShareImage;
+  /** Prix en euros : la page est alors partagée comme un produit. */
+  price?: number;
   /** Précharge les deux modèles 3D (accueil). */
   preloadModels?: boolean;
 }
 const {
   title,
-  image = '/snaps/og.jpg',
+  share = 'accueil',
+  price,
   description = 'Une chaise en acier poli et lanières de cuir, un sac en veau pleine fleur : des créations ' +
     SITE_NAME +
     ', faites à la main par deux artisans français, ' +
@@ -29,8 +34,9 @@ const {
   jsonld,
   preloadModels = false,
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(u(image), Astro.site).href;
+const canonical = absolute(Astro.url.pathname);
+const shareImage = shareImages[share];
+const shareImageUrl = absolute(u(shareImage.file));
 const fullTitle = Astro.props.fullTitle ?? (title ? `${title} | ${SITE_NAME}` : SITE_NAME);
 const modelFiles = preloadModels
   ? [
@@ -73,15 +79,29 @@ const labo = `try{if(new URLSearchParams(location.search).has("typo"))sessionSto
     <meta name="application-name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={price ? 'product' : 'website'} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={shareImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={SHARE_SIZE.width} />
+    <meta property="og:image:height" content={SHARE_SIZE.height} />
+    <meta property="og:image:alt" content={shareImage.alt} />
+    {price && <meta property="product:price:amount" content={String(price)} />}
+    {price && <meta property="product:price:currency" content="EUR" />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImageUrl} />
+    <meta name="twitter:image:alt" content={shareImage.alt} />
     <link rel="canonical" href={canonical} />
     {modelFiles.map((href) => (
       <link rel="preload" as="fetch" crossorigin href={href} />
     ))}
+    <link rel="icon" href={u('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={u('/icones/apple-touch-icon.png')} />
+    <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
     <link rel="manifest" href={u('/manifest.webmanifest')} />
     {google && <link rel="preconnect" href="https://fonts.googleapis.com" />}
     {google && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}

@@ -3,6 +3,9 @@
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const u = (path: string) => (path.startsWith('/') ? BASE + path : path);
 
+/** Adresse complète (https://…) d'un chemin déjà passé par `u()` : partages, données pour les moteurs. */
+export const absolute = (path: string) => new URL(path, import.meta.env.SITE).href;
+
 /** Lien vers le formulaire de contact, pré-rempli (motif, pièce). */
 export type ContactMotif = 'rendez-vous' | 'devis' | 'question';
 export const contactHref = (motif: ContactMotif, piece?: string) =>

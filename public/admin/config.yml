@@ -26,6 +26,9 @@ collections:
         label: "Accueil"
         file: src/textes/accueil.json
         fields:
+          - name: onglet
+            label: "Titre de l’onglet, de Google et des partages"
+            widget: string
           - name: description
             label: "Description pour Google et les partages"
             widget: text
@@ -305,7 +308,7 @@ collections:
             label: "Lien vers la fiche"
             widget: string
           - name: title
-            label: "Titre de l’onglet"
+            label: "Titre de l’onglet, de Google et des partages"
             widget: string
           - name: meta
             label: "Description pour Google et les partages"
@@ -376,7 +379,7 @@ collections:
             label: "Lien vers la fiche"
             widget: string
           - name: title
-            label: "Titre de l’onglet"
+            label: "Titre de l’onglet, de Google et des partages"
             widget: string
           - name: meta
             label: "Description pour Google et les partages"
@@ -389,7 +392,7 @@ collections:
         file: src/textes/artisans.json
         fields:
           - name: onglet
-            label: "Titre de l’onglet"
+            label: "Titre de l’onglet, de Google et des partages"
             widget: string
           - name: description
             label: "Description pour Google et les partages"
@@ -509,7 +512,7 @@ collections:
         file: src/textes/contact.json
         fields:
           - name: onglet
-            label: "Titre de l’onglet"
+            label: "Titre de l’onglet, de Google et des partages"
             widget: string
           - name: description
             label: "Description pour Google et les partages"

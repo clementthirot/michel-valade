@@ -7,7 +7,7 @@
 //    jusqu'aux artisans (#artisans, passé en slot) ;
 // 3. acquérir (les deux pièces, prix, commande) ; 4. la carte de contact en cuir foncé (ContactCard.astro) ; 5. pied de page.
 // Les textes apparaissent en flou + translation (scripts/effects : data-chars, data-blur).
-import { u, orderHref } from '../lib/url';
+import { u, absolute, orderHref } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Sketch from '../components/Sketch.astro';
@@ -18,6 +18,7 @@ import { riche } from '../lib/texte';
 import t from '../textes/accueil.json';
 import { services, servicesTitre } from '../textes/commun.json';
 import { SITE_NAME, COLLECTION } from '../data/site';
+import { shareImages } from '../data/partage';
 import { bySlug, priceLabel, statusLabel, spec } from '../data/pieces';
 const aplomb = bySlug('aplomb');
 const fermoir = bySlug('fermoir');
@@ -28,9 +29,12 @@ const jsonld = {
     {
       '@type': 'Organization',
       name: SITE_NAME,
+      url: absolute(u('/')),
+      logo: absolute(u('/icones/icone-512.png')),
+      image: absolute(u(shareImages.accueil.file)),
       description: `Première collection ${SITE_NAME} : une chaise en acier poli et cuir tressé, un sac en veau pleine fleur.`,
     },
-    { '@type': 'WebSite', name: SITE_NAME, inLanguage: 'fr-FR' },
+    { '@type': 'WebSite', name: SITE_NAME, url: absolute(u('/')), inLanguage: 'fr-FR' },
   ],
 };
 const models = { chair: spec(aplomb), bag: spec(fermoir) };
@@ -50,7 +54,7 @@ const helix = [
 ] as const;
 ---
 
-<Base description={t.description} jsonld={jsonld} preloadModels>
+<Base fullTitle={t.onglet} description={t.description} jsonld={jsonld} preloadModels>
   {/* premier chargement de la visite : l'ouverture commence en dessin technique (Sketch.astro). ?croquis : le revoir */}
   <script is:inline slot="head">
     try {

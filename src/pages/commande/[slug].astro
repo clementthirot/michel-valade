@@ -30,12 +30,12 @@ const mention = preorder
     ? 'Paiement sécurisé par Stripe — mode démonstration, aucun débit.'
     : 'Paiement sécurisé par Stripe. Vous serez redirigé vers sa page de paiement.';
 const title = preorder ? `Précommander · ${item.name}` : `Commander · ${item.name}`;
+const description = preorder
+  ? `${item.name}, ${price} : rejoignez la précommande et choisissez votre coloris. Inscription sans engagement ni débit, livraison en France et en Europe.`
+  : `${item.name}, ${price} : passez commande en ligne. Livraison en France et en Europe, ou remise en main propre à l’atelier.`;
 ---
 
-<Base
-  title={title}
-  description={`${item.name} : fabriquée à la main, à la commande, dans nos ateliers. ${item.leadTime}. Livraison France et Europe.`}
->
+<Base title={title} description={description} share={slug}>
   <section class="warm order wrap">
     <div class="order-grid">
       <figure class="visual co-in" style="--i:0">

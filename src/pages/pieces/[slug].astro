@@ -1,9 +1,10 @@
 ---
-import { u, contactHref, orderHref } from '../../lib/url';
+import { u, absolute, contactHref, orderHref } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import FicheScene from '../../components/FicheScene.astro';
 import { SITE_NAME } from '../../data/site';
+import { shareImages } from '../../data/partage';
 import { pieces, priceLabel, statusLabel, type Piece } from '../../data/pieces';
 export function getStaticPaths() {
   return pieces.map((p) => ({ params: { slug: p.slug }, props: { piece: p } }));
@@ -20,6 +21,11 @@ const jsonld = {
   '@type': 'Product',
   name: piece.name,
   description: piece.description,
+  url: absolute(u(`/pieces/${piece.slug}/`)),
+  image: [
+    absolute(u(`/photos/${piece.photo}-1600.webp`)),
+    absolute(u(shareImages[piece.slug].file)),
+  ],
   material: piece.materials.join(', '),
   brand: { '@type': 'Brand', name: SITE_NAME },
   countryOfOrigin: 'FR',
@@ -27,6 +33,7 @@ const jsonld = {
     ? {
         offers: {
           '@type': 'Offer',
+          url: absolute(u(`/pieces/${piece.slug}/`)),
           price: piece.price,
           priceCurrency: 'EUR',
           availability: {
@@ -46,7 +53,13 @@ const order = {
 const leatherHex = piece.variants ? piece.variants[0].swatch : '#6b3a22';
 ---
 
-<Base fullTitle={piece.title} description={piece.meta} jsonld={jsonld}>
+<Base
+  fullTitle={piece.title}
+  description={piece.meta}
+  jsonld={jsonld}
+  share={piece.slug}
+  price={piece.price}
+>
   <!-- F1 · La fiche : images (ou modèle 3D) sur 8 colonnes, descriptif collant sur 4 -->
   <section class="f-head wrap">
     <FicheScene piece={piece} />
